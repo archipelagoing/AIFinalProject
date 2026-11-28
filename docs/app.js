@@ -1,5 +1,6 @@
 import { TYPES, CATEGORIES, emptyState, importCSV, summarize, months, monthName, money, effective, correctTransaction, parseMoney, calculateScenario, rentCandidates, askQuestion } from './engine.js';
 import { loadState, saveState, clearState, loadWrappedProgress, saveWrappedProgress } from './storage.js';
+import { describeToolError } from './tool-errors.js';
 
 const $ = selector => document.querySelector(selector);
 const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -165,7 +166,10 @@ function renderAnswer() {
     node.innerHTML = `${userBubble}<article class="chat-message assistant-message"><span class="message-label">Compass <span class="local-ai-badge">⌂ Local calculation</span></span><p>${intros[tone]}</p><div class="answer-value">${money(result.amount)}</div><p class="small muted">${escape(result.calculation)} = ${money(result.amount)}</p><p class="small muted">Filters: ${escape(result.month)}; classified transaction types only. Transfers and unknowns are excluded.</p><span class="evidence-chip-label">Coverage and evidence</span>${warnings(result.summary)}${evidence(result.summary, result.rows, `Source rows · ${result.rows.length}`)}</article>`;
     $('#chat-local-badge').textContent = '⌂ Local AI off · deterministic';
   } catch (error) {
-    node.innerHTML = `${userBubble}<article class="chat-message assistant-message chat-error" role="alert"><span class="message-label">Compass</span><p>${escape(error.message)}</p><p class="small">Try one of the supported examples below. No amount was estimated.</p></article>`;
+    const failure = describeToolError(error);
+    const fields = failure.locations.length
+      ? `<p class="small error-fields">Check: ${failure.locations.map(escape).join(', ')}</p>` : '';
+    node.innerHTML = `${userBubble}<article class="chat-message assistant-message chat-error" role="alert" data-error-code="${escape(failure.code)}"><span class="message-label">Compass · ${escape(failure.title)}</span><p>${escape(failure.message)}</p>${fields}<p class="small">${escape(failure.recovery)}</p><p class="small">No amount was estimated or displayed.</p></article>`;
   }
 }
 

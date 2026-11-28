@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { emptyState, parseMoney, parseCSV, importCSV, summarize, classify, effective, correctTransaction, calculateScenario, rentCandidates, askQuestion, getIncome, getExpenses, getCategorySpending, getLargestExpenses, getSurplus } from '../docs/engine.js';
 import { loadState, saveState, clearState, STORAGE_KEY, WRAPPED_PROGRESS_KEY, loadWrappedProgress, saveWrappedProgress } from '../docs/storage.js';
+import { describeToolError } from '../docs/tool-errors.js';
 const fixture = name => readFile(new URL(`../fixtures/${name}`, import.meta.url), 'utf8');
 const checking = await fixture('synthetic_checking_2026_Jan-Jun.csv');
 const savings = await fixture('synthetic_savings_2026_Jan-Jun.csv');
@@ -10,6 +11,25 @@ const expected = JSON.parse(await fixture('expected_monthly_totals.json'));
 const truth = parseCSV(await fixture('synthetic_ground_truth.csv')).slice(1);
 const checkingState = (await importCSV(emptyState(), checking, 'checking.csv')).state;
 const state = (await importCSV(checkingState, savings, 'savings.csv')).state;
+
+test('tool failure presentation branches on stable error codes and field locations', () => {
+  const invalid = describeToolError({ envelope: {
+    error: 'invalid_tool_arguments', tool: 'get_transactions',
+    message: 'Provider-specific wording may change',
+    details: [{ loc: ['period', 'end'], msg: 'also unstable', input: 'secret value' }]
+  } });
+  assert.equal(invalid.code, 'invalid_tool_arguments');
+  assert.deepEqual(invalid.locations, ['period → end']);
+  assert.match(invalid.message, /get_transactions/);
+  assert.doesNotMatch(JSON.stringify(invalid), /secret value|Provider-specific/);
+
+  assert.equal(describeToolError({ error: 'unknown_tool' }).code, 'unknown_tool');
+  const missing = describeToolError({ error: 'evidence_not_found' });
+  assert.equal(missing.code, 'evidence_not_found');
+  assert.match(missing.message, /cannot confirm the amount/);
+  assert.match(missing.recovery, /No amount is shown/);
+  assert.equal(describeToolError(new Error('unsupported question')).code, 'calculation_error');
+});
 const header = 'date,description,amount,account,transaction_id\n';
 
 test('money parsing is exact, signed, and rejects ambiguous and unsafe values', () => {

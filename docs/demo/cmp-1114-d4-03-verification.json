@@ -58,6 +58,11 @@
     "screenshot": "docs/demo/cmp-1114-d4-03-xray.png",
     "smoke_report": "scripts/release_smoke.py output captured in this JSON"
   },
-  "cross_owner_review": "pending",
-  "pull_request": "pending"
+  "cross_owner_review": {
+    "status": "requested",
+    "reviewer": "omj21zenith-pixel",
+    "pull_request": "https://github.com/archipelagoing/AIFinalProject/pull/10"
+  },
+  "pull_request": "https://github.com/archipelagoing/AIFinalProject/pull/10",
+  "pull_request_base": "codex/cmp-1114-d4-02-chart-primitives"
 }

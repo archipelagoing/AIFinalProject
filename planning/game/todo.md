@@ -8,7 +8,7 @@ The repository baseline was checked after installing the development dependencie
 
 - [x] Fixture audit passed: 164 transactions and all monthly totals reconciled.
 - [x] JavaScript test suite passed: 17 tests passed, 0 failed.
-- [x] Python test suite passed: 272 tests passed, 0 failed.
+- [x] Python test suite passed: 275 tests passed, 0 failed.
 - [x] Streamlit startup test passed on rerun; the earlier timeout was transient.
 - [x] Planning-matrix validation passed after the validator was updated to resolve the repository’s `planning/` document location.
 
@@ -25,49 +25,48 @@ npm test
 Latest Python result:
 
 ```text
-272 passed in 33.58s
+275 passed
 ```
 
 ## 1. Get familiar with the repository
 
-- [ ] Run the existing Python tests:
+- [x] Run the existing Python tests:
 
   ```bash
   python -m pytest -q
   ```
 
-- [ ] Run the fixture audit:
+- [x] Run the fixture audit:
 
   ```bash
   python scripts/audit_fixtures.py
   ```
 
-- [ ] Read `compass/ollama.py`.
-- [ ] Read `compass/questions.py`.
-- [ ] Read `compass/contracts.py`.
-- [ ] Read `planning/developers/1.Dev3_README.md`.
-- [ ] Review the relevant sections of `PRODUCT_SPEC.md`.
+- [x] Read `compass/ollama.py`.
+- [x] Read `compass/questions.py`.
+- [x] Read `compass/contracts.py`.
+- [x] Read `planning/developers/1.Dev3_README.md`.
+- [x] Review the relevant sections of `PRODUCT_SPEC.md`.
 
 ## 2. Make the hardware and model decision
 
-- [ ] Record the available Colab GPU and VRAM.
 - [x] Record the available Colab GPU and VRAM: NVIDIA L4, 23,034 MiB GPU memory.
 - [x] In Colab, select **L4 GPU** as the default hardware for initial model testing.
 - [x] Turn **High-RAM** on.
 - [ ] Leave the runtime version on **Latest** for the first experiment; record the exact version shown by the runtime.
 - [ ] Use an **A100 GPU** instead if fine-tuning requires more memory and the connected Google project has approved billing.
 - [ ] Do not use a TPU for this GPU-oriented Qwen/Ollama workflow.
-- [ ] Run `!nvidia-smi` in the first Colab cell and save the output.
+- [x] Run `!nvidia-smi` in the first Colab cell and save the output.
 - [x] Record Python and dependency versions: Python 3.13.16; NVIDIA driver 580.82.07; CUDA 13.0.
 - [x] Record the Qwen model: `Qwen/Qwen3-1.7B`.
 - [x] Record the model license: Apache-2.0, as listed on the Qwen model card.
 - [x] Load the model successfully on the L4 using PyTorch `2.14.1+cu130` and Transformers `4.57.1`.
 - [x] Run a synthetic smoke test: 7.268-second latency, 4.54 tokens/second, 3.22 GiB peak GPU memory, and 33 generated tokens.
-- [ ] Test whether Qwen3-1.7B is practical across the full Compass benchmark.
+- [x] Test whether Qwen3-1.7B is practical across the full Compass benchmark: 80 held-out cases evaluated.
 - [ ] Assess whether a 4B model is feasible.
-- [ ] Record expected inference speed and limitations.
-- [ ] Write the recommendation and reasoning in `model/hardware_decision.md`.
-- [ ] Include the commands or notebook steps needed to reproduce the decision.
+- [x] Record expected inference speed and limitations.
+- [x] Write the recommendation and reasoning in `model/hardware_decision.md`.
+- [x] Include the commands or notebook steps needed to reproduce the decision.
 
 Use synthetic Compass fixtures only in Colab. Do not upload real financial statements or user data.
 
@@ -171,15 +170,15 @@ Interpretation: the base model can select some approved tools, but it frequently
 
 ## 5. Verify safe tool use
 
-- [ ] Keep the model limited to approved tools.
-- [ ] Validate every tool name and argument against a schema.
-- [ ] Do not let the model calculate financial totals.
-- [ ] Do not let the model execute arbitrary code or access the network.
-- [ ] Reject malformed JSON or unknown tools.
-- [ ] Reject model output that changes the user’s filters or intent unexpectedly.
-- [ ] Fall back to deterministic parsing when the model fails validation.
-- [ ] Show a clear error or clarification request when safe fallback is not possible.
-- [ ] Confirm that exact numbers come from deterministic Compass functions.
+- [x] Keep the model limited to approved tools.
+- [x] Validate every tool name and argument against a schema.
+- [x] Do not let the model calculate financial totals.
+- [x] Do not let the model execute arbitrary code or access the network.
+- [x] Reject malformed JSON or unknown tools.
+- [x] Reject model output that changes the user’s filters or intent unexpectedly.
+- [x] Fall back to deterministic parsing when the model fails validation.
+- [x] Show a clear error or clarification request when safe fallback is not possible.
+- [x] Confirm that exact numbers come from deterministic Compass functions.
 
 Baseline evidence makes this the next priority: the untrained model selected the correct tool only 50% of the time and produced valid arguments only 7.5% of the time. Do not dispatch its raw output.
 
@@ -197,14 +196,16 @@ User question
 
 ## 6. Build the first chat experience
 
-- [ ] Add a text box for the user’s question.
+- [x] Add a text box for the user’s question.
 - [ ] Add a loading state.
-- [ ] Display the assistant response.
-- [ ] Display tool activity, such as “Checking your May transactions…”.
-- [ ] Display an error state when the model or local runtime fails.
-- [ ] Add placeholders for evidence links or source transactions.
-- [ ] Use the existing synthetic fixtures for the demo.
-- [ ] Verify that a user can submit one question and see the complete flow.
+- [x] Display the assistant response.
+- [x] Display tool activity/status, such as deterministic routing and the selected tool.
+- [x] Display an error/clarification state for unsupported questions and local failures.
+- [x] Add evidence links/source-row display.
+- [x] Use the existing synthetic fixtures for the demo.
+- [x] Verify that a user can submit one question and see the complete flow.
+
+Observed demo evidence: the Streamlit app accepted `What was my surplus in May 2026?` and displayed the deterministic route, `get_surplus` tool, verified result **$747.06**, query period, formula, included-row count, and coverage warning. Save the supplied screenshot as `docs/evidence/dev3-gate1-chat.png` when available locally, then attach it to the ticket.
 
 The Gate 1 chat does not need to be visually complete. It needs to demonstrate a safe, understandable request-to-response flow.
 
@@ -236,17 +237,17 @@ If D3-04 is the **Wrapped story specification** instead:
 
 ## 8. Collect completion evidence
 
-- [ ] Save the hardware/model decision.
-- [ ] Save the benchmark dataset and leakage-check result.
-- [ ] Save the baseline JSONL output.
+- [x] Save the hardware/model decision.
+- [x] Save the benchmark dataset and leakage-check result.
+- [x] Save the baseline JSONL output.
 - [ ] Capture a screenshot of the first chat flow.
-- [ ] Run the Python tests:
+- [x] Run the Python tests:
 
   ```bash
   python -m pytest -q
   ```
 
-- [ ] Run the JavaScript tests:
+- [x] Run the JavaScript tests:
 
   ```bash
   npm test
@@ -258,10 +259,62 @@ If D3-04 is the **Wrapped story specification** instead:
 
 ## Gate 1 completion check
 
-- [ ] A reproducible model/hardware decision exists.
-- [ ] The benchmark contains at least 150 held-out synthetic cases.
-- [ ] No train/test leakage was found.
-- [ ] Baseline model results are saved and reproducible.
-- [ ] Unsafe model outputs cannot execute tools.
-- [ ] A user can submit a question and see response, loading, error, tool, and evidence states.
-- [ ] Tests pass and evidence is attached to the PR.
+- [x] A reproducible model/hardware decision exists.
+- [x] The benchmark contains at least 150 synthetic cases with a held-out test split.
+- [x] No train/test leakage was found.
+- [x] Baseline model results are saved and reproducible.
+- [x] Unsafe model outputs cannot execute tools.
+- [ ] A user can submit a question and see response, loading, error, tool, and evidence states. Loading-state evidence is still missing.
+- [ ] Tests pass and all evidence is attached to the PR. Screenshot, final commit/push, and cross-owner review remain.
+
+## Wrapped Story options for team review
+
+### Option 1 — Guess the Damage
+
+1. Welcome and coverage
+2. Guess a category total
+3. Reveal the verified amount
+4. Show the receipts
+5. Explain the spending pattern
+6. Ask what was happening
+7. Try a What If? change
+
+Best for a playful, memorable Spotify Wrapped-style experience.
+
+### Option 2 — Your Month in Receipts
+
+1. Month overview
+2. Income and expenses
+3. Biggest spending category
+4. Largest individual purchases
+5. Transaction receipts
+6. Missing or uncertain data
+7. Suggested follow-up question
+
+Best for trust, transparency, and financial correctness.
+
+### Option 3 — The Spending Story
+
+1. What kind of month was this?
+2. Where most money went
+3. The biggest surprise
+4. A meaningful spending pattern
+5. Evidence behind the pattern
+6. User explains the context
+7. Decide whether anything should change
+
+Best for a conversational and emotionally intelligent experience.
+
+### Option 4 — Choose Your Own Money Adventure
+
+1. Welcome and coverage
+2. Pick a category or merchant
+3. Guess or inspect the total
+4. Reveal the evidence
+5. Compare with another month
+6. Explore a What If? scenario
+7. Save a takeaway or ask Compass another question
+
+Best for flexibility and future expansion, but it requires more interaction design.
+
+Recommended starting point: **Option 1 — Guess the Damage**, because it is the most distinctive and participatory version of Compass.

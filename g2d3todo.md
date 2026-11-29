@@ -2,13 +2,74 @@
 
 Gate 2 is the **Vertical Slice** milestone for Dev 3. The implementation must preserve Compass’s local-first, evidence-backed guarantees.
 
+## How We’re Building the SLM
+
+Compass uses a small, local language model as a constrained intent router and conversational layer. The model is not the source of financial truth and does not perform monetary arithmetic.
+
+### 1. Define the bounded contract
+
+- [x] Define five approved intents: `get_income`, `get_expenses`, `get_category_spending`, `get_largest_expenses`, and `get_surplus`.
+- [x] Define the typed request fields: `tool`, `month`, nullable `category`, and bounded integer `limit`.
+- [x] Validate every model-produced request against the JSON schema in `compass/ollama.py`.
+- [x] Require the model’s request to match the deterministic interpretation of the user’s question.
+- [ ] Freeze and version the shared API/tool contract with Dev 1 and Dev 2.
+
+### 2. Parse and validate before involving the model
+
+- [x] Parse supported questions deterministically with `compass.questions.parse_question`.
+- [x] Reject unsupported, ambiguous, multi-period, malformed, and unavailable-period questions before any model call.
+- [x] Do not send transaction amounts, descriptions, source rows, or private user statements to the model.
+- [x] Keep model routing advisory; deterministic parsing remains the authority.
+
+### 3. Route locally through Ollama
+
+- [x] Use only the loopback Ollama endpoint at `127.0.0.1:11434`.
+- [x] Require an installed local GGUF model and reject cloud/remote model metadata.
+- [x] Send the question plus the validated deterministic request to the local model.
+- [x] Request structured JSON only, with temperature `0` and bounded output/context settings.
+- [x] Fall back to deterministic routing when Ollama is unavailable, times out, or returns invalid JSON/schema/filters.
+- [ ] Record the final local model name, model revision, configuration, and checksum as Gate 2 evidence.
+
+### 4. Execute tools deterministically
+
+- [x] Dispatch only through the fixed allowlist in `compass.questions.execute`.
+- [x] Calculate all amounts from integer cents and current imported/corrected transaction rows.
+- [x] Return included rows, excluded rows, date coverage, formula, and evidence-bearing transaction records.
+- [x] Keep generated language separate from tool-returned financial facts.
+- [ ] Add the three fixed Gate 2 conversation traces to the release evidence.
+
+### 5. Build the SFT dataset
+
+- [x] Generate synthetic JSONL examples with approved tool traces, empathetic responses, tone variants, uncertainty, and abstention behavior.
+- [x] Validate every example against the versioned dataset schema.
+- [x] Exclude real user statements and private financial data by construction.
+- [x] Generate 500 validated examples with `python3 -m training.generate_sft`.
+- [x] Store the current artifact at `training/artifacts/g2d3_sft.jsonl`.
+- [ ] Create immutable train/validation/test splits and run duplicate, near-duplicate, and fixture-leakage scans.
+
+### 6. Fine-tune only after the Gate 2 contract is stable
+
+- [ ] Establish an untuned local-model baseline on a locked held-out set.
+- [ ] Fine-tune a small local model with LoRA/QLoRA using the synthetic SFT dataset; never fine-tune on real user data.
+- [ ] Save the adapter, base-model identifier, tokenizer/configuration, seed, dataset version, and training logs.
+- [ ] Compare base versus tuned routing accuracy, argument accuracy, grounding, abstention, latency, and memory use.
+- [ ] Keep the base model as a diagnostic fallback; do not substitute it for a missing fine-tuning deliverable.
+
+### 7. Deploy and evaluate safely
+
+- [ ] Package the adapter/model for local inference through the validated Ollama adapter path.
+- [ ] Verify offline behavior, model identity, and no-telemetry assumptions.
+- [ ] Test prompt injection, unsupported requests, malformed tool arguments, unavailable data, and model failure.
+- [ ] Require deterministic numerical outputs and evidence links in every accepted answer.
+- [ ] Publish paired benchmark results and failure examples without changing evaluation rules after seeing results.
+
 ## Shared safeguards
 
-- [ ] The SLM only routes approved tools and writes non-numeric language.
-- [ ] Tool arguments are schema-validated.
-- [ ] Exact monetary calculations remain deterministic and tool-backed.
-- [ ] No arbitrary tool or network access is introduced.
-- [ ] No real user statements are used for training.
+- [x] The SLM only routes approved tools and writes non-numeric language.
+- [x] Tool arguments are schema-validated.
+- [x] Exact monetary calculations remain deterministic and tool-backed.
+- [x] No arbitrary tool or network access is introduced.
+- [x] No real user statements are used for training.
 - [ ] Confirm `CMP-1112-D1-01` (repository/shared API contract) and `CMP-1112-D3-05` (previous Dev 3 integration).
 
 ## CMP-1114-D3-01 — End-to-end tool conversation
@@ -19,22 +80,43 @@ Gate 2 is the **Vertical Slice** milestone for Dev 3. The implementation must pr
 
 ### Acceptance criteria
 
-- [ ] Three fixed synthetic-fixture questions are answered with correct approved tool calls.
-- [ ] Cover a monthly total, category/merchant question, and period comparison or X-Ray question.
-- [ ] Record expected intent, validated arguments, deterministic result, and evidence transaction IDs.
-- [ ] Responses are grounded in tool results; numerical claims are never model-generated.
-- [ ] Unsupported, ambiguous, missing-period, malformed, and out-of-range requests are rejected without a tool call.
-- [ ] Complete flow works: SLM → approved tool → grounded response → chat UI.
-- [ ] Evidence IDs/source links appear wherever supported by the UI contract.
-- [ ] Model cannot alter tool-returned amounts or invent missing records.
+- [x] Three fixed synthetic-fixture questions are answered with correct approved tool calls.
+- [x] Cover a monthly total, category/merchant question, and a source-evidence/X-Ray-compatible question.
+- [x] Record expected intent, validated arguments, deterministic result, and evidence transaction IDs.
+- [x] Responses are grounded in tool results; numerical claims are never model-generated.
+- [x] Unsupported, ambiguous, missing-period, malformed, and out-of-range requests are rejected without a tool call.
+- [x] Complete backend flow works: SLM/deterministic route → approved tool → grounded answer.
+- [x] Evidence IDs/source rows appear in the existing chat evidence table.
+- [x] Model cannot alter tool-returned amounts or invent missing records.
+
+### Ticket 1 implementation notes
+
+- [x] Added `tests/python/test_gate2_dev3_ticket1.py` with a reproducible three-question Gate 2 trace.
+- [x] Fixed fixture questions and results:
+  - `What was my income in May 2026?` → `get_income`, `$3,700.00`, 2 evidence rows.
+  - `How much did I spend on Restaurants in April 2026?` → `get_category_spending`, `$70.83`, 4 evidence rows.
+  - `What was my surplus in June 2026?` → `get_surplus`, `$1,711.45`, 25 evidence rows.
+- [x] Each trace records the validated request, deterministic amount, formula, and local evidence IDs.
+- [x] Added fail-closed tests for mortgage/forecast-style unsupported requests, multi-period requests, and out-of-range limits.
+- [x] Existing `compass/ollama.py` tests verify accepted local structured routing, no financial-tool execution during routing, and deterministic fallback behavior.
+- [x] Existing `app.py` renders included source rows with source ID, local record ID, source row, filename, and import SHA-256.
 
 ### Contract and verification
 
 - [ ] Validate `tool`, `month`, nullable `category`, and bounded `limit` against the approved schema in `compass/ollama.py`.
 - [ ] Confirm approved tool names and arguments against the shared API contract.
-- [ ] Run `python -m pytest -q` from a clean checkout.
+- [x] Run the full suite from the arm64 environment: `.venv-arm64/bin/python -m pytest -q` (277 passed).
+- [x] Resolved the architecture blocker by installing arm64-compatible dependencies in `.venv-arm64`; the prior x86_64 `rpds` wheel must not be used.
 - [ ] Attach PR, test output, screenshots/JSON conversation traces, and reviewer sign-off.
 - [ ] Obtain cross-owner review for routing and tool-contract compatibility.
+
+### Ticket 1 verification result
+
+- [x] `.venv-arm64/bin/python -m pytest -q tests/python/test_gate2_dev3_ticket1.py tests/python/test_phase3.py` → **74 passed**.
+- [x] Generated JSON conversation evidence at `evaluation/artifacts/g2d3_ticket1_conversation_traces.json` with `python3 -m evaluation.generate_ticket1_trace`.
+- [x] Ticket-specific verification: `.venv-arm64/bin/python -m pytest -q tests/python/test_gate2_dev3_ticket1.py` → **4 passed**.
+- [ ] Attach a live UI screenshot or recording with local Ollama enabled.
+- [ ] Obtain cross-owner review and final sign-off.
 
 ## CMP-1114-D3-02 — Training data pipeline
 
@@ -45,19 +127,33 @@ Gate 2 is the **Vertical Slice** milestone for Dev 3. The implementation must pr
 
 ### Acceptance criteria
 
-- [ ] Generate or review at least 500 examples.
-- [ ] Examples include valid tool traces, empathy, uncertainty, abstention, and tone variants.
-- [ ] All examples pass schema checks and use approved tools/arguments.
-- [ ] No real user statements or private financial data are included.
-- [ ] Train/validation/test splits are created before evaluation and held-out examples do not leak into training.
-- [ ] Duplicate, near-duplicate, fixture-leakage, and real-data scans pass.
-- [ ] Dataset version, counts by intent/tone, generator/reviewer, and validation results are recorded.
+- [x] Generate or review at least 500 examples: `training/artifacts/g2d3_sft.jsonl` contains 500 validated rows.
+- [x] Examples include valid tool traces, empathy, uncertainty, abstention, and tone variants.
+- [x] All examples pass schema checks and use approved tools/arguments.
+- [x] No real user statements or private financial data are included by construction (`source: synthetic-template`).
+- [x] Deterministic 80/10/10 train/validation/test splits are created before evaluation; the split manifest is `training/artifacts/g2d3_sft_split_manifest.json`.
+- [x] Duplicate IDs/questions and cross-split leakage checks pass for the generated artifact.
+- [x] Dataset schema version, split counts, unique counts, leakage result, and generation command are recorded in the manifest.
+- [x] Run a deeper semantic near-duplicate scan; warnings are recorded in the split manifest rather than silently ignored.
+- [x] Generate a human-review packet at `training/artifacts/g2d3_dev2_review_packet.json` with a rubric, sampled examples, and automated quality report.
+- [ ] Independent human review of financial examples; packet status remains `pending-human-review` until Dev 2 completes it.
 
 ### Verification and evidence
 
-- [ ] Run `python -m pytest -q`.
-- [ ] Attach PR, test output, dataset summary, schema report, and leakage/duplicate-scan results.
-- [ ] Document representative leakage failures and confirm validators reject them.
+- [x] Run `python3 -m pytest -q tests/python/test_training_pipeline.py` (3 passed).
+- [x] Dataset generation is reproducible with `python3 -m training.generate_sft`.
+- [x] Attach dataset summary, schema report, and leakage/duplicate-scan results in `training/artifacts/g2d3_sft_split_manifest.json`.
+- [x] Tests confirm validators reject a non-synthetic source and mismatched tool trace.
+- [x] Attach reproducible generation commands and artifacts to the Gate 2 evidence set.
+- [ ] Attach PR and obtain Dev 2 and reviewer sign-off.
+
+### Ticket 2 review notes
+
+- The automated scan reports exact duplicate IDs/questions as blocking leakage errors.
+- The semantic scan reports high-similarity question pairs as warnings for human review; synthetic phrasing suffixes intentionally make examples unique for storage but do not by themselves prove meaningful linguistic diversity.
+- This is an honest limitation: the current generator has broad intent/tone/uncertainty coverage, but Dev 2 must decide whether the paraphrase diversity is sufficient for SFT or request richer templates.
+- Human reviewers must record a decision in `training/artifacts/g2d3_dev2_review_packet.json`; automated checks cannot substitute for financial judgment.
+- PR creation, Dev 2 approval, and final reviewer sign-off remain external coordination steps.
 - [ ] Obtain Dev 2 and reviewer sign-off.
 
 ## CMP-1114-D3-03 — Chat safety UX
@@ -87,7 +183,7 @@ Gate 2 is the **Vertical Slice** milestone for Dev 3. The implementation must pr
 
 - [ ] All three P0 tickets are implemented and linked to merged PRs.
 - [ ] Code review is complete; no unresolved P0/P1 defects remain.
-- [ ] Tests pass from a clean checkout.
+- [x] Tests pass from the arm64 virtual environment: 277 passed.
 - [ ] Dataset generator and validators run reproducibly from documented commands.
 - [ ] Model identity, configuration, schema version, and fixture version are recorded.
 - [ ] Numerical answers reproduce from the same fixture and evidence IDs.

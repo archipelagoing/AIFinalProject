@@ -9,17 +9,26 @@
 #                               into ticket 2's `evidence` table
 #   4. resolve_evidence(...)    read them back for explain_total, or fail with
 #                               evidence_not_found
-#   5. run_tool / call_tool     MINIMAL reference versions of the 4 tools, so the whole
-#                               path (model JSON -> validate -> compute -> evidence ->
-#                               explain) can be tested now. The full finance tools are a
-#                               later ticket; these only use money.py's existing rules.
+#   5. run_tool / call_tool     the tools themselves: validate -> compute -> save evidence
+#                               -> result. In ticket 3 these were minimal reference versions;
+#                               ticket 4 makes them the real spending tools (see below).
+#
+# TICKET 4 CHANGES (CMP-1112-D2-03) - every edit is marked "Ticket 4" below:
+#   - All spending arithmetic moved to compass/spending.py (pure, golden-tested without a DB).
+#     This file now only: reads rows (SQL), converts them to spending.SpendingRow, calls
+#     spending.py, and wraps the numbers in the tool_contracts result models + evidence.
+#   - _summary() fills the new count/average fields (expense_count, average_expense_cents, ...).
+#   - New _net_cash_flow() for the new net_cash_flow tool, wired into run_tool().
+#   - _txn() (row -> money.Txn) replaced by _spending_row() (row -> spending.SpendingRow).
+#   - Ticket 3 numbers are unchanged: same totals, lines, line order, evidence and result_ids
+#     for the same arguments (only new fields were added to the results).
 #
 # HOW THIS FILE RELATES TO THE REPO
-#   Goes to:   git_repo/compass/evidence.py  (new file, nothing existing is edited)
+#   Goes to:   git_repo/compass/evidence.py  (ticket 3 file, MODIFIED by ticket 4)
 #   Uses:      compass/db.py (ticket 2)   -> the `evidence` and `import_coverage` tables and the
 #                                            `transaction_merchants` view, created by connect()
 #              compass/db.py (repo)       -> the `transaction_details` view (effective type/category)
-#              compass/money.py (ticket 1)-> SPENDING_KINDS, Txn, spending_cents: all money rules
+#              compass/spending.py (t4)   -> every spending number (which uses money.py's rules)
 #              compass/contracts.py       -> validate_cents
 #              compass/tool_contracts.py  -> every args/result model, make_result_id, error envelope
 #   Used by:   tests/python/test_evidence_ids.py (on the synthetic DB from compass/seed_synthetic.py)
@@ -58,11 +67,23 @@ from collections.abc import Iterable, Sequence
 from datetime import date
 # DateRange holds real date objects; SQLite returns text, so we convert with date.fromisoformat.
 
-from compass.money import SPENDING_KINDS, Txn, spending_cents
-# Reused money rules from ticket 1 - no money math is re-invented here:
-#   SPENDING_KINDS = ("expense", "refund")
-#   Txn            = the small record money.py's functions expect
-#   spending_cents = -(sum of expense + refund amounts); T1..T4 -> 3700
+from compass.spending import (
+    SpendingRow,
+    SpendingStats,
+    cash_flow_stats,
+    group_spending,
+    spending_stats,
+    split_for_spending,
+)
+# Ticket 4: all spending arithmetic lives in compass/spending.py (which in turn uses only
+# money.py's rules from ticket 1). This file never adds up money for a result itself.
+#   SpendingRow        = one row as the calculations see it (built by _spending_row below)
+#   spending_stats     = total, gross, refunds, counts, average for a set of rows
+#   group_spending     = one SpendingStats per merchant / category, biggest first
+#   split_for_spending = (included rows, [(id, reason) for every excluded row])
+#   cash_flow_stats    = income, spending, net, evidence, exclusions
+# (Ticket 3 imported SPENDING_KINDS, Txn and spending_cents from money.py here; they are
+#  now used inside spending.py instead.)
 
 from compass.contracts import validate_cents
 # validate_cents(176300) -> 176300; rejects floats/bools/out-of-range numbers.
@@ -78,6 +99,8 @@ from compass.tool_contracts import (
     Exclusion,
     GetTransactionsArgs,
     MerchantSummaryArgs,
+    NetCashFlowArgs,      # Ticket 4
+    NetCashFlowResult,    # Ticket 4
     SummaryLine,
     SummaryResult,
     ToolArgs,
@@ -287,13 +310,50 @@ def _period_rows(con: sqlite3.Connection, period: DateRange,
     return con.execute(sql, params).fetchall()
 
 
-def _txn(row: sqlite3.Row) -> Txn:
-    """Database row -> money.py's Txn, so money.py's rules can be applied.
+def _spending_row(row: sqlite3.Row) -> SpendingRow:
+    """Ticket 4: database row -> spending.SpendingRow, so spending.py can do the math.
 
-    kind = effective type, i.e. a user's correction wins over the prediction.
+    kind     = effective type      (a user's correction wins over the prediction)
+    category = effective category  (same)
+    merchant = clean name from the alias rules ('STARBUCKS #1234' -> 'Starbucks')
+
+        _spending_row(<row T1>) -> SpendingRow(id="T1", posted_date="2026-10-03", kind="expense",
+                                               amount_cents=-575, merchant="Starbucks",
+                                               category="Coffee")
+    (Replaces ticket 3's _txn(), which built a money.Txn without merchant/category.)
     """
-    return Txn(id=row["id"], posted_date=row["posted_date"], kind=row["effective_type"],
-               amount_cents=row["amount_cents"])
+    return SpendingRow(id=row["id"], posted_date=row["posted_date"], kind=row["effective_type"],
+                       amount_cents=row["amount_cents"], merchant=row["merchant"],
+                       category=row["effective_category"])
+
+
+def _exclusions(pairs: Iterable[tuple[str, str]]) -> tuple[Exclusion, ...]:
+    """Ticket 4: spending.py's (id, reason) pairs -> the Exclusion models a result carries.
+
+        _exclusions([("T5", "transfer"), ("T6", "income")])
+            -> (Exclusion(transaction_id="T5", reason="transfer"),
+                Exclusion(transaction_id="T6", reason="income"))
+    Exclusion's own schema rejects any reason that isn't income / transfer / unknown, so a
+    spending row can never be "excluded" by mistake without the result failing to build.
+    """
+    return tuple(Exclusion(transaction_id=tid, reason=reason) for tid, reason in pairs)
+
+
+def _stats_fields(stats: SpendingStats) -> dict:
+    """Ticket 4: the count/average fields shared by SummaryLine and SummaryResult.
+
+        _stats_fields(<Amazon Oct stats>)
+            -> {"gross_expense_cents": 4000, "refunds_cents": 1500, "expense_count": 1,
+                "refund_count": 1, "average_expense_cents": 4000}
+    One helper so a line and the whole result can never fill these fields differently.
+    """
+    return {
+        "gross_expense_cents": stats.gross_expense_cents,
+        "refunds_cents": stats.refunds_cents,
+        "expense_count": stats.expense_count,
+        "refund_count": stats.refund_count,
+        "average_expense_cents": stats.average_expense_cents,
+    }
 
 
 def _get_transactions(con: sqlite3.Connection, args: GetTransactionsArgs) -> TransactionsResult:
@@ -327,42 +387,79 @@ def _summary(con: sqlite3.Connection, args: MerchantSummaryArgs | CategorySummar
              tool: str, group_by: str) -> SummaryResult:
     """Shared body of merchant_summary and category_summary.
 
-    group_by is the row column to group on: 'merchant' or 'effective_category'.
+    group_by is what to group on: 'merchant' or 'category'.
+    (Ticket 3 passed the SQL column name 'effective_category'; ticket 4 passes spending.py's
+    GroupKey 'category', because grouping now happens on SpendingRow objects.)
+
     October category_summary:
-        included T1..T4 -> Coffee 1200 (T1, T2), Shopping 2500 (T3, T4); total 3700
+        included T1..T4 -> Shopping 2500 (T3, T4), Coffee 1200 (T1, T2); total 3700
         excluded T5 transfer, T6 income
+        totals: gross 5200, refunds 1500, 3 expenses, 1 refund, average expense 1733
+
+    Steps: rows (SQL) -> SpendingRow -> spending.py numbers -> result model + evidence.
     """
     if tool == "merchant_summary":
         rows = _period_rows(con, args.period, merchant=args.merchant)
     else:
         rows = _period_rows(con, args.period, category=args.category)
-    included = [r for r in rows if r["effective_type"] in SPENDING_KINDS]
-    # Only expense + refund count as spending (money.py rule).
-    excluded = tuple(Exclusion(transaction_id=r["id"], reason=r["effective_type"])
-                     for r in rows if r["effective_type"] not in SPENDING_KINDS)
-    # Everything else in the period is disclosed with its type as the reason.
-    groups: dict[str, list[sqlite3.Row]] = {}
-    for r in included:
-        groups.setdefault(r[group_by], []).append(r)
-        # setdefault: create an empty list the first time a key is seen, then append.
-    lines = sorted(
-        (SummaryLine(key=k, spending_cents=spending_cents([_txn(r) for r in g]), count=len(g),
-                     evidence_ids=tuple(r["id"] for r in g))
-         for k, g in groups.items()),
-        key=lambda line: (-line.spending_cents, line.key),
-    )
-    # Biggest spending first; ties broken by name so the order is always the same.
+    srows = [_spending_row(r) for r in rows]
+    # Rows arrive ordered by (posted_date, id), so evidence lists come out in date order.
+
+    _, excluded_pairs = split_for_spending(srows)
+    # Only expense + refund count as spending (money.py rule). Everything else in the
+    # period is disclosed with its type as the reason.
+    excluded = _exclusions(excluded_pairs)
+    total = spending_stats(srows)
+    # Whole-result numbers over ALL spending rows - computed before top_n cuts any lines,
+    # so the total never shrinks because a line was hidden.
+    lines = [
+        SummaryLine(key=line.key, spending_cents=line.stats.total_spending_cents,
+                    count=line.stats.transaction_count, evidence_ids=line.stats.evidence_ids,
+                    **_stats_fields(line.stats))
+        # **dict spreads the dict's keys in as keyword arguments:
+        # gross_expense_cents=..., refunds_cents=..., expense_count=..., ...
+        for line in group_spending(srows, group_by)
+    ]
+    # group_spending already sorted them: biggest spending first, ties by name.
+
     result_id = make_result_id(tool, args, data_version(con))
-    evidence_ids = tuple(r["id"] for r in included)
-    save_evidence(con, result_id, evidence_ids, excluded)
+    save_evidence(con, result_id, total.evidence_ids, excluded)
     return SummaryResult(
         result_id=result_id,
         tool=tool,
         period=args.period,
-        total_spending_cents=spending_cents([_txn(r) for r in included]),
+        total_spending_cents=total.total_spending_cents,
         lines=tuple(lines[: args.top_n]),
         lines_truncated=len(lines) > args.top_n,
-        evidence_ids=evidence_ids,
+        evidence_ids=total.evidence_ids,
+        excluded=excluded,
+        coverage=coverage_for(con, args.period),
+        **_stats_fields(total),
+    )
+
+
+def _net_cash_flow(con: sqlite3.Connection, args: NetCashFlowArgs) -> NetCashFlowResult:
+    """Ticket 4: net recorded cash flow for a period, with evidence.
+
+    October -> income 200000, spending 3700, net 196300,
+               evidence T1 T2 T3 T4 T6, excluded T5 (transfer)
+    The evidence table gets T1..T4 + T6 as 'included' and T5 as 'excluded', so
+    explain_total(result_id).included_sum_cents == net_cents (196300) - a reviewer
+    can check the headline number straight from the receipts.
+    """
+    stats = cash_flow_stats(_spending_row(r) for r in _period_rows(con, args.period))
+    excluded = _exclusions(stats.excluded)
+    result_id = make_result_id("net_cash_flow", args, data_version(con))
+    save_evidence(con, result_id, stats.evidence_ids, excluded)
+    return NetCashFlowResult(
+        result_id=result_id,
+        tool="net_cash_flow",
+        period=args.period,
+        income_cents=stats.income_cents,
+        spending_cents=stats.spending_cents,
+        net_cents=stats.net_cents,
+        income_count=stats.income_count,
+        evidence_ids=stats.evidence_ids,
         excluded=excluded,
         coverage=coverage_for(con, args.period),
     )
@@ -379,9 +476,13 @@ def run_tool(con: sqlite3.Connection, args: ToolArgs) -> ToolResult:
     if isinstance(args, MerchantSummaryArgs):
         return _summary(con, args, "merchant_summary", "merchant")
     if isinstance(args, CategorySummaryArgs):
-        return _summary(con, args, "category_summary", "effective_category")
+        return _summary(con, args, "category_summary", "category")
+        # Ticket 4: "category" (spending.py GroupKey) instead of the SQL column name.
     if isinstance(args, ExplainTotalArgs):
         return resolve_evidence(con, args.result_id)
+    if isinstance(args, NetCashFlowArgs):
+        return _net_cash_flow(con, args)
+        # Ticket 4: the new tool.
     raise TypeError(f"not a tool args model: {type(args).__name__}")
     # Only reachable through a programming error, never through model input.
 

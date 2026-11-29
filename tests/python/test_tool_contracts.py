@@ -4,7 +4,10 @@
 # Acceptance criterion covered here: "invalid tool args are rejected".
 #
 # HOW THIS FILE RELATES TO THE REPO
-#   Goes to:   git_repo/tests/python/test_tool_contracts.py (new file)
+#   Goes to:   git_repo/tests/python/test_tool_contracts.py (ticket 3 file, MODIFIED by ticket 4)
+#   Ticket 4 change: the new net_cash_flow tool is added to VALID_CALLS and
+#   EXPECTED_ARGS_CLASS (marked "Ticket 4"), so every registry / JSON Schema test below
+#   now also covers it. No ticket 3 assertion was removed or weakened.
 #   Tests:     compass/tool_contracts.py
 #   Uses:      compass/contracts.py (TransactionType, to check exclusion reasons stay in sync)
 #   Runs with: the repo's pytest setup in pyproject.toml (testpaths = tests/python,
@@ -46,6 +49,7 @@ from compass.tool_contracts import (
     ExplainTotalArgs,
     GetTransactionsArgs,
     MerchantSummaryArgs,
+    NetCashFlowArgs,      # Ticket 4
     SummaryLine,
     error_envelope,
     is_error,
@@ -62,6 +66,7 @@ VALID_CALLS = {
     "merchant_summary": {"period": OCT},
     "category_summary": {"period": OCT},
     "explain_total": {"result_id": "res_0123456789ab"},
+    "net_cash_flow": {"period": OCT},                     # Ticket 4
 }
 # The smallest valid call for each tool. Tests add one bad thing to these,
 # so each failure has exactly one cause.
@@ -71,6 +76,7 @@ EXPECTED_ARGS_CLASS = {
     "merchant_summary": MerchantSummaryArgs,
     "category_summary": CategorySummaryArgs,
     "explain_total": ExplainTotalArgs,
+    "net_cash_flow": NetCashFlowArgs,                     # Ticket 4
 }
 
 
@@ -294,6 +300,7 @@ def test_make_result_id_changes_with_any_input():
 # ---------------------------------------------------------------------------
 
 def test_registry_has_exactly_the_four_tools():
+    # Ticket 4: name kept from ticket 3 for a readable diff; it now checks all five tools.
     assert set(TOOLS) == set(VALID_CALLS)
     for name, spec in TOOLS.items():
         assert spec.args_model is EXPECTED_ARGS_CLASS[name]

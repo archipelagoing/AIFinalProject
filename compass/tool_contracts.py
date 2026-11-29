@@ -39,6 +39,16 @@
 #                   'res_' + 12 hex (constants below, unchanged)
 #
 # NEEDS: pydantic>=2.14,<3 (in requirements.txt).
+#
+# TICKET 4 CHANGES (CMP-1112-D2-03, core spending tool endpoints) - every edit is marked
+# "Ticket 4" below; nothing from ticket 3 was removed or renamed:
+#   1. New tool `net_cash_flow`: NetCashFlowArgs + NetCashFlowResult, added to ToolName,
+#      ToolArgs, ToolResult and TOOLS. (So the unknown_tool message now lists 5 tools.)
+#   2. SummaryLine and SummaryResult gain the ticket's "count and average" numbers:
+#      gross_expense_cents, refunds_cents, expense_count, refund_count, average_expense_cents.
+#      The existing `count` field keeps its ticket 3 meaning (rows behind the line,
+#      expenses + refunds) so nothing that already reads it changes.
+#   The numbers themselves are computed in compass/spending.py; this file only defines shapes.
 
 # ---------------------------------------------------------------------------
 # Imports
@@ -129,9 +139,11 @@ ERROR_EVIDENCE_NOT_FOUND = "evidence_not_found" # a result_id has no saved evide
 ERROR_CODES = (ERROR_INVALID_ARGS, ERROR_UNKNOWN_TOOL, ERROR_EVIDENCE_NOT_FOUND)
 # Tuple of every code, so tests can check "only known codes are ever produced".
 
-ToolName = Literal["get_transactions", "merchant_summary", "category_summary", "explain_total"]
-# The only four tool names. Used as a field type, so a result claiming
+ToolName = Literal["get_transactions", "merchant_summary", "category_summary", "explain_total",
+                   "net_cash_flow"]
+# The only tool names. Used as a field type, so a result claiming
 # tool="get_balance" is rejected.
+# Ticket 4: "net_cash_flow" added (was four tools in ticket 3, now five).
 
 ExclusionReason = Literal["income", "transfer", "unknown"]
 # Why a row was left out of a spending total. These are exactly the
@@ -317,8 +329,21 @@ class ExplainTotalArgs(Strict):
     result_id: ResultId
 
 
-ToolArgs = Union[GetTransactionsArgs, MerchantSummaryArgs, CategorySummaryArgs, ExplainTotalArgs]
-# "Any one of the four argument models" - the type validate_call() returns on success.
+class NetCashFlowArgs(Strict):
+    """Ticket 4. Arguments for net_cash_flow: money in minus money out in a period.
+
+    Example: {"period": {"start": "2026-10-01", "end": "2026-11-01"}}
+    Only a period - no merchant/category filter, because "net cash flow for Starbucks"
+    has no meaning (a merchant has no income). Extra keys are rejected, as everywhere.
+    """
+
+    period: DateRange
+
+
+ToolArgs = Union[GetTransactionsArgs, MerchantSummaryArgs, CategorySummaryArgs, ExplainTotalArgs,
+                 NetCashFlowArgs]
+# "Any one of the argument models" - the type validate_call() returns on success.
+# Ticket 4: NetCashFlowArgs added.
 
 
 # ---------------------------------------------------------------------------
@@ -367,7 +392,10 @@ class TransactionsResult(Strict):
 class SummaryLine(Strict):
     """One line of a summary: a merchant or a category and its spending.
 
-    Example: SummaryLine(key="Coffee", spending_cents=1200, count=2, evidence_ids=("T1", "T2"))
+    Example (ticket 4 fields included) - Amazon in October, T3 -4000 expense, T4 +1500 refund:
+        SummaryLine(key="Amazon", spending_cents=2500, count=2, evidence_ids=("T3", "T4"),
+                    gross_expense_cents=4000, refunds_cents=1500,
+                    expense_count=1, refund_count=1, average_expense_cents=4000)
     """
 
     key: str
@@ -375,14 +403,31 @@ class SummaryLine(Strict):
     # POSITIVE = money spent (money.py convention: spending = -(expense + refund)).
     # Negative = net refund for that line.
     count: Count
+    # Ticket 3 meaning, unchanged: number of rows behind the line (expenses + refunds),
+    # always equal to len(evidence_ids). For "how many purchases" use expense_count.
     evidence_ids: tuple[TransactionId, ...]
+
+    # --- Ticket 4: the ticket's "count and average" numbers -------------------------
+    gross_expense_cents: Cents
+    # What was paid before refunds, positive. Amazon Oct: 4000.
+    refunds_cents: Cents
+    # What came back, positive. Amazon Oct: 1500. Always: spending = gross - refunds.
+    expense_count: Count
+    # Purchases only - a refund is not a visit. Amazon Oct: 1.
+    refund_count: Count
+    average_expense_cents: Cents | None
+    # gross_expense_cents / expense_count, ROUND_HALF_UP to the cent (money.average_cents).
+    # None (JSON null) when there are no expenses - never 0, which would read as "$0.00 each".
+    # Amazon Oct: 4000, NOT 2500 / 1 - see "WHY AVERAGE EXPENSE" in compass/spending.py.
 
 
 class SummaryResult(Strict):
     """Result of merchant_summary or category_summary.
 
     Example for October (category_summary): total_spending_cents=3700,
-    lines Coffee 1200 and Shopping 2500, excluded T5 (transfer) and T6 (income).
+    lines Shopping 2500 and Coffee 1200, excluded T5 (transfer) and T6 (income).
+    Ticket 4 totals for the same call: gross_expense_cents=5200, refunds_cents=1500,
+    expense_count=3, refund_count=1, average_expense_cents=1733 (5200 / 3 = 1733.33).
     """
 
     result_id: ResultId
@@ -396,6 +441,14 @@ class SummaryResult(Strict):
     # Every row counted in total_spending_cents.
     excluded: tuple[Exclusion, ...]
     coverage: Coverage
+
+    # --- Ticket 4: whole-result numbers (over ALL lines, even ones top_n cut off) -----
+    gross_expense_cents: Cents
+    refunds_cents: Cents
+    expense_count: Count
+    refund_count: Count
+    average_expense_cents: Cents | None
+    # Same meanings as on SummaryLine, for everything counted in total_spending_cents.
 
 
 class ExplainResult(Strict):
@@ -415,7 +468,41 @@ class ExplainResult(Strict):
     # so a reviewer can check it against the original total.
 
 
-ToolResult = Union[TransactionsResult, SummaryResult, ExplainResult]
+class NetCashFlowResult(Strict):
+    """Ticket 4. Result of net_cash_flow: net RECORDED cash flow for a period.
+
+    Example for October:
+        income_cents   = 200000        T6 paycheck
+        spending_cents = 3700          T1..T4 (expenses net of the T4 refund)
+        net_cents      = 196300        income - spending   ($1,963.00)
+        evidence_ids   = (T1, T2, T3, T4, T6)
+        excluded       = (T5 transfer,)
+
+    "Recorded" = only what was imported. Nothing is estimated for missing days, so the
+    UI must show `coverage`: November with data only to Nov 4 has net_cents=-600 and
+    coverage.complete=False - a partial month, not a month where you lost $6.
+    """
+
+    result_id: ResultId
+    tool: Literal["net_cash_flow"]
+    period: DateRange
+    income_cents: Cents
+    # Sum of income rows, positive.
+    spending_cents: Cents
+    # Same number as total_spending_cents from a summary over the same period.
+    net_cents: Cents
+    # income_cents - spending_cents. Negative = more went out than came in.
+    income_count: Count
+    # How many income rows (T6 -> 1).
+    evidence_ids: tuple[TransactionId, ...]
+    # Every row counted: income + expenses + refunds, in date order.
+    excluded: tuple[Exclusion, ...]
+    # Transfers and unknown, with their reason. Income is NOT excluded here (it is the "in").
+    coverage: Coverage
+
+
+ToolResult = Union[TransactionsResult, SummaryResult, ExplainResult, NetCashFlowResult]
+# Ticket 4: NetCashFlowResult added.
 
 
 # ---------------------------------------------------------------------------
@@ -541,16 +628,27 @@ TOOLS: dict[str, ToolSpec] = {
             GetTransactionsArgs, TransactionsResult),
         ToolSpec(
             "merchant_summary",
-            "Spending per merchant in a period [start, end). Transfers, income and unknown are excluded and listed.",
+            "Spending per merchant in a period [start, end), with purchase counts and average purchase. "
+            "Transfers, income and unknown are excluded and listed.",
             MerchantSummaryArgs, SummaryResult),
         ToolSpec(
             "category_summary",
-            "Spending per category in a period [start, end). Transfers, income and unknown are excluded and listed.",
+            "Spending per category in a period [start, end), with purchase counts and average purchase. "
+            "Transfers, income and unknown are excluded and listed.",
             CategorySummaryArgs, SummaryResult),
+        # Ticket 4: the two descriptions above now mention counts/averages, so the model
+        # knows it can answer "how many times" and "average order" from these tools.
         ToolSpec(
             "explain_total",
             "Show the transactions included in and excluded from an earlier result, by its result_id.",
             ExplainTotalArgs, ExplainResult),
+        ToolSpec(
+            "net_cash_flow",
+            "Net recorded cash flow in a period [start, end): income minus spending. "
+            "Transfers and unknown are excluded and listed. Nothing is estimated for missing days.",
+            NetCashFlowArgs, NetCashFlowResult),
+        # Ticket 4: new tool. Added LAST so the order of the first four (and the
+        # tool_definitions() list the model already sees) does not change.
     )
 }
 # A dict keyed by name, built from a tuple so each name is written only once.

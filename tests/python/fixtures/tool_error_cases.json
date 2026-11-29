@@ -6,6 +6,7 @@
     "loc": "Path to the bad field as a list: [\"limit\"], [\"period\", \"start\"]. [] means the whole input (e.g. broken JSON). [\"period\"] alone means a rule across start and end.",
     "msg": "Human text. For invalid_tool_arguments it comes from Pydantic; show it, don't parse it. Branch on error and loc instead.",
     "input": "What the model actually sent for that field, unchanged.",
+    "ticket4_change": "unknown_tool message now lists net_cash_flow (new tool in CMP-1112-D2-03). Dev 4: only the message text changed; error code, loc and shape are the same.",
     "needs_db": "true = args are valid; the failure comes from the database (run through call_tool on the synthetic DB)."
   },
   "cases": [
@@ -17,7 +18,7 @@
       "expected": {
         "error": "unknown_tool",
         "tool": "get_balance",
-        "message": "Unknown tool 'get_balance'. Known tools: get_transactions, merchant_summary, category_summary, explain_total.",
+        "message": "Unknown tool 'get_balance'. Known tools: get_transactions, merchant_summary, category_summary, explain_total, net_cash_flow.",
         "details": []
       }
     },

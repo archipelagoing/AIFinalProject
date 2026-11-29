@@ -36,6 +36,33 @@ eg 2.5 -> 3, -2.5 -> -3
 Average of 0 transactions = None ("no data"), never 0.
 to avoid average of $0.00 confusion
 
+## Spending tool definitions (CMP-1112-D2-03, ticket 4)
+
+The spending tools (`merchant_summary`, `category_summary`, `net_cash_flow`) compute these numbers in `compass/spending.py`. The calculations use only the money rules above. Expected values are in `tests/python/fixtures/golden_spending.json`.
+
+| Field | Definition | October, T1–T4 |
+|---|---|---|
+| `total_spending_cents` | `-(expenses + refunds)`. Positive means money spent; negative means a net refund. | 3700 |
+| `gross_expense_cents` | `-(expenses)`, before refunds | 5200 |
+| `refunds_cents` | Sum of refunds | 1500 |
+| `expense_count` | Number of expenses. A refund is not a visit. | 3 |
+| `refund_count` | Number of refunds | 1 |
+| `count` | Rows behind a line: `expense_count + refund_count` | 4 |
+| `average_expense_cents` | `gross_expense_cents / expense_count`, ROUND_HALF_UP. `null` if there are no expenses. | 1733 |
+| `net_cents` (net cash flow) | `income - spending`. Transfers and unknown are excluded and listed. | 196300 |
+
+### Why the average is per purchase, not net spending per visit
+Amazon in October: one $40.00 purchase and a $15.00 refund. Spending is **$25.00**, but the average purchase is **$40.00**. Dividing net spending by the number of visits would report a $25.00 order that never happened.
+
+### Empty periods
+Total 0, counts 0, average `null`. This is not an error. `coverage.complete` tells the UI whether the period was missing or partly loaded.
+
+### Partial periods
+Net cash flow is *recorded* cash flow: nothing is estimated for missing days. For example, November with data only to Nov 4 shows `net_cents = -600` and `coverage.complete = false`. The UI must label it as partial.
+
+### Currency
+The `transactions` table has no currency column yet (deferred with Dev 1), so the tools assume one currency. The `mixed_currency` check will be added together with that column.
+
 ## The 10 golden cases
 
 1. Parse "-5.75"

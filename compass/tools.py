@@ -28,6 +28,15 @@
 #   Sits next to: compass/questions.py - same idea (fixed Python dispatch, model text never
 #              becomes code/SQL/money) but for [start, end) periods with result IDs and evidence.
 #              questions.py's five month-only tools are left as they are.
+#
+# TICKET 4 CHANGES (CMP-1112-D2-03) - marked "Ticket 4" below:
+#   - net_cash_flow(con, start, end): new tool function (income - spending, transfers excluded).
+#     Added to TOOL_FUNCTIONS, so the model can call it too.
+#   - category_totals(con, start, end): EVERY category for the overview card (ticket 5).
+#     App-only convenience, NOT a separate model tool: it is category_summary with the largest
+#     allowed top_n, so it shares that tool's result_id, evidence and validation.
+#   - merchant_summary / category_summary results now also carry expense_count, refund_count,
+#     gross_expense_cents, refunds_cents and average_expense_cents (filled in compass/spending.py).
 
 from __future__ import annotations
 # Type hints are stored as text, so "TransactionsResult | dict" works on any Python 3.11+.
@@ -52,7 +61,9 @@ from compass.evidence import call_tool
 
 from compass.tool_contracts import (
     ERROR_INVALID_ARGS,
+    SUMMARY_MAX_TOP_N,     # Ticket 4: category_totals asks for every line allowed (50)
     ExplainResult,
+    NetCashFlowResult,     # Ticket 4
     SummaryResult,
     ToolError,
     TransactionsResult,
@@ -167,12 +178,43 @@ def explain_total(con: sqlite3.Connection, result_id: str) -> ExplainResult:
     return _call(con, "explain_total", {"result_id": result_id})
 
 
+def net_cash_flow(con: sqlite3.Connection, start: date | str, end: date | str) -> NetCashFlowResult:
+    """Ticket 4. Net recorded cash flow in [start, end): income minus spending.
+
+        net_cash_flow(con, date(2026, 10, 1), date(2026, 11, 1))
+            -> NetCashFlowResult(income_cents=200000, spending_cents=3700, net_cents=196300,
+                                 evidence_ids=('T1','T2','T3','T4','T6'),
+                                 excluded=(T5 transfer,), coverage.complete=True)
+        net_cash_flow(con, date(2026, 11, 1), date(2026, 12, 1))
+            -> net_cents=-600, coverage.complete=False   (data stops Nov 4: show "partial")
+    """
+    return _call(con, "net_cash_flow", {"period": {"start": start, "end": end}})
+
+
+def category_totals(con: sqlite3.Connection, start: date | str, end: date | str) -> SummaryResult:
+    """Ticket 4. Spending for EVERY category in [start, end) - the overview card's data.
+
+        category_totals(con, date(2026, 10, 1), date(2026, 11, 1))
+            -> lines Shopping 2500, Coffee 1200; total_spending_cents 3700;
+               lines_truncated False
+
+    Just category_summary with top_n at its maximum (SUMMARY_MAX_TOP_N = 50), so it gets
+    the same validation, result_id and evidence. If someone ever has more than 50
+    categories, lines_truncated=True tells the UI to say "and N more" - the total still
+    counts every category.
+    """
+    return category_summary(con, start, end, top_n=SUMMARY_MAX_TOP_N)
+
+
 TOOL_FUNCTIONS: dict[str, Callable[..., Any]] = {
     "get_transactions": get_transactions,
     "merchant_summary": merchant_summary,
     "category_summary": category_summary,
     "explain_total": explain_total,
+    "net_cash_flow": net_cash_flow,       # Ticket 4
 }
+# category_totals is deliberately NOT here: it is an app helper, not a model tool
+# (the model gets the same answer from category_summary).
 # Name -> function. A test checks these names match tool_contracts.TOOLS exactly,
 # so a tool can't exist in the schema list but not here (or the other way round).
 

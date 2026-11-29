@@ -1,0 +1,273 @@
+{
+  "description": "Golden expected outputs for CMP-1112-D2-03 (core spending tool endpoints). Every value is exact integer cents, worked out by hand from the T1-T7 synthetic fixture (tests/python/fixtures/synthetic_oct.json). Not real bank data.",
+  "_notes": {
+    "why_this_block": "JSON can't hold comments, so explanations live here. tests/python/test_spending_tools.py ignores this block.",
+    "fixture": {
+      "T1": "2026-10-03 Starbucks Coffee -575 expense",
+      "T2": "2026-10-10 Starbucks Coffee -625 expense",
+      "T3": "2026-10-15 Amazon Shopping -4000 expense",
+      "T4": "2026-10-20 Amazon Shopping +1500 refund",
+      "T5": "2026-10-25 Transfer to Savings Transfer -20000 transfer",
+      "T6": "2026-10-31 Paycheck Income +200000 income",
+      "T7": "2026-11-04 Starbucks Coffee -600 expense",
+      "coverage": "One import covering 2026-10-01 to 2026-11-05 (exclusive): October complete, November partial, December missing."
+    },
+    "how_a_case_runs": "Apply 'corrections' (the user re-classifying a row, through the repo's db.correct_classification), call the tool with 'args' as JSON exactly like the model would, then compare every key in 'expected' to the result. 'coverage_complete' is compared to result.coverage.complete.",
+    "definitions": {
+      "total_spending_cents": "-(expenses + refunds); positive = spent, negative = net refund",
+      "gross_expense_cents": "-(expenses), before refunds",
+      "refunds_cents": "sum of refunds",
+      "expense_count": "number of expenses (a refund is not a visit)",
+      "count": "rows behind a line = expense_count + refund_count (ticket 3 field, unchanged)",
+      "average_expense_cents": "gross_expense_cents / expense_count, ROUND_HALF_UP; null when expense_count is 0",
+      "net_cents": "income - spending; transfers and unknown are excluded"
+    },
+    "periods": {
+      "OCT": "[2026-10-01, 2026-11-01)",
+      "NOV": "[2026-11-01, 2026-12-01)",
+      "DEC": "[2026-12-01, 2027-01-01)",
+      "OCT_1_TO_NOV_5": "[2026-10-01, 2026-11-05) = the whole import",
+      "OCT_10_TO_NOV_5": "[2026-10-10, 2026-11-05)"
+    }
+  },
+  "cases": [
+    {
+      "name": "01_merchant_starbucks_october",
+      "why": "Guide table row 1: two coffees, no refunds.",
+      "corrections": [],
+      "tool": "merchant_summary",
+      "args": {"period": {"start": "2026-10-01", "end": "2026-11-01"}, "merchant": "Starbucks"},
+      "expected": {
+        "total_spending_cents": 1200, "gross_expense_cents": 1200, "refunds_cents": 0,
+        "expense_count": 2, "refund_count": 0, "average_expense_cents": 600,
+        "evidence_ids": ["T1", "T2"], "excluded": [],
+        "lines": [
+          {"key": "Starbucks", "spending_cents": 1200, "count": 2, "evidence_ids": ["T1", "T2"],
+           "gross_expense_cents": 1200, "refunds_cents": 0, "expense_count": 2, "refund_count": 0,
+           "average_expense_cents": 600}
+        ],
+        "lines_truncated": false, "coverage_complete": true
+      }
+    },
+    {
+      "name": "02_merchant_amazon_october_refund_nets_but_average_does_not",
+      "why": "Guide table row 2: net $25.00 spent, but the one purchase was $40.00, so the average is 4000, not 2500.",
+      "corrections": [],
+      "tool": "merchant_summary",
+      "args": {"period": {"start": "2026-10-01", "end": "2026-11-01"}, "merchant": "Amazon"},
+      "expected": {
+        "total_spending_cents": 2500, "gross_expense_cents": 4000, "refunds_cents": 1500,
+        "expense_count": 1, "refund_count": 1, "average_expense_cents": 4000,
+        "evidence_ids": ["T3", "T4"], "excluded": [],
+        "lines": [
+          {"key": "Amazon", "spending_cents": 2500, "count": 2, "evidence_ids": ["T3", "T4"],
+           "gross_expense_cents": 4000, "refunds_cents": 1500, "expense_count": 1, "refund_count": 1,
+           "average_expense_cents": 4000}
+        ],
+        "coverage_complete": true
+      }
+    },
+    {
+      "name": "03_category_coffee_october",
+      "why": "Guide table row 3: same rows as Starbucks, grouped by category.",
+      "corrections": [],
+      "tool": "category_summary",
+      "args": {"period": {"start": "2026-10-01", "end": "2026-11-01"}, "category": "Coffee"},
+      "expected": {
+        "total_spending_cents": 1200, "expense_count": 2, "average_expense_cents": 600,
+        "evidence_ids": ["T1", "T2"], "excluded": [],
+        "lines": [
+          {"key": "Coffee", "spending_cents": 1200, "count": 2, "evidence_ids": ["T1", "T2"],
+           "gross_expense_cents": 1200, "refunds_cents": 0, "expense_count": 2, "refund_count": 0,
+           "average_expense_cents": 600}
+        ]
+      }
+    },
+    {
+      "name": "04_category_totals_october_all_categories",
+      "why": "Guide table row 4 (category_totals for the overview): Shopping 2500 before Coffee 1200; transfer and income listed as excluded. Overall average 5200 / 3 = 1733.33 -> 1733.",
+      "corrections": [],
+      "tool": "category_summary",
+      "args": {"period": {"start": "2026-10-01", "end": "2026-11-01"}, "top_n": 50},
+      "expected": {
+        "total_spending_cents": 3700, "gross_expense_cents": 5200, "refunds_cents": 1500,
+        "expense_count": 3, "refund_count": 1, "average_expense_cents": 1733,
+        "evidence_ids": ["T1", "T2", "T3", "T4"],
+        "excluded": [{"transaction_id": "T5", "reason": "transfer"}, {"transaction_id": "T6", "reason": "income"}],
+        "lines": [
+          {"key": "Shopping", "spending_cents": 2500, "count": 2, "evidence_ids": ["T3", "T4"],
+           "gross_expense_cents": 4000, "refunds_cents": 1500, "expense_count": 1, "refund_count": 1,
+           "average_expense_cents": 4000},
+          {"key": "Coffee", "spending_cents": 1200, "count": 2, "evidence_ids": ["T1", "T2"],
+           "gross_expense_cents": 1200, "refunds_cents": 0, "expense_count": 2, "refund_count": 0,
+           "average_expense_cents": 600}
+        ],
+        "lines_truncated": false, "coverage_complete": true
+      }
+    },
+    {
+      "name": "05_merchant_summary_october_all_merchants",
+      "why": "Transfer to Savings and Paycheck are not spending, so they are excluded, not shown as merchant lines.",
+      "corrections": [],
+      "tool": "merchant_summary",
+      "args": {"period": {"start": "2026-10-01", "end": "2026-11-01"}},
+      "expected": {
+        "total_spending_cents": 3700,
+        "evidence_ids": ["T1", "T2", "T3", "T4"],
+        "excluded": [{"transaction_id": "T5", "reason": "transfer"}, {"transaction_id": "T6", "reason": "income"}],
+        "lines": [
+          {"key": "Amazon", "spending_cents": 2500, "count": 2, "evidence_ids": ["T3", "T4"],
+           "gross_expense_cents": 4000, "refunds_cents": 1500, "expense_count": 1, "refund_count": 1,
+           "average_expense_cents": 4000},
+          {"key": "Starbucks", "spending_cents": 1200, "count": 2, "evidence_ids": ["T1", "T2"],
+           "gross_expense_cents": 1200, "refunds_cents": 0, "expense_count": 2, "refund_count": 0,
+           "average_expense_cents": 600}
+        ]
+      }
+    },
+    {
+      "name": "06_net_cash_flow_october",
+      "why": "Guide table row 5: 200000 income - 3700 spending = 196300 ($1,963.00); T5 transfer excluded.",
+      "corrections": [],
+      "tool": "net_cash_flow",
+      "args": {"period": {"start": "2026-10-01", "end": "2026-11-01"}},
+      "expected": {
+        "income_cents": 200000, "spending_cents": 3700, "net_cents": 196300, "income_count": 1,
+        "evidence_ids": ["T1", "T2", "T3", "T4", "T6"],
+        "excluded": [{"transaction_id": "T5", "reason": "transfer"}],
+        "coverage_complete": true
+      }
+    },
+    {
+      "name": "07_merchant_starbucks_december_empty",
+      "why": "Guide table row 6: no data -> total 0, count 0, average null. Not an error, and coverage says the month is missing.",
+      "corrections": [],
+      "tool": "merchant_summary",
+      "args": {"period": {"start": "2026-12-01", "end": "2027-01-01"}, "merchant": "Starbucks"},
+      "expected": {
+        "total_spending_cents": 0, "gross_expense_cents": 0, "refunds_cents": 0,
+        "expense_count": 0, "refund_count": 0, "average_expense_cents": null,
+        "evidence_ids": [], "excluded": [], "lines": [], "lines_truncated": false,
+        "coverage_complete": false
+      }
+    },
+    {
+      "name": "08_net_cash_flow_november_partial",
+      "why": "November only has data to Nov 4: net -600 is RECORDED cash flow, and coverage_complete=false tells the UI to say 'partial', not 'you lost $6'.",
+      "corrections": [],
+      "tool": "net_cash_flow",
+      "args": {"period": {"start": "2026-11-01", "end": "2026-12-01"}},
+      "expected": {
+        "income_cents": 0, "spending_cents": 600, "net_cents": -600, "income_count": 0,
+        "evidence_ids": ["T7"], "excluded": [], "coverage_complete": false
+      }
+    },
+    {
+      "name": "09_net_cash_flow_december_empty",
+      "why": "No rows at all: every number is 0, nothing excluded, coverage missing.",
+      "corrections": [],
+      "tool": "net_cash_flow",
+      "args": {"period": {"start": "2026-12-01", "end": "2027-01-01"}},
+      "expected": {
+        "income_cents": 0, "spending_cents": 0, "net_cents": 0, "income_count": 0,
+        "evidence_ids": [], "excluded": [], "coverage_complete": false
+      }
+    },
+    {
+      "name": "10_average_rounds_half_up",
+      "why": "T2 625 + T7 600 = 1225; 1225 / 2 = 612.5 -> 613 (ROUND_HALF_UP). Python's round() would give 612 (banker's rounding).",
+      "corrections": [],
+      "tool": "merchant_summary",
+      "args": {"period": {"start": "2026-10-10", "end": "2026-11-05"}, "merchant": "Starbucks"},
+      "expected": {
+        "total_spending_cents": 1225, "expense_count": 2, "average_expense_cents": 613,
+        "evidence_ids": ["T2", "T7"], "coverage_complete": true
+      }
+    },
+    {
+      "name": "11_category_coffee_whole_import",
+      "why": "Period crosses a month boundary: T1 575 + T2 625 + T7 600 = 1800, 3 visits, average 600.",
+      "corrections": [],
+      "tool": "category_summary",
+      "args": {"period": {"start": "2026-10-01", "end": "2026-11-05"}, "category": "Coffee"},
+      "expected": {
+        "total_spending_cents": 1800, "expense_count": 3, "average_expense_cents": 600,
+        "evidence_ids": ["T1", "T2", "T7"], "coverage_complete": true
+      }
+    },
+    {
+      "name": "12_correction_t3_to_transfer_makes_shopping_a_net_refund",
+      "why": "User says T3 was really a transfer. Shopping is now only the T4 refund: -1500 (net refund), no expenses, average null. Coffee 1200 sorts before it. Total 1200 - 1500 = -300.",
+      "corrections": [{"id": "T3", "type": "transfer", "category": "Transfer"}],
+      "tool": "category_summary",
+      "args": {"period": {"start": "2026-10-01", "end": "2026-11-01"}},
+      "expected": {
+        "total_spending_cents": -300, "gross_expense_cents": 1200, "refunds_cents": 1500,
+        "expense_count": 2, "refund_count": 1, "average_expense_cents": 600,
+        "evidence_ids": ["T1", "T2", "T4"],
+        "excluded": [
+          {"transaction_id": "T3", "reason": "transfer"},
+          {"transaction_id": "T5", "reason": "transfer"},
+          {"transaction_id": "T6", "reason": "income"}
+        ],
+        "lines": [
+          {"key": "Coffee", "spending_cents": 1200, "count": 2, "evidence_ids": ["T1", "T2"],
+           "gross_expense_cents": 1200, "refunds_cents": 0, "expense_count": 2, "refund_count": 0,
+           "average_expense_cents": 600},
+          {"key": "Shopping", "spending_cents": -1500, "count": 1, "evidence_ids": ["T4"],
+           "gross_expense_cents": 0, "refunds_cents": 1500, "expense_count": 0, "refund_count": 1,
+           "average_expense_cents": null}
+        ]
+      }
+    },
+    {
+      "name": "13_correction_t3_to_transfer_net_cash_flow",
+      "why": "Same correction: spending drops to -300, so net = 200000 - (-300) = 200300. Both transfers excluded.",
+      "corrections": [{"id": "T3", "type": "transfer", "category": "Transfer"}],
+      "tool": "net_cash_flow",
+      "args": {"period": {"start": "2026-10-01", "end": "2026-11-01"}},
+      "expected": {
+        "income_cents": 200000, "spending_cents": -300, "net_cents": 200300, "income_count": 1,
+        "evidence_ids": ["T1", "T2", "T4", "T6"],
+        "excluded": [{"transaction_id": "T3", "reason": "transfer"}, {"transaction_id": "T5", "reason": "transfer"}]
+      }
+    },
+    {
+      "name": "14_correction_t2_to_unknown_is_disclosed_not_counted",
+      "why": "T2 marked unknown: it leaves spending and is listed. Gross 575 + 4000 = 4575 over 2 expenses = 2287.5 -> 2288 (half-up). Total 4575 - 1500 = 3075.",
+      "corrections": [{"id": "T2", "type": "unknown", "category": "Uncategorized"}],
+      "tool": "category_summary",
+      "args": {"period": {"start": "2026-10-01", "end": "2026-11-01"}},
+      "expected": {
+        "total_spending_cents": 3075, "gross_expense_cents": 4575, "refunds_cents": 1500,
+        "expense_count": 2, "refund_count": 1, "average_expense_cents": 2288,
+        "evidence_ids": ["T1", "T3", "T4"],
+        "excluded": [
+          {"transaction_id": "T2", "reason": "unknown"},
+          {"transaction_id": "T5", "reason": "transfer"},
+          {"transaction_id": "T6", "reason": "income"}
+        ],
+        "lines": [
+          {"key": "Shopping", "spending_cents": 2500, "count": 2, "evidence_ids": ["T3", "T4"],
+           "gross_expense_cents": 4000, "refunds_cents": 1500, "expense_count": 1, "refund_count": 1,
+           "average_expense_cents": 4000},
+          {"key": "Coffee", "spending_cents": 575, "count": 1, "evidence_ids": ["T1"],
+           "gross_expense_cents": 575, "refunds_cents": 0, "expense_count": 1, "refund_count": 0,
+           "average_expense_cents": 575}
+        ]
+      }
+    },
+    {
+      "name": "15_correction_t2_to_unknown_net_cash_flow",
+      "why": "Unknown is left out of cash flow too (money.py rule): 200000 - 3075 = 196925.",
+      "corrections": [{"id": "T2", "type": "unknown", "category": "Uncategorized"}],
+      "tool": "net_cash_flow",
+      "args": {"period": {"start": "2026-10-01", "end": "2026-11-01"}},
+      "expected": {
+        "income_cents": 200000, "spending_cents": 3075, "net_cents": 196925,
+        "evidence_ids": ["T1", "T3", "T4", "T6"],
+        "excluded": [{"transaction_id": "T2", "reason": "unknown"}, {"transaction_id": "T5", "reason": "transfer"}]
+      }
+    }
+  ]
+}

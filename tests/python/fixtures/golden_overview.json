@@ -1,0 +1,135 @@
+{
+  "description": "CMP-1112-D2-05 golden values for the Financial overview card, worked by hand from tests/python/fixtures/synthetic_oct.json (T1-T7). Not real bank data.",
+  "_notes": {
+    "amounts": "Whole cents. spending_cents is positive spending (expenses minus refunds). excluded amount_cents are the rows' own signed bank amounts.",
+    "october": "Spending 3700 = Starbucks 575 + 625 (1200) + Amazon 4000 - 1500 refund (2500). 3 purchases, 1 refund. T5 transfer and T6 income excluded. Net cash flow 200000 - 3700 = 196300. Average purchase 5200 / 3 = 1733.33 -> 1733 (half-up).",
+    "november": "Only T7 Starbucks 600 (Nov 4). Import covers Oct 1 - Nov 4, so November is partial.",
+    "december": "No rows and no import coverage -> empty state, never '$0.00 spent' with no context.",
+    "october_net_refund": "User corrects T3 (the $40.00 Amazon purchase) to a transfer. Starbucks 1200 spending and the 1500 Amazon refund are left -> spending 1200 - 1500 = -300 -> 'Net refund $3.00' (never '-$3.00 spent'). Net cash flow 200000 - (-300) = 200300. Shows the card recomputes from corrections."
+  },
+  "cases": [
+    {
+      "id": "october",
+      "month": "2026-10",
+      "corrections": [],
+      "expected": {
+        "state": "ready",
+        "period_label": "October 2026",
+        "spending_cents": 3700,
+        "spending_label": "$37.00 spent",
+        "gross_expense_cents": 5200,
+        "refunds_cents": 1500,
+        "expense_count": 3,
+        "refund_count": 1,
+        "average_expense_cents": 1733,
+        "income_cents": 200000,
+        "net_cents": 196300,
+        "coverage_status": "complete",
+        "coverage_text": "Oct 1 - Oct 31, 2026",
+        "accounts": ["acct_synth_1"],
+        "excluded": [
+          {"transaction_id": "T5", "reason": "transfer", "amount_cents": -20000},
+          {"transaction_id": "T6", "reason": "income", "amount_cents": 200000}
+        ],
+        "excluded_text": "2 items excluded from spending (1 income, 1 transfer)",
+        "merchants": [
+          {"merchant": "Amazon", "spending_cents": 2500, "expense_count": 1, "refund_count": 1, "average_expense_cents": 4000},
+          {"merchant": "Starbucks", "spending_cents": 1200, "expense_count": 2, "refund_count": 0, "average_expense_cents": 600}
+        ],
+        "categories": [
+          {"category": "Shopping", "spending_cents": 2500},
+          {"category": "Coffee", "spending_cents": 1200}
+        ]
+      }
+    },
+    {
+      "id": "november_partial",
+      "month": "2026-11",
+      "corrections": [],
+      "expected": {
+        "state": "ready",
+        "period_label": "November 2026",
+        "spending_cents": 600,
+        "spending_label": "$6.00 spent",
+        "gross_expense_cents": 600,
+        "refunds_cents": 0,
+        "expense_count": 1,
+        "refund_count": 0,
+        "average_expense_cents": 600,
+        "income_cents": 0,
+        "net_cents": -600,
+        "coverage_status": "partial",
+        "coverage_text": "Nov 1 - Nov 4, 2026",
+        "accounts": ["acct_synth_1"],
+        "excluded": [],
+        "excluded_text": "No items excluded from spending",
+        "merchants": [
+          {"merchant": "Starbucks", "spending_cents": 600, "expense_count": 1, "refund_count": 0, "average_expense_cents": 600}
+        ],
+        "categories": [
+          {"category": "Coffee", "spending_cents": 600}
+        ]
+      }
+    },
+    {
+      "id": "december_empty",
+      "month": "2026-12",
+      "corrections": [],
+      "expected": {
+        "state": "empty",
+        "period_label": "December 2026",
+        "spending_cents": 0,
+        "spending_label": "$0.00 spent",
+        "gross_expense_cents": 0,
+        "refunds_cents": 0,
+        "expense_count": 0,
+        "refund_count": 0,
+        "average_expense_cents": null,
+        "income_cents": 0,
+        "net_cents": 0,
+        "coverage_status": "unknown",
+        "coverage_text": "No import covers this month",
+        "accounts": [],
+        "excluded": [],
+        "excluded_text": "No items excluded from spending",
+        "merchants": [],
+        "categories": []
+      }
+    },
+    {
+      "id": "october_net_refund",
+      "month": "2026-10",
+      "corrections": [{"transaction_id": "T3", "type": "transfer", "category": "Transfer"}],
+      "expected": {
+        "state": "ready",
+        "period_label": "October 2026",
+        "spending_cents": -300,
+        "spending_label": "Net refund $3.00",
+        "gross_expense_cents": 1200,
+        "refunds_cents": 1500,
+        "expense_count": 2,
+        "refund_count": 1,
+        "average_expense_cents": 600,
+        "income_cents": 200000,
+        "net_cents": 200300,
+        "coverage_status": "complete",
+        "coverage_text": "Oct 1 - Oct 31, 2026",
+        "accounts": ["acct_synth_1"],
+        "excluded": [
+          {"transaction_id": "T3", "reason": "transfer", "amount_cents": -4000},
+          {"transaction_id": "T5", "reason": "transfer", "amount_cents": -20000},
+          {"transaction_id": "T6", "reason": "income", "amount_cents": 200000}
+        ],
+        "excluded_text": "3 items excluded from spending (1 income, 2 transfer)",
+        "merchants": [
+          {"merchant": "Starbucks", "spending_cents": 1200, "expense_count": 2, "refund_count": 0, "average_expense_cents": 600},
+          {"merchant": "Amazon", "spending_cents": -1500, "expense_count": 0, "refund_count": 1, "average_expense_cents": null}
+        ],
+        "categories": [
+          {"category": "Coffee", "spending_cents": 1200},
+          {"category": "Shopping", "spending_cents": -1500}
+        ]
+      }
+    }
+  ]
+}

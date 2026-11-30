@@ -12,7 +12,7 @@ if sys.version_info < (3, 11):
 
 import streamlit as st
 
-from compass import analytics, classification, db, importer, ollama, questions, scenarios
+from compass import analytics, classification, db, importer, ollama, overview, questions, scenarios
 from compass.contracts import Transaction, TransactionType, format_money, parse_amount_cents
 from compass.mapping import ColumnMapping
 
@@ -59,6 +59,71 @@ def evidence_rows(rows: tuple[Transaction, ...] | list[Transaction], imports: di
         "File": imports[row.import_id]["filename"],
         "Import SHA-256": imports[row.import_id]["sha256"],
     } for row in rows]
+
+
+def show_overview(connection: sqlite3.Connection) -> None:
+    """CMP-1112-D2-05: Financial overview card. Every number comes from compass.overview,
+    which gets it from the deterministic tools; this function only formats and displays."""
+    months = overview.available_months(connection)
+    if not months:
+        return  # The snapshot below already explains that nothing is imported yet.
+    st.subheader("Financial overview")
+    if st.session_state.get("overview_month") not in months:
+        st.session_state["overview_month"] = months[-1]
+    month = st.selectbox("Overview month", months, key="overview_month", format_func=overview.month_label)
+    with st.spinner("Loading spending…"):
+        data, error = overview.safe_build_overview(connection, month)
+    if error is not None:
+        show_overview_error(error, month)
+        return
+    show_overview_coverage(data)
+    if data["state"] == "empty":
+        st.info(f"No transactions in {data['period']['label']}. Missing data is not counted as zero spending; import the statement for this month to see it.")
+        return
+    columns = st.columns(4)
+    columns[0].metric("Spending", data["spending_label"],
+                      help=f"Source ID {data['result_id']}: expenses minus refunds; transfers, income and unknown rows excluded.")
+    columns[1].metric("Purchases", data["expense_count"], help=f"Source ID {data['result_id']}")
+    columns[2].metric("Refunds", data["refund_count"], help=f"Source ID {data['result_id']}")
+    cash = data["cash_flow"]
+    columns[3].metric("Net recorded cash flow", overview.money_text(cash["net_cents"]),
+                      help=f"Source ID {cash['result_id']}: income {overview.money_text(cash['income_cents'])} minus spending {overview.money_text(cash['spending_cents'])}; transfers excluded. Not an account balance.")
+    st.caption(f"Average purchase: {overview.money_text(data['average_expense_cents'])} · "
+               f"Gross purchases {overview.money_text(data['gross_expense_cents'])}, refunds {overview.money_text(data['refunds_cents'])} · "
+               f"Source ID {data['result_id']}")
+    st.caption(data["excluded_text"])
+    if data["excluded"]:
+        with st.expander("Excluded from spending"):
+            st.dataframe(overview.excluded_rows(data), hide_index=True)
+    st.markdown("**Spending by merchant**")
+    st.dataframe(overview.overview_rows(data, "merchant"), hide_index=True)
+    if data["merchants_truncated"]:
+        st.caption(f"Only the top {overview.OVERVIEW_TOP_N} merchants are listed; the spending total includes all of them.")
+    with st.expander("Spending by category"):
+        st.dataframe(overview.overview_rows(data, "category"), hide_index=True)
+        if data["categories_truncated"]:
+            st.caption("Some categories are not listed; the spending total includes all of them.")
+    if data["transactions_truncated"]:
+        st.caption("This month has more than 500 transactions; some excluded rows show n/a for their amount.")
+
+
+def show_overview_coverage(data: dict) -> None:
+    """Coverage is always visible on the card (never only in a tooltip)."""
+    coverage = data["coverage"]
+    count = len(coverage["accounts"])
+    accounts = f"{count} account" + ("" if count == 1 else "s")
+    if coverage["status"] == "complete":
+        st.caption(f"{data['period']['label']} · Data: {coverage['text']} · {accounts}")
+    elif coverage["status"] == "partial":
+        st.warning(f"Partial period: data covers only {coverage['text']} ({accounts}). Totals include recorded transactions only; missing days are not counted as zero spending.")
+    else:
+        st.warning(f"{data['period']['label']} · Data: {coverage['text']} · {accounts}. Statement coverage is not recorded for this month, so it may be incomplete.")
+
+
+def show_overview_error(error: dict, month: str) -> None:
+    """Error state: the tool/reconciliation envelope as a message. No partial numbers are shown."""
+    st.error(f"Couldn't load spending for {overview.month_label(month)}. {error['message']} No overview numbers are shown.")
+    st.caption(f"Error code: {error['error']}" + (f" · tool: {error['tool']}" if error.get("tool") else ""))
 
 
 def show_snapshot(connection: sqlite3.Connection) -> None:
@@ -407,6 +472,7 @@ def main() -> None:
                 show_import_report(st.session_state["last_import_result"])
             if "review_notice" in st.session_state:
                 st.success(st.session_state.pop("review_notice"))
+            show_overview(connection)
             show_snapshot(connection)
     except (OSError, ValueError, sqlite3.Error):
         st.error("Compass could not open or process the local statement workspace. Check database permissions and the fictional fixture files. No financial answer can be shown for a failed operation.")

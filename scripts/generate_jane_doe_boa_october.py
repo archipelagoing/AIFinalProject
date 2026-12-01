@@ -16,26 +16,27 @@ HEADERS = ("date", "description", "amount", "account", "transaction_id")
 
 def main() -> None:
     rng = random.Random(20261003)
-    merchants = (
-        ("BANK OF AMERICA ATM #001", -80, -20),
-        ("Whole Foods Market", -145, -42),
-        ("Starbucks", -18, -5),
-        ("Amazon", -180, -18),
-        ("Uber", -42, -12),
-        ("Target", -110, -25),
-        ("Blue Bottle Coffee", -16, -6),
-        ("Northstar Design Payroll", 4200, 3600),
-        ("Transfer to Savings", -500, -500),
-    )
     OUTPUT.mkdir(parents=True, exist_ok=True)
     PRESENTATION.mkdir(parents=True, exist_ok=True)
     start = date(2026, 10, 1)
     for statement_number in range(1, 21):
         rows = []
-        for row_number in range(1, 16):
-            description, high, low = merchants[(statement_number + row_number) % len(merchants)]
+        activities = [
+            ("Northstar Design Payroll", 4050.00), ("Northstar Design Payroll", 4050.00),
+            ("Oakview Apartments RENT", -1500.00),
+            ("Circle K Fuel — Hyundai Elantra", -54.56),
+            ("Circle K Fuel — Hyundai Elantra", -54.56),
+            ("Circle K Fuel — Hyundai Elantra", -54.56),
+            ("Amazon", -round(rng.uniform(18, 95), 2)), ("Amazon", -round(rng.uniform(18, 95), 2)),
+            ("Taco Bell", -round(rng.uniform(9, 19), 2)), ("Taco Bell", -round(rng.uniform(9, 19), 2)),
+            ("Whole Foods Market", -round(rng.uniform(42, 145), 2)),
+            ("Target", -round(rng.uniform(22, 110), 2)),
+            ("Uber", -round(rng.uniform(12, 42), 2)),
+            ("Blue Bottle Coffee", -round(rng.uniform(5, 17), 2)),
+            ("Transfer to Savings", -500.00),
+        ]
+        for row_number, (description, amount) in enumerate(activities, start=1):
             day = 1 + ((statement_number * 3 + row_number * 5) % 30)
-            amount = high if high == low else round(rng.uniform(low, high), 2)
             rows.append({
                 "date": (start + timedelta(days=day - 1)).isoformat(),
                 "description": description,

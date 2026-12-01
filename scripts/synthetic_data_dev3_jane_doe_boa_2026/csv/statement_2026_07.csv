@@ -1,14 +1,20 @@
 date,description,amount,account,transaction_id
 2026-07-01,Northstar Design Payroll,4050.00,Checking,JANE-BOA-2026-07-001
-2026-07-03,Oakview Apartments RENT,-1650.00,Checking,JANE-BOA-2026-07-000
-2026-07-05,Duke Energy,-128.20,Checking,JANE-BOA-2026-07-009
-2026-07-08,Spectrum Internet,-85.00,Checking,JANE-BOA-2026-07-010
-2026-07-11,T-Mobile,-92.00,Checking,JANE-BOA-2026-07-011
-2026-07-12,Whole Foods Market,-56.35,Checking,JANE-BOA-2026-07-003
-2026-07-14,Transfer to Savings,-450.00,Checking,JANE-BOA-2026-07-012
+2026-07-03,Oakview Apartments RENT,-1500.00,Checking,JANE-BOA-2026-07-000
+2026-07-04,T-Mobile,-92.00,Checking,JANE-BOA-2026-07-017
+2026-07-05,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-07-009
+2026-07-07,Transfer to Savings,-450.00,Checking,JANE-BOA-2026-07-018
+2026-07-08,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-07-010
+2026-07-11,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-07-011
+2026-07-12,Whole Foods Market,-128.94,Checking,JANE-BOA-2026-07-003
+2026-07-14,Uber,-38.05,Checking,JANE-BOA-2026-07-012
 2026-07-15,Northstar Design Payroll,4050.00,Checking,JANE-BOA-2026-07-002
-2026-07-15,Target,-103.46,Checking,JANE-BOA-2026-07-004
-2026-07-18,Amazon,-148.07,Checking,JANE-BOA-2026-07-005
-2026-07-21,Uber,-27.00,Checking,JANE-BOA-2026-07-006
-2026-07-24,Blue Bottle Coffee,-10.17,Checking,JANE-BOA-2026-07-007
-2026-07-27,Bank of America ATM #001,-79.44,Checking,JANE-BOA-2026-07-008
+2026-07-15,Target,-94.80,Checking,JANE-BOA-2026-07-004
+2026-07-17,Blue Bottle Coffee,-9.53,Checking,JANE-BOA-2026-07-013
+2026-07-18,Amazon,-126.91,Checking,JANE-BOA-2026-07-005
+2026-07-20,Bank of America ATM #001,-75.54,Checking,JANE-BOA-2026-07-014
+2026-07-21,Taco Bell,-14.10,Checking,JANE-BOA-2026-07-006
+2026-07-23,Duke Energy,-126.21,Checking,JANE-BOA-2026-07-015
+2026-07-24,Amazon,-77.18,Checking,JANE-BOA-2026-07-007
+2026-07-26,Spectrum Internet,-85.00,Checking,JANE-BOA-2026-07-016
+2026-07-27,Taco Bell,-12.64,Checking,JANE-BOA-2026-07-008

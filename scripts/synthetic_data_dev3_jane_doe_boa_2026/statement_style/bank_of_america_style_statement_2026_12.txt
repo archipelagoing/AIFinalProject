@@ -9,8 +9,8 @@ Statement period: December 1, 2026 – December 31, 2026
 ==============================================================================
 ACCOUNT SUMMARY
 Deposits and other additions:  $8,100.00
-ATM/debit card and other debits: -$2,790.88
-Net activity:                  $5,309.12
+ATM/debit card and other debits: -$2,908.75
+Net activity:                  $5,191.25
 Beginning/ending balance:      Not represented in this synthetic fixture
 ==============================================================================
 DEPOSITS AND OTHER ADDITIONS
@@ -22,16 +22,22 @@ DATE         DESCRIPTION                                  AMOUNT
 WITHDRAWALS AND OTHER SUBTRACTIONS
 DATE         DESCRIPTION                                  AMOUNT
 ------------------------------------------------------------------------------
-2026-12-03   Oakview Apartments RENT                    -1650.00
-2026-12-06   Uber                                         -24.68
-2026-12-09   Blue Bottle Coffee                           -10.73
-2026-12-12   Bank of America ATM #001                     -73.87
-2026-12-15   Duke Energy                                 -143.94
-2026-12-18   Spectrum Internet                            -85.00
-2026-12-21   T-Mobile                                     -92.00
-2026-12-22   Whole Foods Market                           -69.88
-2026-12-24   Transfer to Savings                         -450.00
-2026-12-25   Target                                       -75.60
-2026-12-28   Amazon                                      -115.18
+2026-12-03   Oakview Apartments RENT                    -1500.00
+2026-12-05   Bank of America ATM #001                     -58.18
+2026-12-06   Taco Bell                                    -17.89
+2026-12-08   Duke Energy                                 -139.77
+2026-12-09   Amazon                                      -164.34
+2026-12-11   Spectrum Internet                            -85.00
+2026-12-12   Taco Bell                                    -12.71
+2026-12-14   T-Mobile                                     -92.00
+2026-12-15   Circle K Fuel — Hyundai Elantra              -54.56
+2026-12-17   Transfer to Savings                         -450.00
+2026-12-18   Circle K Fuel — Hyundai Elantra              -54.56
+2026-12-21   Circle K Fuel — Hyundai Elantra              -54.56
+2026-12-22   Whole Foods Market                          -141.71
+2026-12-24   Uber                                         -14.51
+2026-12-25   Target                                       -24.70
+2026-12-27   Blue Bottle Coffee                            -9.31
+2026-12-28   Amazon                                       -34.95
 ==============================================================================
 Fictional Compass test data. No real bank, customer, account, or routing information.

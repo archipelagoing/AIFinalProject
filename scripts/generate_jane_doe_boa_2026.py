@@ -21,12 +21,18 @@ def money(value: float) -> str:
 def main() -> None:
     rng = random.Random(20260126)
     merchants = (
-        ("Oakview Apartments RENT", -1650.00, -1650.00),
+        ("Oakview Apartments RENT", -1500.00, -1500.00),
         ("Northstar Design Payroll", 4050.00, 4050.00),
         ("Northstar Design Payroll", 4050.00, 4050.00),
         ("Whole Foods Market", -155, -42),
         ("Target", -115, -22),
         ("Amazon", -165, -18),
+        ("Taco Bell", -19, -9),
+        ("Amazon", -165, -18),
+        ("Taco Bell", -19, -9),
+        ("Circle K Fuel — Hyundai Elantra", -54.56, -54.56),
+        ("Circle K Fuel — Hyundai Elantra", -54.56, -54.56),
+        ("Circle K Fuel — Hyundai Elantra", -54.56, -54.56),
         ("Uber", -45, -12),
         ("Blue Bottle Coffee", -17, -5),
         ("Bank of America ATM #001", -80, -20),

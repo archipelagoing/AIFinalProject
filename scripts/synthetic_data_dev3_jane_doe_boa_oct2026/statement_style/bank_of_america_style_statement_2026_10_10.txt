@@ -8,28 +8,28 @@ Statement period: October 1, 2026 – October 31, 2026
 Statement number: 10 of 20
 ============================================================================
 ACCOUNT SUMMARY
-Total credits:                 $7,974.32
-Total debits:                 -$1,007.48
-Net activity:                 $6,966.84
+Total credits:                 $8,100.00
+Total debits:                 -$2,482.99
+Net activity:                 $5,617.01
 Beginning/ending balance:     Not represented in this synthetic fixture
 ============================================================================
 TRANSACTION DETAIL
 DATE         DESCRIPTION                            AMOUNT  REFERENCE           
 ----------------------------------------------------------------------------
-2026-10-06   Starbucks                              -13.93  JANE-BOA-2026-10-10-001
-2026-10-11   Amazon                                 -98.23  JANE-BOA-2026-10-10-002
-2026-10-16   Uber                                   -34.49  JANE-BOA-2026-10-10-003
-2026-10-21   Target                                 -72.30  JANE-BOA-2026-10-10-004
-2026-10-26   Blue Bottle Coffee                     -13.23  JANE-BOA-2026-10-10-005
-2026-10-01   Northstar Design Payroll              4167.63  JANE-BOA-2026-10-10-006
-2026-10-06   Transfer to Savings                   -500.00  JANE-BOA-2026-10-10-007
-2026-10-11   BANK OF AMERICA ATM #001               -20.56  JANE-BOA-2026-10-10-008
-2026-10-16   Whole Foods Market                     -53.56  JANE-BOA-2026-10-10-009
-2026-10-21   Starbucks                              -13.15  JANE-BOA-2026-10-10-010
-2026-10-26   Amazon                                 -77.16  JANE-BOA-2026-10-10-011
-2026-10-01   Uber                                   -32.28  JANE-BOA-2026-10-10-012
-2026-10-06   Target                                 -66.28  JANE-BOA-2026-10-10-013
-2026-10-11   Blue Bottle Coffee                     -12.31  JANE-BOA-2026-10-10-014
-2026-10-16   Northstar Design Payroll              3806.69  JANE-BOA-2026-10-10-015
+2026-10-06   Northstar Design Payroll              4050.00  JANE-BOA-2026-10-10-001
+2026-10-11   Northstar Design Payroll              4050.00  JANE-BOA-2026-10-10-002
+2026-10-16   Oakview Apartments RENT              -1500.00  JANE-BOA-2026-10-10-003
+2026-10-21   Circle K Fuel — Hyundai Elantra        -54.56  JANE-BOA-2026-10-10-004
+2026-10-26   Circle K Fuel — Hyundai Elantra        -54.56  JANE-BOA-2026-10-10-005
+2026-10-01   Circle K Fuel — Hyundai Elantra        -54.56  JANE-BOA-2026-10-10-006
+2026-10-06   Amazon                                 -32.18  JANE-BOA-2026-10-10-007
+2026-10-11   Amazon                                 -52.22  JANE-BOA-2026-10-10-008
+2026-10-16   Taco Bell                              -13.91  JANE-BOA-2026-10-10-009
+2026-10-21   Taco Bell                              -11.61  JANE-BOA-2026-10-10-010
+2026-10-26   Whole Foods Market                     -85.34  JANE-BOA-2026-10-10-011
+2026-10-01   Target                                 -69.03  JANE-BOA-2026-10-10-012
+2026-10-06   Uber                                   -41.59  JANE-BOA-2026-10-10-013
+2026-10-11   Blue Bottle Coffee                     -13.43  JANE-BOA-2026-10-10-014
+2026-10-16   Transfer to Savings                   -500.00  JANE-BOA-2026-10-10-015
 ============================================================================
 Fictional Compass test data. No real bank, customer, account, or routing information.

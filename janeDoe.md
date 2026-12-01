@@ -20,7 +20,7 @@ Her pattern is stable but not perfectly optimized: she is saving consistently, b
 
 ## Housing and cost of living
 
-- Monthly rent: **$1,650**
+- Monthly rent: **$1,500**
 - Rent date: **the 3rd of each month**
 - Monthly gross payroll fixture: **$8,100** across two fictional deposits
 - Typical recurring utilities and services:
@@ -30,9 +30,11 @@ Her pattern is stable but not perfectly optimized: she is saving consistently, b
 - Planned savings transfer: **$450 per month**
 - Typical groceries: approximately $350–$550 per month
 - Typical shopping/household purchases: approximately $150–$300 per month
+- Typical Taco Bell spending: approximately $20–$40 per month
+- Hyundai Elantra fuel: three fill-ups per month at about 12.4 gallons each; the fixture uses approximately $4.40/gallon, or **$54.56 per fill**.
 - Typical rideshare and coffee: approximately $100–$200 per month
 
-The fixture’s recurring baseline cost is therefore roughly **$2,000–$2,200 per month before groceries, transportation, shopping, and savings**. Her exact monthly total must be calculated from the selected statement, not inferred from this narrative.
+The fixture’s recurring baseline cost is therefore roughly **$1,900–$2,100 per month before groceries, transportation, shopping, dining, and savings**. Her exact monthly total must be calculated from the selected statement, not inferred from this narrative.
 
 ## Where Jane spends money
 
@@ -42,6 +44,8 @@ Her transaction descriptions represent these fictional habits:
 - Whole Foods Market: groceries
 - Target: household and everyday shopping
 - Amazon: online household and personal purchases
+- Taco Bell: quick-service meals, generally twice per month
+- Circle K Fuel: three monthly fill-ups for Jane’s Hyundai Elantra
 - Uber: transportation and occasional convenience travel
 - Blue Bottle Coffee: coffee purchases
 - Bank of America ATM #001: cash withdrawals
@@ -62,6 +66,18 @@ Compass should help Jane understand her money without judging her:
 6. **What If?:** model an explicit change, such as increasing savings or reducing rideshare spending, without presenting the scenario as a guaranteed forecast.
 7. **Corrections:** let Jane fix a misclassified transaction while preserving the original statement data.
 8. **Grounded chat:** answer questions such as “How much did I spend on groceries in March?” using deterministic tools and evidence.
+
+## October frequency profile
+
+In the revised October fixture, Jane has:
+
+- Two Amazon purchases per statement month.
+- Two Taco Bell purchases per statement month.
+- Three Hyundai Elantra fuel fill-ups per statement month.
+- One $1,500 rent payment on October 3.
+- Two $4,050 payroll deposits from Northstar Design Studio.
+
+The fuel amount is a synthetic Charlotte-area assumption anchored to approximately $4.40 per gallon and a 12.4-gallon Hyundai Elantra tank. It is not a claim about a real receipt or a guaranteed local price.
 
 ## Fixture interpretation rules
 

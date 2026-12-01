@@ -1,14 +1,20 @@
 date,description,amount,account,transaction_id
 2026-04-01,Northstar Design Payroll,4050.00,Checking,JANE-BOA-2026-04-001
-2026-04-03,Oakview Apartments RENT,-1650.00,Checking,JANE-BOA-2026-04-000
-2026-04-06,Bank of America ATM #001,-64.51,Checking,JANE-BOA-2026-04-008
-2026-04-09,Duke Energy,-132.40,Checking,JANE-BOA-2026-04-009
-2026-04-12,Spectrum Internet,-85.00,Checking,JANE-BOA-2026-04-010
+2026-04-03,Oakview Apartments RENT,-1500.00,Checking,JANE-BOA-2026-04-000
+2026-04-05,Spectrum Internet,-85.00,Checking,JANE-BOA-2026-04-016
+2026-04-06,Taco Bell,-17.97,Checking,JANE-BOA-2026-04-008
+2026-04-08,T-Mobile,-92.00,Checking,JANE-BOA-2026-04-017
+2026-04-09,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-04-009
+2026-04-11,Transfer to Savings,-450.00,Checking,JANE-BOA-2026-04-018
+2026-04-12,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-04-010
 2026-04-15,Northstar Design Payroll,4050.00,Checking,JANE-BOA-2026-04-002
-2026-04-15,T-Mobile,-92.00,Checking,JANE-BOA-2026-04-011
-2026-04-16,Whole Foods Market,-63.73,Checking,JANE-BOA-2026-04-003
-2026-04-18,Transfer to Savings,-450.00,Checking,JANE-BOA-2026-04-012
-2026-04-19,Target,-98.35,Checking,JANE-BOA-2026-04-004
-2026-04-22,Amazon,-69.88,Checking,JANE-BOA-2026-04-005
-2026-04-25,Uber,-29.58,Checking,JANE-BOA-2026-04-006
-2026-04-28,Blue Bottle Coffee,-10.04,Checking,JANE-BOA-2026-04-007
+2026-04-15,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-04-011
+2026-04-16,Whole Foods Market,-86.90,Checking,JANE-BOA-2026-04-003
+2026-04-18,Uber,-43.20,Checking,JANE-BOA-2026-04-012
+2026-04-19,Target,-91.50,Checking,JANE-BOA-2026-04-004
+2026-04-21,Blue Bottle Coffee,-12.97,Checking,JANE-BOA-2026-04-013
+2026-04-22,Amazon,-125.28,Checking,JANE-BOA-2026-04-005
+2026-04-24,Bank of America ATM #001,-77.65,Checking,JANE-BOA-2026-04-014
+2026-04-25,Taco Bell,-10.82,Checking,JANE-BOA-2026-04-006
+2026-04-27,Duke Energy,-112.47,Checking,JANE-BOA-2026-04-015
+2026-04-28,Amazon,-132.17,Checking,JANE-BOA-2026-04-007

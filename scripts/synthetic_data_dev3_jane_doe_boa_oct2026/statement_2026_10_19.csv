@@ -1,16 +1,16 @@
 date,description,amount,account,transaction_id
-2026-10-03,Starbucks,-12.50,Checking,JANE-BOA-2026-10-19-001
-2026-10-08,Amazon,-51.76,Checking,JANE-BOA-2026-10-19-002
-2026-10-13,Uber,-28.21,Checking,JANE-BOA-2026-10-19-003
-2026-10-18,Target,-102.38,Checking,JANE-BOA-2026-10-19-004
-2026-10-23,Blue Bottle Coffee,-10.87,Checking,JANE-BOA-2026-10-19-005
-2026-10-28,Northstar Design Payroll,3814.46,Checking,JANE-BOA-2026-10-19-006
-2026-10-03,Transfer to Savings,-500.00,Checking,JANE-BOA-2026-10-19-007
-2026-10-08,BANK OF AMERICA ATM #001,-47.37,Checking,JANE-BOA-2026-10-19-008
-2026-10-13,Whole Foods Market,-118.65,Checking,JANE-BOA-2026-10-19-009
-2026-10-18,Starbucks,-12.67,Checking,JANE-BOA-2026-10-19-010
-2026-10-23,Amazon,-141.29,Checking,JANE-BOA-2026-10-19-011
-2026-10-28,Uber,-21.65,Checking,JANE-BOA-2026-10-19-012
-2026-10-03,Target,-75.35,Checking,JANE-BOA-2026-10-19-013
-2026-10-08,Blue Bottle Coffee,-9.18,Checking,JANE-BOA-2026-10-19-014
-2026-10-13,Northstar Design Payroll,4083.76,Checking,JANE-BOA-2026-10-19-015
+2026-10-03,Northstar Design Payroll,4050.00,Checking,JANE-BOA-2026-10-19-001
+2026-10-08,Northstar Design Payroll,4050.00,Checking,JANE-BOA-2026-10-19-002
+2026-10-13,Oakview Apartments RENT,-1500.00,Checking,JANE-BOA-2026-10-19-003
+2026-10-18,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-10-19-004
+2026-10-23,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-10-19-005
+2026-10-28,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-10-19-006
+2026-10-03,Amazon,-86.16,Checking,JANE-BOA-2026-10-19-007
+2026-10-08,Amazon,-47.86,Checking,JANE-BOA-2026-10-19-008
+2026-10-13,Taco Bell,-17.03,Checking,JANE-BOA-2026-10-19-009
+2026-10-18,Taco Bell,-13.37,Checking,JANE-BOA-2026-10-19-010
+2026-10-23,Whole Foods Market,-80.88,Checking,JANE-BOA-2026-10-19-011
+2026-10-28,Target,-76.08,Checking,JANE-BOA-2026-10-19-012
+2026-10-03,Uber,-37.65,Checking,JANE-BOA-2026-10-19-013
+2026-10-08,Blue Bottle Coffee,-10.24,Checking,JANE-BOA-2026-10-19-014
+2026-10-13,Transfer to Savings,-500.00,Checking,JANE-BOA-2026-10-19-015

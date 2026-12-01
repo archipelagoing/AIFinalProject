@@ -1,14 +1,20 @@
 date,description,amount,account,transaction_id
 2026-11-01,Northstar Design Payroll,4050.00,Checking,JANE-BOA-2026-11-001
-2026-11-03,Oakview Apartments RENT,-1650.00,Checking,JANE-BOA-2026-11-000
-2026-11-05,Bank of America ATM #001,-78.56,Checking,JANE-BOA-2026-11-008
-2026-11-08,Duke Energy,-133.01,Checking,JANE-BOA-2026-11-009
-2026-11-11,Spectrum Internet,-85.00,Checking,JANE-BOA-2026-11-010
-2026-11-14,T-Mobile,-92.00,Checking,JANE-BOA-2026-11-011
+2026-11-03,Oakview Apartments RENT,-1500.00,Checking,JANE-BOA-2026-11-000
+2026-11-04,Spectrum Internet,-85.00,Checking,JANE-BOA-2026-11-016
+2026-11-05,Taco Bell,-12.70,Checking,JANE-BOA-2026-11-008
+2026-11-07,T-Mobile,-92.00,Checking,JANE-BOA-2026-11-017
+2026-11-08,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-11-009
+2026-11-10,Transfer to Savings,-450.00,Checking,JANE-BOA-2026-11-018
+2026-11-11,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-11-010
+2026-11-14,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-11-011
 2026-11-15,Northstar Design Payroll,4050.00,Checking,JANE-BOA-2026-11-002
-2026-11-15,Whole Foods Market,-96.80,Checking,JANE-BOA-2026-11-003
-2026-11-17,Transfer to Savings,-450.00,Checking,JANE-BOA-2026-11-012
-2026-11-18,Target,-31.09,Checking,JANE-BOA-2026-11-004
-2026-11-21,Amazon,-118.81,Checking,JANE-BOA-2026-11-005
-2026-11-24,Uber,-35.06,Checking,JANE-BOA-2026-11-006
-2026-11-27,Blue Bottle Coffee,-16.20,Checking,JANE-BOA-2026-11-007
+2026-11-15,Whole Foods Market,-101.86,Checking,JANE-BOA-2026-11-003
+2026-11-17,Uber,-39.99,Checking,JANE-BOA-2026-11-012
+2026-11-18,Target,-107.76,Checking,JANE-BOA-2026-11-004
+2026-11-20,Blue Bottle Coffee,-5.54,Checking,JANE-BOA-2026-11-013
+2026-11-21,Amazon,-88.35,Checking,JANE-BOA-2026-11-005
+2026-11-23,Bank of America ATM #001,-78.26,Checking,JANE-BOA-2026-11-014
+2026-11-24,Taco Bell,-11.16,Checking,JANE-BOA-2026-11-006
+2026-11-26,Duke Energy,-115.98,Checking,JANE-BOA-2026-11-015
+2026-11-27,Amazon,-164.21,Checking,JANE-BOA-2026-11-007

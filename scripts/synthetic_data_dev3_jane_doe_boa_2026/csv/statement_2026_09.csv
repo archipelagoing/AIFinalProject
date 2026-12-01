@@ -1,14 +1,20 @@
 date,description,amount,account,transaction_id
 2026-09-01,Northstar Design Payroll,4050.00,Checking,JANE-BOA-2026-09-001
-2026-09-03,Oakview Apartments RENT,-1650.00,Checking,JANE-BOA-2026-09-000
-2026-09-04,Target,-53.57,Checking,JANE-BOA-2026-09-004
-2026-09-07,Amazon,-126.46,Checking,JANE-BOA-2026-09-005
-2026-09-10,Uber,-33.33,Checking,JANE-BOA-2026-09-006
-2026-09-13,Blue Bottle Coffee,-14.23,Checking,JANE-BOA-2026-09-007
+2026-09-03,Oakview Apartments RENT,-1500.00,Checking,JANE-BOA-2026-09-000
+2026-09-04,Target,-66.44,Checking,JANE-BOA-2026-09-004
+2026-09-06,Blue Bottle Coffee,-10.37,Checking,JANE-BOA-2026-09-013
+2026-09-07,Amazon,-149.97,Checking,JANE-BOA-2026-09-005
+2026-09-09,Bank of America ATM #001,-52.03,Checking,JANE-BOA-2026-09-014
+2026-09-10,Taco Bell,-18.70,Checking,JANE-BOA-2026-09-006
+2026-09-12,Duke Energy,-130.92,Checking,JANE-BOA-2026-09-015
+2026-09-13,Amazon,-108.39,Checking,JANE-BOA-2026-09-007
 2026-09-15,Northstar Design Payroll,4050.00,Checking,JANE-BOA-2026-09-002
-2026-09-16,Bank of America ATM #001,-66.97,Checking,JANE-BOA-2026-09-008
-2026-09-19,Duke Energy,-135.93,Checking,JANE-BOA-2026-09-009
-2026-09-22,Spectrum Internet,-85.00,Checking,JANE-BOA-2026-09-010
-2026-09-25,T-Mobile,-92.00,Checking,JANE-BOA-2026-09-011
-2026-09-26,Whole Foods Market,-83.30,Checking,JANE-BOA-2026-09-003
-2026-09-28,Transfer to Savings,-450.00,Checking,JANE-BOA-2026-09-012
+2026-09-15,Spectrum Internet,-85.00,Checking,JANE-BOA-2026-09-016
+2026-09-16,Taco Bell,-16.25,Checking,JANE-BOA-2026-09-008
+2026-09-18,T-Mobile,-92.00,Checking,JANE-BOA-2026-09-017
+2026-09-19,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-09-009
+2026-09-21,Transfer to Savings,-450.00,Checking,JANE-BOA-2026-09-018
+2026-09-22,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-09-010
+2026-09-25,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-09-011
+2026-09-26,Whole Foods Market,-85.42,Checking,JANE-BOA-2026-09-003
+2026-09-28,Uber,-26.63,Checking,JANE-BOA-2026-09-012

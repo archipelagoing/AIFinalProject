@@ -9,8 +9,8 @@ Statement period: November 1, 2026 – November 30, 2026
 ==============================================================================
 ACCOUNT SUMMARY
 Deposits and other additions:  $8,100.00
-ATM/debit card and other debits: -$2,786.53
-Net activity:                  $5,313.47
+ATM/debit card and other debits: -$3,016.49
+Net activity:                  $5,083.51
 Beginning/ending balance:      Not represented in this synthetic fixture
 ==============================================================================
 DEPOSITS AND OTHER ADDITIONS
@@ -22,16 +22,22 @@ DATE         DESCRIPTION                                  AMOUNT
 WITHDRAWALS AND OTHER SUBTRACTIONS
 DATE         DESCRIPTION                                  AMOUNT
 ------------------------------------------------------------------------------
-2026-11-03   Oakview Apartments RENT                    -1650.00
-2026-11-05   Bank of America ATM #001                     -78.56
-2026-11-08   Duke Energy                                 -133.01
-2026-11-11   Spectrum Internet                            -85.00
-2026-11-14   T-Mobile                                     -92.00
-2026-11-15   Whole Foods Market                           -96.80
-2026-11-17   Transfer to Savings                         -450.00
-2026-11-18   Target                                       -31.09
-2026-11-21   Amazon                                      -118.81
-2026-11-24   Uber                                         -35.06
-2026-11-27   Blue Bottle Coffee                           -16.20
+2026-11-03   Oakview Apartments RENT                    -1500.00
+2026-11-04   Spectrum Internet                            -85.00
+2026-11-05   Taco Bell                                    -12.70
+2026-11-07   T-Mobile                                     -92.00
+2026-11-08   Circle K Fuel — Hyundai Elantra              -54.56
+2026-11-10   Transfer to Savings                         -450.00
+2026-11-11   Circle K Fuel — Hyundai Elantra              -54.56
+2026-11-14   Circle K Fuel — Hyundai Elantra              -54.56
+2026-11-15   Whole Foods Market                          -101.86
+2026-11-17   Uber                                         -39.99
+2026-11-18   Target                                      -107.76
+2026-11-20   Blue Bottle Coffee                            -5.54
+2026-11-21   Amazon                                       -88.35
+2026-11-23   Bank of America ATM #001                     -78.26
+2026-11-24   Taco Bell                                    -11.16
+2026-11-26   Duke Energy                                 -115.98
+2026-11-27   Amazon                                      -164.21
 ==============================================================================
 Fictional Compass test data. No real bank, customer, account, or routing information.

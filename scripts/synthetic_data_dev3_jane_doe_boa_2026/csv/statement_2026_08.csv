@@ -1,14 +1,20 @@
 date,description,amount,account,transaction_id
 2026-08-01,Northstar Design Payroll,4050.00,Checking,JANE-BOA-2026-08-001
-2026-08-03,Oakview Apartments RENT,-1650.00,Checking,JANE-BOA-2026-08-000
-2026-08-06,Blue Bottle Coffee,-9.71,Checking,JANE-BOA-2026-08-007
-2026-08-09,Bank of America ATM #001,-77.38,Checking,JANE-BOA-2026-08-008
-2026-08-12,Duke Energy,-118.42,Checking,JANE-BOA-2026-08-009
+2026-08-03,Oakview Apartments RENT,-1500.00,Checking,JANE-BOA-2026-08-000
+2026-08-05,Duke Energy,-133.14,Checking,JANE-BOA-2026-08-015
+2026-08-06,Amazon,-155.23,Checking,JANE-BOA-2026-08-007
+2026-08-08,Spectrum Internet,-85.00,Checking,JANE-BOA-2026-08-016
+2026-08-09,Taco Bell,-18.76,Checking,JANE-BOA-2026-08-008
+2026-08-11,T-Mobile,-92.00,Checking,JANE-BOA-2026-08-017
+2026-08-12,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-08-009
+2026-08-14,Transfer to Savings,-450.00,Checking,JANE-BOA-2026-08-018
 2026-08-15,Northstar Design Payroll,4050.00,Checking,JANE-BOA-2026-08-002
-2026-08-15,Spectrum Internet,-85.00,Checking,JANE-BOA-2026-08-010
-2026-08-18,T-Mobile,-92.00,Checking,JANE-BOA-2026-08-011
-2026-08-19,Whole Foods Market,-124.29,Checking,JANE-BOA-2026-08-003
-2026-08-21,Transfer to Savings,-450.00,Checking,JANE-BOA-2026-08-012
-2026-08-22,Target,-89.69,Checking,JANE-BOA-2026-08-004
-2026-08-25,Amazon,-74.64,Checking,JANE-BOA-2026-08-005
-2026-08-28,Uber,-37.93,Checking,JANE-BOA-2026-08-006
+2026-08-15,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-08-010
+2026-08-18,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-08-011
+2026-08-19,Whole Foods Market,-96.80,Checking,JANE-BOA-2026-08-003
+2026-08-21,Uber,-33.70,Checking,JANE-BOA-2026-08-012
+2026-08-22,Target,-31.09,Checking,JANE-BOA-2026-08-004
+2026-08-24,Blue Bottle Coffee,-7.96,Checking,JANE-BOA-2026-08-013
+2026-08-25,Amazon,-118.81,Checking,JANE-BOA-2026-08-005
+2026-08-27,Bank of America ATM #001,-54.58,Checking,JANE-BOA-2026-08-014
+2026-08-28,Taco Bell,-15.99,Checking,JANE-BOA-2026-08-006

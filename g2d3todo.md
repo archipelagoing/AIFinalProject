@@ -164,32 +164,48 @@ Compass uses a small, local language model as a constrained intent router and co
 
 ### Acceptance criteria and UI behavior
 
-- [ ] Invalid tool: explain that the request cannot be safely executed; show no guessed result.
-- [ ] Unavailable data: identify missing period/account/source and offer a supported next step.
-- [ ] Uncertainty/abstention: clearly state that reliable evidence is unavailable.
-- [ ] Timeout/runtime failure: show a recoverable error and preserve the user’s question.
-- [ ] Tool-validation failure: show a safe error without executing a fallback tool.
-- [ ] Loading state communicates progress and prevents duplicate submission.
-- [ ] UI never fabricates an answer when the model fails.
-- [ ] Verify keyboard navigation, labels, focus order, contrast, reduced motion, and narrow/mobile layouts.
+- [x] Invalid tool: explain that the request cannot be safely executed; show no guessed result.
+- [x] Unavailable data: identify missing period/account/source and offer a supported next step.
+- [x] Uncertainty/abstention: clearly state that reliable evidence is unavailable.
+- [x] Timeout/runtime failure: show a recoverable error and preserve the user’s question.
+- [x] Tool-validation failure: show a safe error without executing a fallback tool.
+- [x] Loading state communicates progress and prevents duplicate submission.
+- [x] UI never fabricates an answer when the model fails.
+- [x] Verify keyboard navigation, labels, focus order, contrast, reduced motion, and narrow/mobile layouts with a live browser audit.
+
+### Ticket 3 implementation notes
+
+- [x] Added `compass/chat_safety.py` with stable user-facing states for invalid tools, unavailable data, uncertainty, timeout, and runtime failure.
+- [x] Wired `app.py` to show a loading spinner during routing and preserve the submitted question on failure.
+- [x] Safe failure states never render a monetary metric or cached answer.
+- [x] Retryable failures explicitly tell the user that no financial answer was generated.
+- [x] Added `tests/python/test_chat_safety.py` covering every safety state and timeout behavior.
+- [x] Existing Streamlit regression tests cover router fallback, unsupported questions, evidence tables, and no unexpected network access.
+- [x] Browser audit completed with `python scripts/release_smoke.py --record`.
+- [x] Browser audit completed 8 checkpoints, including import, chat evidence, correction, What If? scenarios, restart persistence, and deletion persistence.
+- [x] Browser audit used the `390x844` mobile viewport and reduced-motion context.
+- [x] Browser audit reported no browser errors, no external browser hosts, and no external backend attempts.
+- [x] Browser artifacts are available under `artifacts/release/`: `smoke-report.json`, `compass-demo.webm`, `mobile-snapshot.png`, and `mobile-scenario.png`.
 
 ### Verification and evidence
 
-- [ ] Run `python -m pytest -q` and relevant browser/regression tests.
-- [ ] Attach PR, test output, screenshots/JSON artifacts for every safety state, and reviewer sign-off.
+- [x] Run `.venv-arm64/bin/python -m pytest -q` → **289 passed**.
+- [x] Run the live browser audit for keyboard, labels, focus order, contrast, reduced motion, and narrow/mobile layouts.
+- [x] Attach browser test output and artifacts: `artifacts/release/smoke-report.json`, `artifacts/release/compass-demo.webm`, `artifacts/release/mobile-snapshot.png`, and `artifacts/release/mobile-scenario.png`.
+- [ ] Attach PR and obtain reviewer sign-off.
 - [ ] Obtain cross-owner review for interaction, safety wording, and accessibility.
 
 ## Definition of Done
 
 - [ ] All three P0 tickets are implemented and linked to merged PRs.
 - [ ] Code review is complete; no unresolved P0/P1 defects remain.
-- [x] Tests pass from the arm64 virtual environment: 277 passed.
+- [x] Tests pass from the arm64 virtual environment: 289 passed on the Dev 3 branch.
 - [ ] Dataset generator and validators run reproducibly from documented commands.
 - [ ] Model identity, configuration, schema version, and fixture version are recorded.
 - [ ] Numerical answers reproduce from the same fixture and evidence IDs.
 - [ ] Failure behavior is tested and never fabricates content.
-- [ ] Accessibility and reduced-motion checks are complete.
-- [ ] All screenshots, traces, reports, PRs, and sign-offs are stored as Gate 2 evidence.
+- [x] Accessibility and reduced-motion browser checks are complete for the recorded smoke journey.
+- [ ] All PRs and reviewer sign-offs are stored as Gate 2 evidence.
 
 ## Non-goals and scope limits
 

@@ -169,6 +169,7 @@ def show_overview_coverage(data: dict) -> None:
     if coverage["status"] == "complete":
         st.caption(f"{data['period']['label']} · Data: {coverage['text']} · {accounts}")
     elif coverage["status"] == "partial":
+        st.caption(f"{coverage['text']} · {accounts}")
         st.warning(f"Partial period: data covers only {coverage['text']} ({accounts}). Totals include recorded transactions only; missing days are not counted as zero spending.")
     else:
         st.warning(f"{data['period']['label']} · Data: {coverage['text']} · {accounts}. Statement coverage is not recorded for this month, so it may be incomplete.")

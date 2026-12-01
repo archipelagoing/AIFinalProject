@@ -9,8 +9,8 @@ Statement period: October 1, 2026 – October 31, 2026
 ==============================================================================
 ACCOUNT SUMMARY
 Deposits and other additions:  $8,100.00
-ATM/debit card and other debits: -$3,010.33
-Net activity:                  $5,089.67
+ATM/debit card and other debits: -$3,040.33
+Net activity:                  $5,059.67
 Beginning/ending balance:      Not represented in this synthetic fixture
 ==============================================================================
 DEPOSITS AND OTHER ADDITIONS
@@ -35,6 +35,7 @@ DATE         DESCRIPTION                                  AMOUNT
 2026-10-14   Amazon                                      -117.35
 2026-10-15   Spectrum Internet                            -85.00
 2026-10-16   Taco Bell                                    -18.73
+2026-10-16   Atrium Health Annual Physical Copay          -30.00
 2026-10-17   Taco Bell                                     -9.65
 2026-10-18   T-Mobile                                     -92.00
 2026-10-19   Circle K Fuel — Hyundai Elantra              -54.56

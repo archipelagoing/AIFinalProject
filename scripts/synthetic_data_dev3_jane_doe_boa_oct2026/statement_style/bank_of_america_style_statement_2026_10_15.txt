@@ -9,8 +9,8 @@ Statement number: 15 of 20
 ============================================================================
 ACCOUNT SUMMARY
 Total credits:                 $8,100.00
-Total debits:                 -$2,635.38
-Net activity:                 $5,464.62
+Total debits:                 -$2,665.38
+Net activity:                 $5,434.62
 Beginning/ending balance:     Not represented in this synthetic fixture
 ============================================================================
 TRANSACTION DETAIL
@@ -37,5 +37,6 @@ DATE         DESCRIPTION                            AMOUNT  REFERENCE
 2026-10-21   Uber                                   -35.33  JANE-BOA-2026-10-15-019
 2026-10-26   Blue Bottle Coffee                     -15.18  JANE-BOA-2026-10-15-020
 2026-10-01   Transfer to Savings                   -500.00  JANE-BOA-2026-10-15-021
+2026-10-06   Atrium Health Primary Care Copay       -30.00  JANE-BOA-2026-10-15-022
 ============================================================================
 Fictional Compass test data. No real bank, customer, account, or routing information.

@@ -9,8 +9,8 @@ Statement period: June 1, 2026 – June 30, 2026
 ==============================================================================
 ACCOUNT SUMMARY
 Deposits and other additions:  $8,100.00
-ATM/debit card and other debits: -$2,998.23
-Net activity:                  $5,101.77
+ATM/debit card and other debits: -$3,428.23
+Net activity:                  $4,671.77
 Beginning/ending balance:      Not represented in this synthetic fixture
 ==============================================================================
 DEPOSITS AND OTHER ADDITIONS
@@ -32,6 +32,7 @@ DATE         DESCRIPTION                                  AMOUNT
 2026-06-10   Taco Bell                                    -10.76
 2026-06-11   Amazon                                      -149.97
 2026-06-12   Spectrum Internet                            -85.00
+2026-06-12   Charlotte Oral Surgery — Wisdom Teeth       -400.00
 2026-06-13   Taco Bell                                    -14.85
 2026-06-14   Taco Bell                                    -18.70
 2026-06-15   T-Mobile                                     -92.00
@@ -44,6 +45,7 @@ DATE         DESCRIPTION                                  AMOUNT
 2026-06-23   Taco Bell                                    -13.43
 2026-06-25   Uber                                         -16.39
 2026-06-26   Taco Bell                                    -13.48
+2026-06-26   Charlotte Oral Surgery Follow-up Copay       -30.00
 2026-06-28   Blue Bottle Coffee                            -8.40
 ==============================================================================
 Fictional Compass test data. No real bank, customer, account, or routing information.

@@ -14,6 +14,7 @@ date,description,amount,account,transaction_id
 2026-04-16,Whole Foods Market,-100.74,Checking,JANE-BOA-2026-04-003
 2026-04-17,Bank of America ATM #001,-64.45,Checking,JANE-BOA-2026-04-020
 2026-04-18,Taco Bell,-12.39,Checking,JANE-BOA-2026-04-012
+2026-04-18,Atrium Health Cardiology Copay,-50.00,Checking,JANE-BOA-2026-04-MED01
 2026-04-19,Target,-89.72,Checking,JANE-BOA-2026-04-004
 2026-04-20,Duke Energy,-127.84,Checking,JANE-BOA-2026-04-021
 2026-04-21,Taco Bell,-16.38,Checking,JANE-BOA-2026-04-013

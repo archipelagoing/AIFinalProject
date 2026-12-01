@@ -10,6 +10,7 @@ date,description,amount,account,transaction_id
 2026-06-10,Taco Bell,-10.76,Checking,JANE-BOA-2026-06-013
 2026-06-11,Amazon,-149.97,Checking,JANE-BOA-2026-06-005
 2026-06-12,Spectrum Internet,-85.00,Checking,JANE-BOA-2026-06-022
+2026-06-12,Charlotte Oral Surgery — Wisdom Teeth,-400.00,Checking,JANE-BOA-2026-06-MED01
 2026-06-13,Taco Bell,-14.85,Checking,JANE-BOA-2026-06-014
 2026-06-14,Taco Bell,-18.70,Checking,JANE-BOA-2026-06-006
 2026-06-15,Northstar Design Payroll,4050.00,Checking,JANE-BOA-2026-06-002
@@ -23,4 +24,5 @@ date,description,amount,account,transaction_id
 2026-06-23,Taco Bell,-13.43,Checking,JANE-BOA-2026-06-009
 2026-06-25,Uber,-16.39,Checking,JANE-BOA-2026-06-018
 2026-06-26,Taco Bell,-13.48,Checking,JANE-BOA-2026-06-010
+2026-06-26,Charlotte Oral Surgery Follow-up Copay,-30.00,Checking,JANE-BOA-2026-06-MED02
 2026-06-28,Blue Bottle Coffee,-8.40,Checking,JANE-BOA-2026-06-019

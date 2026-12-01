@@ -16,6 +16,8 @@ Charlotte is a deliberate setting: it gives the story a plausible urban cost-of-
 
 Jane receives two monthly payroll deposits from Northstar Design Studio, pays rent at the beginning of each month, and transfers money to savings shortly after payday. She uses rideshare occasionally, buys coffee several times a month, shops at Whole Foods and Target, and orders household or personal items from Amazon. Taco Bell is a frequent convenience meal for her—usually after a late workday or when she does not want to cook.
 
+She has four ordinary healthcare visits in 2026 plus a June wisdom-teeth episode. The routine visits are intentionally sparse and predictable; the dental extraction is the unusual one-time medical expense.
+
 Her pattern is stable but not perfectly optimized: she is saving consistently, but convenience spending and recurring bills make it harder to see how much discretionary room she has each month.
 
 ## Housing and cost of living
@@ -27,6 +29,10 @@ Her pattern is stable but not perfectly optimized: she is saving consistently, b
   - Duke Energy: about $110–$145
   - Spectrum Internet: $85
   - T-Mobile: $92
+- Routine primary-care copay: $30
+- Specialist copay: $50
+- Wisdom-teeth extraction out-of-pocket amount: $400
+- Dental follow-up copay: $30
 - Planned savings transfer: **$450 per month**
 - Typical groceries: approximately $350–$550 per month
 - Typical shopping/household purchases: approximately $150–$300 per month
@@ -45,6 +51,8 @@ Her transaction descriptions represent these fictional habits:
 - Target: household and everyday shopping
 - Amazon: online household and personal purchases
 - Taco Bell: frequent quick-service meals, generally about eight times per month
+- Atrium Health Primary Care/Cardiology: routine medical visits and copays
+- Charlotte Oral Surgery: June wisdom-teeth extraction and follow-up
 - Circle K Fuel: three monthly fill-ups for Jane’s Hyundai Elantra
 - Uber: transportation and occasional convenience travel
 - Blue Bottle Coffee: coffee purchases
@@ -76,6 +84,16 @@ In the revised October fixture, Jane has:
 - Three Hyundai Elantra fuel fill-ups per statement month.
 - One $1,500 rent payment on October 3.
 - Two $4,050 payroll deposits from Northstar Design Studio.
+
+## Healthcare frequency in 2026
+
+- February 12: primary-care visit, **$30 copay**.
+- April 18: specialist visit, **$50 copay**.
+- June 12: wisdom-teeth extraction, **$400 fictional out-of-pocket dental expense**.
+- June 26: post-extraction follow-up, **$30 copay**.
+- October 16: annual physical, **$30 copay**.
+
+That is **five healthcare encounters in 2026**, including the extraction and follow-up. The ordinary visit copays total $140; the complete healthcare fixture total is $540. These are fictional amounts for the Compass demo, not insurance guidance or a real provider’s pricing.
 
 The fuel amount is a synthetic Charlotte-area assumption anchored to approximately $4.40 per gallon and a 12.4-gallon Hyundai Elantra tank. It is not a claim about a real receipt or a guaranteed local price.
 

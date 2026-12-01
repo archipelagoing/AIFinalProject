@@ -37,6 +37,7 @@ def main() -> None:
             ("Uber", -round(rng.uniform(12, 42), 2)),
             ("Blue Bottle Coffee", -round(rng.uniform(5, 17), 2)),
             ("Transfer to Savings", -500.00),
+            ("Atrium Health Primary Care Copay", -30.00),
         ]
         for row_number, (description, amount) in enumerate(activities, start=1):
             day = 1 + ((statement_number * 3 + row_number * 5) % 30)

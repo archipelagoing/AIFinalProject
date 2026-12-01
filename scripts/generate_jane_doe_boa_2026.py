@@ -68,6 +68,21 @@ def main() -> None:
                 "account": "Checking",
                 "transaction_id": f"JANE-BOA-2026-{month:02d}-{index:03d}",
             })
+        healthcare = {
+            2: [("Atrium Health Primary Care Copay", -30.00, 12)],
+            4: [("Atrium Health Cardiology Copay", -50.00, 18)],
+            6: [("Charlotte Oral Surgery — Wisdom Teeth", -400.00, 12),
+                ("Charlotte Oral Surgery Follow-up Copay", -30.00, 26)],
+            10: [("Atrium Health Annual Physical Copay", -30.00, 16)],
+        }
+        for offset, (description, amount, day) in enumerate(healthcare.get(month, []), start=1):
+            rows.append({
+                "date": date(2026, month, day).isoformat(),
+                "description": description,
+                "amount": money(amount),
+                "account": "Checking",
+                "transaction_id": f"JANE-BOA-2026-{month:02d}-MED{offset:02d}",
+            })
         rows.sort(key=lambda row: row["date"])
         csv_path = CSV_DIR / f"statement_2026_{month:02d}.csv"
         with csv_path.open("w", newline="", encoding="utf-8") as output:

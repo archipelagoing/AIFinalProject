@@ -1207,7 +1207,7 @@ Implemented or integrated on `gate2all`:
 - Combined arm64 test environment and merged-branch verification: **941 Python tests passed** on `gate2all`.
 - Release browser smoke passed all eight checkpoints with no defects, including import, correction, chat, X-Ray, What If?, restart persistence, deletion persistence, and the 390×844 mobile viewport.
 
-The remaining Gate 2 work is primarily independent review and release evidence: Dev 2/cross-owner review, final screenshots and JSON traces, PR links, and formal sign-off must still be recorded. The implementation rubric is maintained in `g2Inttodo.md`; training evidence is documented in `docs/evidence/g2d3_training_report.md`.
+The remaining Gate 2 work is primarily independent review and release evidence: Dev 2/cross-owner review, final screenshots and JSON traces, PR links, and formal sign-off must still be recorded. The implementation rubric is maintained in `dev3/g2Inttodo.md`; training evidence is documented in `docs/evidence/g2d3_training_report.md`.
 
 ### Remaining gates
 

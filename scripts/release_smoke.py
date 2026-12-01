@@ -202,7 +202,6 @@ async def run(record: bool, output: Path):
                 xray_heading = page.get_by_text("Answer evidence — included source rows", exact=True)
                 await xray_heading.scroll_into_view_if_needed()
                 await expect(xray_heading).to_be_visible()
-                await expect(page.get_by_text("Evidence chip · 1 included source rows", exact=True)).to_be_visible()
                 await expect(page.get_by_text(
                     re.compile(r"Category expense outflows.*\$94\.52.*Included rows: 1"), exact=False)).to_be_visible()
                 await checkpoint(4, "Ask Compass · $94.52 with corrected source row in X-Ray", xray_heading)

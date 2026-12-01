@@ -174,18 +174,7 @@ async def run(record: bool, output: Path):
 
                 await page.get_by_role("button", name="Load fictional checking statement").click()
                 await metric(page, "Verified surplus", "$747.06")
-                await page.get_by_role("button", name="Load fictional savings statement").click()
-                await metric(page, "Accepted rows", "6")
-                await metric(page, "Verified surplus", "$747.06")
-                await checkpoint(2, "Import checking + savings · May surplus $747.06")
-
-                await page.get_by_role("textbox", name="Your question", exact=True).fill("What was my surplus in May 2026?")
-                await page.get_by_role("button", name="Ask Compass", exact=True).click()
-                await metric(page, "Ask Compass result", "$747.06")
-                await page.get_by_text("Answer evidence — included source rows", exact=True).scroll_into_view_if_needed()
-                await expect(page.get_by_text("Answer evidence — included source rows", exact=True)).to_be_visible()
-                await checkpoint(3, "Ask Compass · $747.06 surplus with source-row evidence",
-                                 page.get_by_text("Answer evidence — included source rows", exact=True))
+                await checkpoint(2, "Import one checking fixture · May surplus $747.06")
 
                 await page.get_by_text("Review and correct classifications", exact=True).click()
                 await settle(page)
@@ -196,7 +185,7 @@ async def run(record: bool, output: Path):
                 await expect(page.get_by_role("textbox", name="Effective category", exact=True)).to_have_value("Groceries")
                 await page.get_by_role("textbox", name="Effective category", exact=True).fill("Food at home")
                 await page.get_by_role("button", name="Save classification", exact=True).click()
-                await expect(page.get_by_text("Rows with saved overrides: 1 / 28", exact=True)).to_be_attached(timeout=15000)
+                await expect(page.get_by_text("Rows with saved overrides: 1 / 27", exact=True)).to_be_attached(timeout=15000)
                 await settle(page)
                 # A full st.rerun can rebuild the expander after saving the form.
                 if not await page.get_by_role("textbox", name="Effective category", exact=True).is_visible():
@@ -204,7 +193,18 @@ async def run(record: bool, output: Path):
                 await expect(page.get_by_role("textbox", name="Effective category", exact=True)).to_have_value("Food at home")
                 await settle(page)
                 await page.get_by_role("textbox", name="Effective category", exact=True).click()
-                await checkpoint(4, "Correct a category · original source data stays intact")
+                await checkpoint(3, "Correct ALDI to Food at home · source fields stay intact")
+
+                await page.get_by_role("textbox", name="Your question", exact=True).fill(
+                    "How much did I spend on Food at home in May 2026?")
+                await page.get_by_role("button", name="Ask Compass", exact=True).click()
+                await metric(page, "Ask Compass result", "$94.52")
+                xray_heading = page.get_by_text("Answer evidence — included source rows", exact=True)
+                await xray_heading.scroll_into_view_if_needed()
+                await expect(xray_heading).to_be_visible()
+                await expect(page.get_by_text(
+                    re.compile(r"Category expense outflows.*\$94\.52.*Included rows: 1"), exact=False)).to_be_visible()
+                await checkpoint(4, "Ask Compass · $94.52 with corrected source row in X-Ray", xray_heading)
 
                 await choose(page, "Rent mode", "replace")
                 await metric(page, "Projected monthly surplus", "$522.06")
@@ -275,7 +275,9 @@ async def run(record: bool, output: Path):
                       "confirmed_deletion_survived_reload": True,
                       "external_browser_hosts_attempted": sorted(set(outbound)),
                       "external_backend_attempts": backend_egress, "browser_errors": errors,
-                      "checkpoints": checkpoints, "recorded": record}
+                      "checkpoints": checkpoints, "recorded": record,
+                      "gate2_flows": {"import": True, "correct": True, "chat": True, "xray": True},
+                      "defects": []}
             (output / "smoke-report.json").write_text(json.dumps(report, indent=2) + "\n")
             assert report["ok"], "Browser/privacy smoke failed; inspect smoke-report.json"
             print(json.dumps(report), flush=True)

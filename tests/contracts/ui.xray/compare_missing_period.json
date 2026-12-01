@@ -1,0 +1,24 @@
+{
+  "state": "no_data",
+  "key": "compare:a",
+  "label": "All spending, 2026-09-01 to 2026-10-01",
+  "result_id": null,
+  "measure": "spending",
+  "headline_cents": null,
+  "headline_text": "n/a",
+  "included": [],
+  "included_count": 0,
+  "page": {
+    "page": 1,
+    "page_size": 50,
+    "pages": 1
+  },
+  "excluded": [],
+  "excluded_count": 0,
+  "excluded_text": "None",
+  "coverage": null,
+  "reconciliation": null,
+  "stale": false,
+  "changed_rows": [],
+  "error": null
+}

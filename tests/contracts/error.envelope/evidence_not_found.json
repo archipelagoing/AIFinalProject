@@ -1,0 +1,14 @@
+{
+  "error": "evidence_not_found",
+  "tool": "explain_total",
+  "message": "No evidence is saved for result res_000000000000.",
+  "details": [
+    {
+      "loc": [
+        "result_id"
+      ],
+      "msg": "no evidence rows for this result_id",
+      "input": "res_000000000000"
+    }
+  ]
+}

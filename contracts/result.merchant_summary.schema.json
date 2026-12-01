@@ -1,0 +1,268 @@
+{
+  "$defs": {
+    "Coverage": {
+      "additionalProperties": false,
+      "description": "How much of the requested period the imported data actually covers.\n\nWithout this, a half-loaded November would look like a cheap November.\nExample for October with data loaded Oct 1 - Nov 4:\n    requested=Oct 1..Nov 1, covered_start=2026-10-01, covered_end=2026-11-05, complete=True\nSame data, asking about November:\n    requested=Nov 1..Dec 1, covered_start=2026-10-01, covered_end=2026-11-05, complete=False",
+      "properties": {
+        "complete": {
+          "title": "Complete",
+          "type": "boolean"
+        },
+        "covered_end": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Covered End"
+        },
+        "covered_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Covered Start"
+        },
+        "requested": {
+          "$ref": "#/$defs/DateRange"
+        }
+      },
+      "required": [
+        "requested",
+        "covered_start",
+        "covered_end",
+        "complete"
+      ],
+      "title": "Coverage",
+      "type": "object"
+    },
+    "DateRange": {
+      "additionalProperties": false,
+      "description": "A half-open period [start, end): start is included, end is NOT.\n\nSame rule as money.in_period and import_coverage. October 2026 is:\n    {\"start\": \"2026-10-01\", \"end\": \"2026-11-01\"}\nso a Nov 1 transaction belongs to November only and is never counted twice.",
+      "properties": {
+        "end": {
+          "description": "First day NOT included (exclusive), YYYY-MM-DD.",
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        },
+        "start": {
+          "description": "First day included, YYYY-MM-DD.",
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "DateRange",
+      "type": "object"
+    },
+    "Exclusion": {
+      "additionalProperties": false,
+      "description": "One transaction left out of a total, and why.\n\nTotals must disclose what they left out, so the UI / X-Ray panel can show\n\"1 transfer ($200.00) not counted\".\nExample: Exclusion(transaction_id=\"T5\", reason=\"transfer\")",
+      "properties": {
+        "reason": {
+          "enum": [
+            "income",
+            "transfer",
+            "unknown"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "transaction_id": {
+          "minLength": 1,
+          "title": "Transaction Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "transaction_id",
+        "reason"
+      ],
+      "title": "Exclusion",
+      "type": "object"
+    },
+    "SummaryLine": {
+      "additionalProperties": false,
+      "description": "One line of a summary: a merchant or a category and its spending.\n\nExample (ticket 4 fields included) - Amazon in October, T3 -4000 expense, T4 +1500 refund:\n    SummaryLine(key=\"Amazon\", spending_cents=2500, count=2, evidence_ids=(\"T3\", \"T4\"),\n                gross_expense_cents=4000, refunds_cents=1500,\n                expense_count=1, refund_count=1, average_expense_cents=4000)",
+      "properties": {
+        "average_expense_cents": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Average Expense Cents"
+        },
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "evidence_ids": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "expense_count": {
+          "minimum": 0,
+          "title": "Expense Count",
+          "type": "integer"
+        },
+        "gross_expense_cents": {
+          "title": "Gross Expense Cents",
+          "type": "integer"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "refund_count": {
+          "minimum": 0,
+          "title": "Refund Count",
+          "type": "integer"
+        },
+        "refunds_cents": {
+          "title": "Refunds Cents",
+          "type": "integer"
+        },
+        "spending_cents": {
+          "title": "Spending Cents",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "key",
+        "spending_cents",
+        "count",
+        "evidence_ids",
+        "gross_expense_cents",
+        "refunds_cents",
+        "expense_count",
+        "refund_count",
+        "average_expense_cents"
+      ],
+      "title": "SummaryLine",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Result of merchant_summary or category_summary.\n\nExample for October (category_summary): total_spending_cents=3700,\nlines Shopping 2500 and Coffee 1200, excluded T5 (transfer) and T6 (income).\nTicket 4 totals for the same call: gross_expense_cents=5200, refunds_cents=1500,\nexpense_count=3, refund_count=1, average_expense_cents=1733 (5200 / 3 = 1733.33).",
+  "properties": {
+    "average_expense_cents": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Average Expense Cents"
+    },
+    "coverage": {
+      "$ref": "#/$defs/Coverage"
+    },
+    "evidence_ids": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Evidence Ids",
+      "type": "array"
+    },
+    "excluded": {
+      "items": {
+        "$ref": "#/$defs/Exclusion"
+      },
+      "title": "Excluded",
+      "type": "array"
+    },
+    "expense_count": {
+      "minimum": 0,
+      "title": "Expense Count",
+      "type": "integer"
+    },
+    "gross_expense_cents": {
+      "title": "Gross Expense Cents",
+      "type": "integer"
+    },
+    "lines": {
+      "items": {
+        "$ref": "#/$defs/SummaryLine"
+      },
+      "title": "Lines",
+      "type": "array"
+    },
+    "lines_truncated": {
+      "title": "Lines Truncated",
+      "type": "boolean"
+    },
+    "period": {
+      "$ref": "#/$defs/DateRange"
+    },
+    "refund_count": {
+      "minimum": 0,
+      "title": "Refund Count",
+      "type": "integer"
+    },
+    "refunds_cents": {
+      "title": "Refunds Cents",
+      "type": "integer"
+    },
+    "result_id": {
+      "pattern": "^res_[0-9a-f]{12}$",
+      "title": "Result Id",
+      "type": "string"
+    },
+    "tool": {
+      "enum": [
+        "merchant_summary",
+        "category_summary"
+      ],
+      "title": "Tool",
+      "type": "string"
+    },
+    "total_spending_cents": {
+      "title": "Total Spending Cents",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "result_id",
+    "tool",
+    "period",
+    "total_spending_cents",
+    "lines",
+    "lines_truncated",
+    "evidence_ids",
+    "excluded",
+    "coverage",
+    "gross_expense_cents",
+    "refunds_cents",
+    "expense_count",
+    "refund_count",
+    "average_expense_cents"
+  ],
+  "title": "SummaryResult",
+  "type": "object"
+}

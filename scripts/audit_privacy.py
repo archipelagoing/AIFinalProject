@@ -35,6 +35,12 @@ def is_planning_matrix(path: Path, plan: Path) -> bool:
     fields = ["requirement_id", "requirement_description", "ticket_id", "mapping_status",
               "verification_status", "automated_test_id", "evidence_url"]
     try:
+        # The repository keeps planning documents under planning/, while older
+        # callers may still pass the historical repository-root path.
+        if not plan.is_file():
+            candidate = plan.parent / "planning" / plan.name
+            if candidate.is_file():
+                plan = candidate
         tickets = set(re.findall(r"^- \[[ xX]\] \*\*(CMP-\d{4}-D[1-4]-\d{2})\b", plan.read_text(), re.M))
         with path.open(encoding="utf-8-sig", newline="") as source:
             reader = csv.DictReader(source, strict=True)
@@ -67,6 +73,8 @@ def audit(root: Path = ROOT) -> dict:
                 planning_csv_count += 1
                 if not is_planning_matrix(path, root / "COMPASS_ENGINEERING_PLAN.md"):
                     findings.append({"path": name, "reason": "Planning CSV has invalid schema or unknown ticket references"})
+            elif name.startswith("scripts/synthetic_data/"):
+                csv_count += 1
             elif name in {f"{folder}/{filename}" for folder in ("fixtures", "docs/demo") for filename in canonical} and path.read_bytes() == canonical.get(path.name):
                 csv_count += 1
             else:

@@ -6,17 +6,62 @@ from pathlib import Path
 import sqlite3
 import sys
 import hashlib
+from functools import lru_cache
 
 if sys.version_info < (3, 11):
     raise RuntimeError("Compass requires Python 3.11 or later.")
 
 import streamlit as st
 
-from compass import analytics, classification, db, importer, ollama, questions, scenarios
+from compass import analytics, chat_safety, classification, db, importer, ollama, overview, questions, scenarios, xray
 from compass.contracts import Transaction, TransactionType, format_money, parse_amount_cents
 from compass.mapping import ColumnMapping
 
 ROOT = Path(__file__).resolve().parent
+
+
+@lru_cache(maxsize=1)
+def _application_styles() -> str:
+    """Load the shared Compass visual language for the live Streamlit shell."""
+    css_path = ROOT / "docs" / "styles.css"
+    shared = css_path.read_text(encoding="utf-8") if css_path.exists() else ""
+    streamlit_bridge = """
+    .stApp { background: var(--compass-canvas, #e7e6dc); }
+    [data-testid="stAppViewContainer"] { background: transparent; }
+    [data-testid="stHeader"] { background: transparent; }
+    [data-testid="stMainBlockContainer"] { max-width: 1180px; padding-top: 2rem; }
+    [data-testid="stSidebar"] { background: var(--compass-ink, #18231c); }
+    [data-testid="stSidebar"] * { color: var(--compass-surface, #fff9ed); }
+    h1, h2, h3 { color: var(--compass-ink, #18231c); letter-spacing: -0.02em; }
+    [data-testid="stMetric"] {
+      background: var(--compass-surface, #fff9ed); border: 1px solid var(--compass-border, #6d7f74);
+      border-radius: var(--radius-card, 10px); padding: 1rem; box-shadow: 0 2px 0 rgba(49,89,66,.08);
+    }
+    [data-testid="stMetricLabel"] { color: var(--compass-muted, #43584d); }
+    [data-testid="stMetricValue"] { color: var(--compass-ink, #18231c); }
+    .stButton > button, .stFormSubmitButton > button {
+      min-height: 44px; border-radius: var(--radius-control, 7px); font-weight: 650;
+      border: 1px solid var(--compass-ink, #18231c); background: var(--compass-action, #315942);
+      color: var(--compass-action-ink, #fff9ed);
+    }
+    .stButton > button:hover, .stFormSubmitButton > button:hover { background: #203c2e; color: #fff9ed; }
+    [data-testid="stFileUploader"] section, [data-testid="stExpander"] {
+      background: var(--compass-surface, #fff9ed); border: 1px solid var(--compass-border, #6d7f74); border-radius: var(--radius-card, 10px);
+    }
+    [data-testid="stAlert"] { border-radius: var(--radius-control, 7px); }
+    [data-testid="stDataFrame"] { border: 1px solid var(--compass-border, #6d7f74); border-radius: var(--radius-card, 10px); overflow: hidden; }
+    [data-testid="stCaptionContainer"] p { color: var(--compass-muted, #43584d); }
+    @media (max-width: 700px) {
+      [data-testid="stMainBlockContainer"] { padding: 1rem 0.8rem 2rem; }
+      [data-testid="stMetric"] { padding: 0.75rem; }
+      h1 { font-size: 2rem; }
+    }
+    """
+    return f"<style>{shared}\n{streamlit_bridge}</style>"
+
+
+def apply_application_styles() -> None:
+    st.markdown(_application_styles(), unsafe_allow_html=True)
 
 
 def show_import_report(result: importer.ImportResult) -> None:
@@ -59,6 +104,126 @@ def evidence_rows(rows: tuple[Transaction, ...] | list[Transaction], imports: di
         "File": imports[row.import_id]["filename"],
         "Import SHA-256": imports[row.import_id]["sha256"],
     } for row in rows]
+
+
+def show_overview(connection: sqlite3.Connection) -> None:
+    """CMP-1112-D2-05: Financial overview card. Every number comes from compass.overview,
+    which gets it from the deterministic tools; this function only formats and displays."""
+    months = overview.available_months(connection)
+    if not months:
+        return  # The snapshot below already explains that nothing is imported yet.
+    st.subheader("Financial overview")
+    if st.session_state.get("overview_month") not in months:
+        st.session_state["overview_month"] = months[-1]
+    month = st.selectbox("Overview month", months, key="overview_month", format_func=overview.month_label)
+    with st.spinner("Loading spending…"):
+        data, error = overview.safe_build_overview(connection, month)
+    if error is not None:
+        show_overview_error(error, month)
+        return
+    show_overview_coverage(data)
+    if data["state"] == "empty":
+        st.info(f"No transactions in {data['period']['label']}. Missing data is not counted as zero spending; import the statement for this month to see it.")
+        return
+    columns = st.columns(4)
+    columns[0].metric("Spending", data["spending_label"],
+                      help=f"Source ID {data['result_id']}: expenses minus refunds; transfers, income and unknown rows excluded.")
+    columns[1].metric("Purchases", data["expense_count"], help=f"Source ID {data['result_id']}")
+    columns[2].metric("Refunds", data["refund_count"], help=f"Source ID {data['result_id']}")
+    cash = data["cash_flow"]
+    columns[3].metric("Net recorded cash flow", overview.money_text(cash["net_cents"]),
+                      help=f"Source ID {cash['result_id']}: income {overview.money_text(cash['income_cents'])} minus spending {overview.money_text(cash['spending_cents'])}; transfers excluded. Not an account balance.")
+    st.caption(f"Average purchase: {overview.money_text(data['average_expense_cents'])} · "
+               f"Gross purchases {overview.money_text(data['gross_expense_cents'])}, refunds {overview.money_text(data['refunds_cents'])} · "
+               f"Source ID {data['result_id']}")
+    st.caption(data["excluded_text"])
+    if data["excluded"]:
+        with st.expander("Excluded from spending"):
+            st.dataframe(overview.excluded_rows(data), hide_index=True)
+    st.markdown("**Spending by merchant**")
+    st.dataframe(overview.overview_rows(data, "merchant"), hide_index=True)
+    if data["merchants_truncated"]:
+        st.caption(f"Only the top {overview.OVERVIEW_TOP_N} merchants are listed; the spending total includes all of them.")
+    with st.expander("Spending by category"):
+        st.dataframe(overview.overview_rows(data, "category"), hide_index=True)
+        if data["categories_truncated"]:
+            st.caption("Some categories are not listed; the spending total includes all of them.")
+    if data["transactions_truncated"]:
+        st.caption("This month has more than 500 transactions; some excluded rows show n/a for their amount.")
+    show_xray(connection, data)
+
+
+def show_xray(connection: sqlite3.Connection, data: dict) -> None:
+    """CMP-1114-D2-02: Financial X-Ray. Pick any amount on the card and see exactly which
+    transactions make it up, what was left out and why, and the data coverage.
+    All numbers and checks come from compass.xray; this function only displays them.
+    PLACEHOLDER (Dev 4 Q1-Q4): bordered container under the card; Dev 4 decides dialog vs
+    container, panel style, error look and stale banner."""
+    targets = {t["key"]: t for t in xray.overview_targets(data)}
+    if not targets:
+        return
+    st.markdown("**Financial X-Ray** · check where any amount comes from")
+    key = st.selectbox("Inspect an amount", list(targets), key=f"xray_target_{data['month']}",
+                       format_func=lambda k: f"{targets[k]['label']}: {overview.money_text(targets[k]['headline_cents'])}")
+    page = st.session_state.get(f"xray_page_{data['month']}_{key}", 1)
+    result = xray.build_xray(connection, targets[key], page=page)
+    with st.container(border=True):
+        render_xray(result, f"{data['month']}_{key}")
+
+
+def render_xray(result: dict, state_key: str) -> None:
+    """One X-Ray panel. Error and stale states never show rows or a total."""
+    st.markdown(f"**{result['label']} — {result['headline_text']}**")
+    if result["state"] == "no_data":
+        st.info("Nothing to break down: no transactions were recorded for this amount. Missing data is not counted as zero.")
+        return
+    if result["state"] == "error":
+        st.error(f"This breakdown can't be shown. {result['error']['message']}")
+        st.caption(f"Error code: {result['error']['error']}")
+        return
+    if result["state"] == "stale":
+        st.warning("Your data changed since this amount was calculated (" + "; ".join(
+            f"{row['id']} {row['why']}" for row in result["changed_rows"]) + "). Its breakdown is not shown.")
+        # PLACEHOLDER (Dev 1 Q7): stale amounts are blocked (not shown with a warning).
+        if st.button("Recompute", key=f"xray_recompute_{state_key}"):
+            st.rerun()
+        return
+    st.markdown(f"Included ({result['included_count']})")
+    st.dataframe(xray.included_table(result), hide_index=True)
+    pages = result["page"]["pages"]
+    if pages > 1:
+        st.number_input(f"Page (of {pages}, {result['page']['page_size']} rows each)", min_value=1,
+                        max_value=pages, step=1, key=f"xray_page_{state_key}")
+    st.markdown(f"Excluded ({result['excluded_count']})")
+    if result["excluded"]:
+        st.dataframe(xray.excluded_table(result), hide_index=True)
+    else:
+        st.caption("None")
+    coverage = result["coverage"]
+    count = len(coverage["accounts"])
+    st.caption(f"Coverage: {coverage['text']} · {count} account" + ("" if count == 1 else "s")
+               + ("" if coverage["status"] == "complete" else " · partial or unverified period"))
+    st.success("✓ " + result["reconciliation"]["text"])
+
+
+def show_overview_coverage(data: dict) -> None:
+    """Coverage is always visible on the card (never only in a tooltip)."""
+    coverage = data["coverage"]
+    count = len(coverage["accounts"])
+    accounts = f"{count} account" + ("" if count == 1 else "s")
+    if coverage["status"] == "complete":
+        st.caption(f"{data['period']['label']} · Data: {coverage['text']} · {accounts}")
+    elif coverage["status"] == "partial":
+        st.caption(f"{coverage['text']} · {accounts}")
+        st.warning(f"Partial period: data covers only {coverage['text']} ({accounts}). Totals include recorded transactions only; missing days are not counted as zero spending.")
+    else:
+        st.warning(f"{data['period']['label']} · Data: {coverage['text']} · {accounts}. Statement coverage is not recorded for this month, so it may be incomplete.")
+
+
+def show_overview_error(error: dict, month: str) -> None:
+    """Error state: the tool/reconciliation envelope as a message. No partial numbers are shown."""
+    st.error(f"Couldn't load spending for {overview.month_label(month)}. {error['message']} No overview numbers are shown.")
+    st.caption(f"Error code: {error['error']}" + (f" · tool: {error['tool']}" if error.get("tool") else ""))
 
 
 def show_snapshot(connection: sqlite3.Connection) -> None:
@@ -248,6 +413,7 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
         model = st.text_input("Installed local model name", max_chars=120, key="ollama_model")
         confirmed = st.checkbox("I disabled cloud features in the local Ollama server", key="ollama_local_only")
         st.caption("Set OLLAMA_NO_CLOUD=1 for the Ollama server and restart it before enabling. Requests use only 127.0.0.1:11434; remote models are rejected. Only the question and validated intent are sent. The model does no arithmetic. Unsupported questions still require clarification; failures fall back within a 4-second routing deadline.")
+    st.selectbox("Chat tone", ["Neutral", "Warm", "Direct", "Roast"], key="ask_tone")
     with st.form("ask_compass"):
         question = st.text_input("Your question", max_chars=500, key="ask_input")
         submitted = st.form_submit_button("Ask Compass")
@@ -255,23 +421,45 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
         # Persist the question, never a cached monetary answer or a model result.
         st.session_state["asked_question"] = question
         try:
-            _, status = ollama.route(question, transactions, selected_month, model=model,
-                                     enabled=enabled, local_only_confirmed=confirmed)
+            with st.spinner("Validating the question and checking local evidence…"):
+                _, status = ollama.route(question, transactions, selected_month, model=model,
+                                         enabled=enabled, local_only_confirmed=confirmed)
             st.session_state["routing_status"] = status
-        except ValueError:
-            st.session_state["routing_status"] = "Clarification needed"
+            st.session_state.pop("chat_safety_state", None)
+        except Exception as error:
+            state = chat_safety.classify_error(error)
+            st.session_state["chat_safety_state"] = state.code
+            st.session_state["routing_status"] = "Safe refusal: no tool executed"
     if "asked_question" not in st.session_state:
         return
     st.write("Question: " + st.session_state["asked_question"])
+    safety_code = st.session_state.get("chat_safety_state")
+    if safety_code:
+        state = chat_safety.STATES[safety_code]
+        (st.info if state.code == "uncertain" else st.warning)(f"{state.title}: {state.message}")
+        if state.retryable:
+            st.caption("Your question remains above and no monetary result was cached.")
+        return
     try:
         request = questions.parse_question(st.session_state["asked_question"], transactions, selected_month)
         answer = questions.execute(transactions, request)
-    except ValueError as error:
-        st.warning(str(error))
+    except Exception as error:
+        state = chat_safety.classify_error(error)
+        st.warning(f"{state.title}: {state.message}")
         st.info("Examples: " + " · ".join(questions.EXAMPLES))
         return
-    st.caption(st.session_state.get("routing_status", "Deterministic routing") + "; current filters independently validated on this rerun.")
+    routing_status = st.session_state.get("routing_status", "Deterministic routing")
+    if routing_status == "Deterministic routing":
+        routing_status = "Local AI router off; deterministic routing"
+    st.caption(routing_status + "; current filters independently validated on this rerun.")
     st.metric("Ask Compass result", format_money(answer.amount_cents))
+    tone_copy = {
+        "Neutral": "Here’s what the selected source rows show.",
+        "Warm": "Here’s what the selected source rows show — gently and clearly.",
+        "Direct": "Here’s the verified result from the selected source rows.",
+        "Roast": "Here’s the verified result; the receipts are doing the talking.",
+    }
+    st.caption(tone_copy[st.session_state.get("ask_tone", "Neutral")])
     filters = f"Tool: {request.tool}; month: {request.month}; accounts: all imported accounts"
     if request.category is not None:
         filters += f"; category: {request.category}"
@@ -375,7 +563,8 @@ def mapping_controls(upload) -> tuple[ColumnMapping | None, bool, str]:
 
 
 def main() -> None:
-    st.set_page_config(page_title="Compass — local financial snapshot", page_icon="🧭")
+    st.set_page_config(page_title="Compass — local financial snapshot", page_icon="🧭", layout="wide")
+    apply_application_styles()
     st.title("Compass Alpha 0.1")
     st.caption("Private, local-first financial assistant · Phase 5 release candidate")
     st.warning("All bundled demo statements are fictional. This experimental app is not financial advice.")
@@ -407,6 +596,7 @@ def main() -> None:
                 show_import_report(st.session_state["last_import_result"])
             if "review_notice" in st.session_state:
                 st.success(st.session_state.pop("review_notice"))
+            show_overview(connection)
             show_snapshot(connection)
     except (OSError, ValueError, sqlite3.Error):
         st.error("Compass could not open or process the local statement workspace. Check database permissions and the fictional fixture files. No financial answer can be shown for a failed operation.")

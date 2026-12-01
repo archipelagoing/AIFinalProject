@@ -1,0 +1,44 @@
+{
+  "result_id": "res_28b55854a773",
+  "tool": "get_transactions",
+  "period": {
+    "start": "2026-10-01",
+    "end": "2026-11-01"
+  },
+  "rows": [
+    {
+      "id": "T1",
+      "posted_date": "2026-10-03",
+      "description": "STARBUCKS #1234",
+      "merchant": "Starbucks",
+      "amount_cents": -575,
+      "type": "expense",
+      "category": "Coffee"
+    },
+    {
+      "id": "T2",
+      "posted_date": "2026-10-10",
+      "description": "STARBUCKS #0987",
+      "merchant": "Starbucks",
+      "amount_cents": -625,
+      "type": "expense",
+      "category": "Coffee"
+    }
+  ],
+  "net_cents": -1200,
+  "truncated": false,
+  "evidence_ids": [
+    "T1",
+    "T2"
+  ],
+  "excluded": [],
+  "coverage": {
+    "requested": {
+      "start": "2026-10-01",
+      "end": "2026-11-01"
+    },
+    "covered_start": "2026-10-01",
+    "covered_end": "2026-11-05",
+    "complete": true
+  }
+}

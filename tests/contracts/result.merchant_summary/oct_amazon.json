@@ -1,0 +1,45 @@
+{
+  "result_id": "res_00b7a2d52898",
+  "tool": "merchant_summary",
+  "period": {
+    "start": "2026-10-01",
+    "end": "2026-11-01"
+  },
+  "total_spending_cents": 2500,
+  "lines": [
+    {
+      "key": "Amazon",
+      "spending_cents": 2500,
+      "count": 2,
+      "evidence_ids": [
+        "T3",
+        "T4"
+      ],
+      "gross_expense_cents": 4000,
+      "refunds_cents": 1500,
+      "expense_count": 1,
+      "refund_count": 1,
+      "average_expense_cents": 4000
+    }
+  ],
+  "lines_truncated": false,
+  "evidence_ids": [
+    "T3",
+    "T4"
+  ],
+  "excluded": [],
+  "coverage": {
+    "requested": {
+      "start": "2026-10-01",
+      "end": "2026-11-01"
+    },
+    "covered_start": "2026-10-01",
+    "covered_end": "2026-11-05",
+    "complete": true
+  },
+  "gross_expense_cents": 4000,
+  "refunds_cents": 1500,
+  "expense_count": 1,
+  "refund_count": 1,
+  "average_expense_cents": 4000
+}

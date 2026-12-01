@@ -1,10 +1,102 @@
-# compass
+# Compass
 
-> **Repository navigation:** [File guide](REPOSITORY_GUIDE.md) · [96-ticket engineering plan](COMPASS_ENGINEERING_PLAN.md) · [Candidate coverage matrix](COMPASS_COVERAGE_MATRIX.csv) · [Run the existing prototype](#run-the-local-python-foundation) · [Historical release evidence](archive/alpha-0.1/README.md).
+> A local-first, evidence-backed financial companion: deterministic tools calculate the facts; a constrained local SLM explains them.
 
-> **Implemented vs proposed:** The checked-in app is the local CSV/SQLite/Streamlit foundation: import/review, exact summaries, five deterministic question tools, rent scenarios and confirmed deletion. The fine-tuned SLM, PDF ingestion, new branded Wrapped/chat experience and benchmark targets in this product specification are planned work, not current capabilities. Tickets remain unverified until their acceptance evidence exists.
+## Start here
+
+This branch contains the Gate 2 vertical slice. The current live application is a **Streamlit Python app** backed by local SQLite—not the separate static GitHub Pages demo.
+
+| Need | Go to |
+|---|---|
+| Run the application | [Run Compass](#run-compass-gate-2) |
+| Understand Gate 2 | [Gate 2 status](#gate-2-status) |
+| See what is implemented | [Current capabilities](#current-capabilities) |
+| Run verification | [Verification](#verification) |
+| Find project plans | [Planning and rubrics](#planning-and-rubrics) |
+| See the intended final product | [Product definition by gate](#product-definition-by-gate) |
+| View the static website | [GitHub Pages demo](https://archipelagoing.github.io/AIFinalProject/) |
+
+## Run Compass (Gate 2)
+
+Requires Python 3.11+. On Apple Silicon, use the ARM64 environment:
+
+```sh
+cd /Users/archi/AIFinalProject
+source .venv-arm64/bin/activate
+streamlit run app.py
+```
+
+Open the local URL printed by Streamlit, normally `http://127.0.0.1:8501`. To stop it, press `Ctrl+C` in the terminal.
+
+If `.venv-arm64` does not exist, create the environment and install dependencies:
+
+```sh
+python3 -m venv .venv-arm64
+source .venv-arm64/bin/activate
+python -m pip install -r requirements.txt
+streamlit run app.py
+```
+
+Windows PowerShell: use `py -3 -m venv .venv`, `.venv\Scripts\Activate.ps1`, then install `requirements.txt` and run `streamlit run app.py`.
+
+The app starts with an empty local SQLite workspace. Use the fictional fixture buttons or import a supported CSV. Do not use real bank data in this repository.
+
+## Current capabilities
+
+- Local SQLite storage, CSV import, explicit mapping, corrections, duplicate detection, deletion, and privacy controls.
+- Deterministic integer-cent spending, income, refund, transfer, surplus, comparison, chart, and scenario calculations.
+- Overview cards with merchants, categories, exclusions, coverage, and source IDs.
+- Financial X-Ray with included/excluded rows, reconciliation, stale/error/no-data states, and evidence drilldown.
+- Bounded chat routing to approved tools, grounded responses, tone selection, loading state, and fail-closed safety states.
+- Responsive Compass visual styling, charts, mobile browser smoke, synthetic training pipeline, and leakage/near-duplicate checks.
+
+### Gate 2 status
+
+Implemented on `gate2all`: Dev 1 import/correction flows, Dev 2 deterministic finance/X-Ray/contracts, Dev 3 grounded conversation/training/safety, and Dev 4 charts/integrated demo. The last verified Gate 2 run passed **941 Python tests** and the ARM64 browser smoke journey.
+
+Remaining Gate 2 work is primarily independent review, screenshots/JSON evidence, PR links, and formal cross-owner sign-off. The detailed checklist is [`dev3/g2Inttodo.md`](dev3/g2Inttodo.md).
+
+## Verification
+
+```sh
+source .venv-arm64/bin/activate
+python -m pytest -q
+python scripts/audit_fixtures.py
+python scripts/audit_privacy.py
+```
+
+For browser verification:
+
+```sh
+export PLAYWRIGHT_BROWSERS_PATH="$PWD/.local/playwright"
+python -m playwright install chromium
+python scripts/release_smoke.py --record
+```
+
+The smoke test uses a temporary database/profile and verifies import, correction, chat, X-Ray, What If?, restart persistence, deletion, mobile layout, and no external network access.
+
+## Planning and rubrics
+
+- [Developer 3 planning hub](dev3/)
+- [Gate 1 & 2 integration rubric](dev3/g2Inttodo.md)
+- [Gate 2 Dev 3 rubric](dev3/g2d3todo.md)
+- [Gate 3 Dev 3 rubric](dev3/gate3_todo.md)
+- [Gate 4 Dev 3 rubric](dev3/gate4_todo.md)
+- [Remaining work](dev3/WHAT_REMAINS.md)
+- [Expected final product by gate](dev3/FINAL_PRODUCTS_BY_GATE.md)
+- [96-ticket engineering plan](COMPASS_ENGINEERING_PLAN.md)
+- [File guide](REPOSITORY_GUIDE.md)
+
+## Product definition by gate
+
+- **Gate 1 — Foundations:** local storage/import, deterministic money rules, approved tools, evidence IDs, corrections, deletion, and the first bounded chat slice.
+- **Gate 2 — Vertical Slice:** overview, comparisons, X-Ray, grounded chat, safety states, responsive UI, and a reproducible import-to-evidence journey.
+- **Gate 3 — Wrapped Alpha:** reproducible SFT/QLoRA model work, grounded seven-card Wrapped storytelling, pig companion, insights, tone, and What If? integration.
+- **Gate 4 — End-to-End Beta:** final model evaluation, privacy/offline audits, usability evidence, accessibility, performance, complete beta journey, and release packaging.
 
 ## Run the local Python foundation
+
+The original foundation instructions are retained below for historical context. For the current Gate 2 app, use [Run Compass (Gate 2)](#run-compass-gate-2) above.
 
 Requires Python 3.11+. From the repo root:
 
@@ -1176,4 +1268,245 @@ That's the product I'd build—and the proposition I'd take into user testing be
 - [ ] Test offline operation, deletion, and unexpected outbound requests.
 - [ ] Demonstrate the full Guess → Reveal → Confessional → Evidence → What If? loop.
 
-**Status:** proposal and execution README; no training, security audit, model benchmark, or consumer deployment has yet been demonstrated by this document.
+
+## Current implementation status
+
+This status reflects the `gate2all` integration branch as of December 1, 2026. The repository contains working code and tests; remaining items below are intentionally not presented as complete until their implementation, evidence, and review are finished.
+
+### Gate 1 — Trustworthy foundations
+
+Implemented and integrated:
+
+- Local Streamlit application with SQLite-backed storage.
+- Synthetic statement import, normalization, classification, corrections, duplicate detection, and deletion.
+- Deterministic integer-cent financial calculations for income, expenses, refunds, transfers, surplus, scenarios, and spending tools.
+- Source provenance, stable local record IDs, evidence rows, and immutable original transaction fields.
+- Initial approved tool contracts and constrained local Ollama routing.
+- Baseline model/evaluation materials, synthetic fixtures, privacy checks, and browser smoke infrastructure.
+- Accessible import, review, overview, chat, scenario, and evidence UI foundations.
+
+### Gate 2 — Vertical Slice
+
+Implemented or integrated on `gate2all`:
+
+- Dev 1 Gate 2 import/correction/duplicate/coverage work and supporting evidence artifacts.
+- Dev 2 deterministic financial tools, typed contracts, overview cards, period comparisons, and X-Ray/evidence infrastructure.
+- Dev 4 chart primitives, integrated demo, UX/runtime contributions, and browser verification artifacts from the merged Gate 2 branch.
+- Dev 3 end-to-end tool conversation tests with three synthetic questions and deterministic evidence traces.
+- Dev 3 synthetic SFT pipeline with 500 examples, schema validation, deterministic 80/10/10 splits, leakage checks, deeper token/bigram/character semantic near-duplicate scanning, and a Dev 2 review packet.
+- Dev 3 fail-closed chat safety states for invalid tools, unavailable data, uncertainty, timeout, and runtime failure.
+- Shared Compass visual system wired into the live Streamlit shell, including metrics, buttons, uploaders, expanders, alerts, tables, responsive spacing, and mobile layout behavior.
+- Combined arm64 test environment and merged-branch verification: **941 Python tests passed** on `gate2all`.
+- Release browser smoke passed all eight checkpoints with no defects, including import, correction, chat, X-Ray, What If?, restart persistence, deletion persistence, and the 390×844 mobile viewport.
+
+The remaining Gate 2 work is primarily independent review and release evidence: Dev 2/cross-owner review, final screenshots and JSON traces, PR links, and formal sign-off must still be recorded. The implementation rubric is maintained in `g2Inttodo.md`; training evidence is documented in `docs/evidence/g2d3_training_report.md`.
+
+### Remaining gates
+
+#### Gate 3 — Wrapped Alpha
+
+- Complete the reproducible LoRA/QLoRA fine-tuning run and save the adapter/checkpoint.
+- Lock train/validation/test evaluation data and run base-versus-tuned comparisons.
+- Integrate the seven-card Money Wrapped story.
+- Complete guessing, reveal, awards, receipts, charts, Confessional, What If?, and chat/story handoff.
+- Integrate the flying ceramic pig with accessibility and reduced-motion fallback.
+- Complete the full beta journey and cross-developer review.
+
+#### Gate 4 — Release candidate and research evidence
+
+- Run the locked final model benchmark, ablations, confidence intervals, and error taxonomy.
+- Complete financial golden-suite, grounding, import, privacy, offline, latency, RAM, and accessibility audits.
+- Run the fictional-data usability pilot and document limitations.
+- Fix all remaining P0/P1 issues, verify clean setup, and package the release demo.
+- Freeze model/configuration and produce reproducible benchmark artifacts.
+
+#### Final report and submission
+
+- Write and cross-review the ACL-style report.
+- Reproduce every table, figure, model result, formula, and limitation.
+- Include dataset provenance, model/configuration details, ethics, privacy, failures, and reproducibility instructions.
+
+### What is left to implement at this point?
+
+The largest remaining implementation items are the fine-tuned SLM checkpoint and the complete Wrapped product journey. Specifically:
+
+- The final LoRA/QLoRA training run and adapter export.
+- Base-versus-tuned evaluation on a locked held-out set.
+- Complete Wrapped story and cross-developer integration.
+- Final model/runtime hardening and consumer-device measurements.
+- Final usability, privacy, accessibility, and release-candidate evidence.
+- Formal reviewer sign-offs and PR/evidence packaging.
+
+### Expected final product by gate
+
+#### Gate 1 — Foundations
+
+Gate 1 should deliver a trustworthy local financial-data foundation:
+
+- A runnable local application with SQLite-backed storage.
+- Synthetic checking and savings statement fixtures.
+- CSV import and validation with explicit column mapping and unsupported-file handling.
+- Deterministic transaction classification, signed integer-cent monetary rules, and golden tests.
+- Approved finance tools with schema validation and source/evidence IDs.
+- Transaction review, correction, duplicate detection, privacy controls, and deletion.
+- A first chat slice that can route bounded requests without inventing financial facts.
+- A basic design system, navigation flow, constrained parser, and reproducible smoke harness.
+
+The Gate 1 user outcome is: **a user can safely import fictional financial activity, inspect it locally, correct classifications, and trust that displayed calculations come from deterministic source data.**
+
+#### Gate 2 — Vertical Slice
+
+Gate 2 should deliver the first complete evidence-backed Compass journey:
+
+- An overview showing spending, purchases, refunds, cash flow, merchants, categories, exclusions, and coverage.
+- Period comparisons and category trends with missing/partial-period warnings.
+- A Financial X-Ray that drills every displayed result into included and excluded source rows.
+- A grounded chat flow: question → approved tool → deterministic result → evidence-backed response.
+- Chat tone selection that changes wording without changing facts or amounts.
+- Fail-closed states for invalid tools, unavailable data, uncertainty, timeouts, and runtime failures.
+- Corrections that update derived results while preserving original source records.
+- Responsive UI, charts, local-first privacy messaging, and a reproducible desktop/mobile browser smoke journey.
+- A synthetic SFT dataset and leakage/near-duplicate review artifacts for the bounded routing task.
+
+The Gate 2 user outcome is: **a user can ask Compass a financial question, see the exact calculation and source rows behind the answer, correct an input safely, and understand when the evidence is incomplete.**
+
+#### Gate 3 — Wrapped Alpha
+
+Gate 3 should turn the verified financial foundation into a personalized but grounded Money Wrapped experience:
+
+- A reproducible LoRA/QLoRA training run with saved adapter/checkpoint and metadata.
+- Locked held-out evaluation comparing the base and tuned models for tool accuracy, groundedness, uncertainty, and tone.
+- A complete seven-card Wrapped story driven by deterministic metrics and provenance.
+- Insight ranking, deduplication, eligibility, diversity, and evidence thresholds.
+- Guess the Damage, reveal, Money Awards, receipt/evidence views, trend charts, and What If? integration.
+- Confessional and conversation-to-Wrapped handoff flows.
+- The flying ceramic pig companion with accessible states and reduced-motion fallback.
+- Model-driven tone variation that preserves the same underlying facts.
+
+The Gate 3 user outcome is: **a user receives an engaging personal spending story and playful exploration experience, while every factual claim remains traceable to verified local data and the model cannot change the numbers.**
+
+#### Gate 4 — End-to-End Beta
+
+Gate 4 should deliver a release-candidate beta and the evidence needed to evaluate it:
+
+- Reliable imports across supported statement formats and robust correction behavior.
+- Full Wrapped UI beta with accessible charts, responsive layouts, onboarding, fallback states, and cross-device setup.
+- End-to-end regression coverage across import, finance tools, chat, Wrapped, privacy, deletion, and failure recovery.
+- Final tuned-versus-baseline evaluation, ablations, confidence intervals, error taxonomy, and numerical audit.
+- Privacy/offline network verification, latency/RAM/device benchmarks, and local quantization results.
+- Fictional-data usability pilot with documented limitations and findings.
+- Final model/configuration freeze, reproducible setup, release artifacts, and cross-developer sign-off.
+
+The Gate 4 user outcome is: **a new user can install or open Compass, complete the full import-to-Wrapped journey reliably and accessibly, understand the provenance and limitations of every result, and use the product without unapproved financial-data transmission.**
+
+### Running the current `gate2all` version
+
+The current application is a **Streamlit Python application**, not the static repository website. It runs locally and uses the local SQLite database plus the optional loopback-only Ollama route.
+
+Use the arm64 environment on Apple Silicon:
+
+```bash
+cd /Users/archi/AIFinalProject
+source .venv-arm64/bin/activate
+streamlit run app.py
+```
+
+Then open the local URL printed by Streamlit, normally `http://localhost:8501`.
+
+To stop the application, return to the terminal running Streamlit and press `Ctrl+C`.
+
+### Repository website versus current application
+
+The repository website is a separate static browser-only prototype in `docs/` and is published independently, typically at:
+
+`https://archipelagoing.github.io/AIFinalProject/`
+
+It uses `docs/index.html`, `docs/app.js`, and `docs/styles.css`; it does not execute `app.py`, Streamlit, SQLite, or the local Ollama route. The latest `gate2all` Streamlit version is therefore **not automatically the version running on the repository website**. The current Gate 2 implementation must be viewed locally with the command above unless the branch is explicitly pushed and the static website is separately rebuilt/deployed.
+
+When comparing versions, use the local Streamlit URL for the integrated Gate 2 application and the GitHub Pages URL only for the static browser prototype.
+
+### Ways to integrate the application with the website
+
+There are three viable approaches:
+
+1. **Link to the Streamlit app — recommended for the current project.**
+   Deploy the Streamlit application to a Python-capable host and add an `Open Compass App` link or button to `docs/index.html`. This preserves the current `app.py`, SQLite behavior, ARM64/local development workflow, and deterministic tool contracts with the least rewrite. The hosted app would need a deliberate storage/privacy design; the current local SQLite database is not a multi-user production database.
+
+2. **Embed the hosted Streamlit app.**
+   Host Streamlit separately, then embed it in a website page with an iframe or link-out wrapper. This can provide a unified entry point, but browser security headers, iframe restrictions, authentication, persistence, and mobile sizing must be tested. It still does not make GitHub Pages execute Python.
+
+3. **Port the application to the static website — largest rewrite.**
+   Reimplement the Streamlit presentation and local database behavior in `docs/app.js`, using browser storage and the existing static UI. The static prototype already contains overview, transactions, chat, What If?, and Wrapped surfaces, but the Python tools, schema validation, SQLite persistence, and SLM routing would need equivalent JavaScript implementations and a new parity test suite. This is a separate migration project, not a deployment switch.
+
+#### Recommended integration plan
+
+- [ ] Keep `app.py` as the source of truth for the integrated Gate 2 application.
+- [ ] Deploy the Streamlit app to a controlled Python host when a hosted demo is needed.
+- [ ] Add a clearly labeled `Open live Compass app` link from `docs/index.html`.
+- [ ] Keep the GitHub Pages prototype labeled as a static browser demo.
+- [ ] Decide whether hosted data is temporary per-session, user-specific, or backed by a proper database before accepting real users.
+- [ ] Add hosted smoke tests for import, correction, chat, X-Ray, privacy, and mobile behavior.
+- [ ] Do not send real financial records to a hosted demo until storage, deletion, access control, and privacy guarantees are redesigned and reviewed.
+
+GitHub Pages alone cannot run the current Streamlit application because it serves static HTML/CSS/JavaScript and does not provide a Python process or SQLite service.
+
+The application is local-first. It starts with an empty local SQLite workspace unless a database path is configured. The UI can load the bundled fictional checking and savings fixtures, or import a supported CSV locally. Use fictional data while evaluating the app; no real bank records belong in the repository.
+
+Run the complete Python verification suite with:
+
+```bash
+source .venv-arm64/bin/activate
+python -m pytest -q
+```
+
+Run the browser smoke audit with recording:
+
+```bash
+export PLAYWRIGHT_BROWSERS_PATH="$PWD/.local/playwright"
+python -m playwright install chromium
+python scripts/release_smoke.py --record
+```
+
+The smoke audit uses a temporary database and browser profile. It verifies import, correction, chat, evidence/X-Ray, What If? scenarios, restart persistence, deletion, mobile layout, reduced motion, and external-network behavior. Generated artifacts are written under `artifacts/release/`.
+
+The current live shell loads the shared Compass visual system from `docs/styles.css` through the Streamlit bridge in `app.py`. This keeps the application presentation aligned with the Dev 2/Dev 4 design work while leaving all financial calculations and evidence rendering deterministic.
+
+### What is integrated in `gate2all` now
+
+The current integrated version should contain and preserve:
+
+- Gate 1 local storage, imports, normalization, corrections, duplicates, deletion, provenance, and deterministic finance rules.
+- Gate 2 overview card with coverage, merchant/category spending, exclusions, and source IDs.
+- Gate 2 X-Ray panel with included/excluded rows, reconciliation, stale/error/no-data states, and evidence drilldown.
+- Period comparisons, category trends, typed tool contracts, JSON contracts, and deterministic integer-cent calculations.
+- Dev 3 bounded local routing, approved-tool execution, grounded-answer tests, synthetic SFT pipeline, split/leakage checks, and evidence traces.
+- Dev 3 fail-closed chat safety states for invalid tools, unavailable data, uncertainty, timeout, and runtime failure.
+- Chat loading behavior, question preservation after failure, tone selector, deterministic answer preservation, and no fabricated monetary metrics.
+- Dev 4 chart/UI/runtime contributions, responsive behavior, reduced-motion handling, and integrated browser smoke artifacts.
+- Dev 2/Dev 4 visual styling applied to the live Streamlit application, with responsive metrics, controls, import surfaces, evidence tables, alerts, and mobile spacing.
+- Synthetic fixtures, contract fixtures, benchmark artifacts, and the arm64 test environment instructions.
+
+The current application is not yet the final product. The local Ollama path is optional and constrained; the final LoRA/QLoRA adapter, locked base-versus-tuned evaluation, complete seven-card Wrapped story, Confessional, flying pig integration, final usability study, and release-report evidence remain Gate 3/4 work.
+
+### Synthetic bank and statement files
+
+All bank-like files in this repository are fictional synthetic fixtures. No real bank records should be committed.
+
+Primary app fixtures:
+
+- `fixtures/synthetic_checking_2026_Jan-Jun.csv`
+- `fixtures/synthetic_savings_2026_Jan-Jun.csv`
+- `fixtures/synthetic_ground_truth.csv`
+
+Browser-demo copies:
+
+- `docs/demo/synthetic_checking_2026_Jan-Jun.csv`
+- `docs/demo/synthetic_savings_2026_Jan-Jun.csv`
+
+Extended synthetic statement sets:
+
+- `scripts/synthetic_data/` — monthly statement fixtures used for broader synthetic coverage.
+- `scripts/synthetic_data_dev2/synthetic_bank_statements_dev2/` — Dev 2’s extended bank-statement fixtures.
+- `scripts/synthetic_data_dev4/` — Dev 4’s extended statement fixtures.
+
+The repository also includes `scripts/twenty_bank_statements.py`, which generates synthetic statements for development. These files are test data, not connected bank exports.

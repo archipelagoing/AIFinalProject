@@ -1,0 +1,68 @@
+{
+  "ticket": "CMP-1114-D4-03",
+  "verified_on": "2026-11-28",
+  "fixture": "fixtures/synthetic_checking_2026_Jan-Jun.csv",
+  "journey": {
+    "import": {
+      "result": "passed",
+      "transactions_imported": 158,
+      "activity_month": "2026-05"
+    },
+    "correct": {
+      "result": "passed",
+      "source_transaction": "ALDI GROCERY",
+      "classification_override": "expense / Food at home",
+      "source_fields_unchanged": true
+    },
+    "chat": {
+      "result": "passed",
+      "question": "How much did I spend on Food at home in May 2026?",
+      "answer_cents": 9452,
+      "display": "$94.52",
+      "formula": "Category expense outflows − category refunds: $94.52 − $0.00"
+    },
+    "xray": {
+      "result": "passed",
+      "included_source_rows": 1,
+      "evidence": "ALDI GROCERY · 2026-05-04 · source ID retained · −9452 cents · effective category Food at home",
+      "excluded_transfer_visible": true,
+      "coverage_disclosed": true
+    }
+  },
+  "browser_smoke": {
+    "command": "python3 scripts/release_smoke.py --output /private/tmp/cmp-1114-d4-03",
+    "result": "passed",
+    "one_fixture_only": true,
+    "temporary_database": true,
+    "server_restart_persistence": true,
+    "mobile_viewport": "390x844",
+    "confirmed_deletion_survived_reload": true,
+    "external_browser_hosts_attempted": [],
+    "external_backend_attempts": false,
+    "browser_errors": [],
+    "defects": []
+  },
+  "automated_tests": {
+    "requested_command": "python -m pytest -q",
+    "requested_command_status": "python executable unavailable in this environment",
+    "equivalent_command": "python3 -m pytest -q",
+    "result": "passed",
+    "tests": 287,
+    "failures": 0
+  },
+  "dependencies": {
+    "CMP-1112-D1-01": "Implementation evidence in PR #2 records clean install, 272 Python tests, and canonical contract safeguards. Formal backlog completion and review sign-off remain unconfirmed.",
+    "CMP-1112-D4-05": "Integrated smoke harness is present in commit dfd4966 and was exercised by this browser run."
+  },
+  "artifacts": {
+    "screenshot": "docs/demo/cmp-1114-d4-03-xray.png",
+    "smoke_report": "scripts/release_smoke.py output captured in this JSON"
+  },
+  "cross_owner_review": {
+    "status": "requested",
+    "reviewer": "omj21zenith-pixel",
+    "pull_request": "https://github.com/archipelagoing/AIFinalProject/pull/10"
+  },
+  "pull_request": "https://github.com/archipelagoing/AIFinalProject/pull/10",
+  "pull_request_base": "codex/cmp-1114-d4-02-chart-primitives"
+}

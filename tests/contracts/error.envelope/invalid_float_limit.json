@@ -1,0 +1,14 @@
+{
+  "error": "invalid_tool_arguments",
+  "tool": "get_transactions",
+  "message": "Arguments for get_transactions failed validation (1 problem).",
+  "details": [
+    {
+      "loc": [
+        "limit"
+      ],
+      "msg": "Input should be a valid integer",
+      "input": 5.0
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "description": "Golden cases for CMP-1114-D2-01 (ticket 6): compare_periods and category_trend on the synthetic fixtures. Every number is worked out by hand below; tests/python/test_compare_periods.py only runs them.",
+  "_notes": {
+    "fixture": "synthetic_oct.json: T1 Oct 3 Starbucks Coffee -575 | T2 Oct 10 Starbucks Coffee -625 | T3 Oct 15 Amazon Shopping -4000 | T4 Oct 20 Amazon refund +1500 | T5 Oct 25 transfer -20000 | T6 Oct 31 income +200000 | T7 Nov 4 Starbucks Coffee -600. One import covers 2026-10-01 to 2026-11-05 (exclusive).",
+    "extra_fixture": "Cases with \"extra_fixture\": \"gym\" also seed synthetic_gym_nov.json: T8 Nov 2 Planet Fitness Gym -3000.",
+    "status": "full = an import covers the whole period; partial = only part (November, data to Nov 4); missing = no import and no rows (September, December).",
+    "delta": "delta_cents = b - a in spending terms: positive means spent MORE in b.",
+    "pct": "pct_change = (b - a) * 100 / abs(a), ROUND_HALF_UP to 0.1, sent as TEXT. null if a is 0 (no_baseline) or a period is missing.",
+    "missing_is_not_zero": "A missing period has total null. 0 only ever means 'covered, and nothing was spent'.",
+    "warning_order": "missing_period, partial_period, unverified_period, no_baseline - always in this order."
+  },
+  "compare_cases": [
+    {
+      "name": "coffee_oct_vs_nov",
+      "why": "Guide case 1. Oct 575+625 = 1200; Nov 600 (T7). -600 * 100 / 1200 = -50.0. Nov partial.",
+      "args": {"scope": "category", "name": "Coffee",
+               "a": {"start": "2026-10-01", "end": "2026-11-01"},
+               "b": {"start": "2026-11-01", "end": "2026-12-01"}},
+      "expected": {"a_total_cents": 1200, "b_total_cents": 600, "a_status": "full", "b_status": "partial",
+                   "delta_cents": -600, "pct_change": "-50.0", "warnings": ["partial_period"],
+                   "a_evidence_ids": ["T1", "T2"], "b_evidence_ids": ["T7"]}
+    },
+    {
+      "name": "shopping_oct_vs_nov",
+      "why": "Guide case 2. Oct 4000 - 1500 refund = 2500; Nov covered to Nov 4 with no Shopping = a KNOWN 0. -2500 * 100 / 2500 = -100.0.",
+      "args": {"scope": "category", "name": "Shopping",
+               "a": {"start": "2026-10-01", "end": "2026-11-01"},
+               "b": {"start": "2026-11-01", "end": "2026-12-01"}},
+      "expected": {"a_total_cents": 2500, "b_total_cents": 0, "a_status": "full", "b_status": "partial",
+                   "delta_cents": -2500, "pct_change": "-100.0", "warnings": ["partial_period"],
+                   "a_evidence_ids": ["T3", "T4"], "b_evidence_ids": []}
+    },
+    {
+      "name": "gym_oct_vs_nov_zero_baseline",
+      "why": "Guide case 3. Oct has no Gym rows but is fully covered: a = 0. Nov 3000 (T8). Delta 3000; percent of a $0 baseline is undefined -> null + no_baseline. (The guide's table lists only no_baseline; November is still partial, so partial_period is listed too.)",
+      "extra_fixture": "gym",
+      "args": {"scope": "category", "name": "Gym",
+               "a": {"start": "2026-10-01", "end": "2026-11-01"},
+               "b": {"start": "2026-11-01", "end": "2026-12-01"}},
+      "expected": {"a_total_cents": 0, "b_total_cents": 3000, "a_status": "full", "b_status": "partial",
+                   "delta_cents": 3000, "pct_change": null, "warnings": ["partial_period", "no_baseline"],
+                   "a_evidence_ids": [], "b_evidence_ids": ["T8"]}
+    },
+    {
+      "name": "all_sep_vs_oct_missing_baseline",
+      "why": "Guide case 4. No import covers September and it has no rows: a = null, never 0. Oct all spending = 3700. Nothing to subtract -> delta and pct null.",
+      "args": {"scope": "all",
+               "a": {"start": "2026-09-01", "end": "2026-10-01"},
+               "b": {"start": "2026-10-01", "end": "2026-11-01"}},
+      "expected": {"a_total_cents": null, "b_total_cents": 3700, "a_status": "missing", "b_status": "full",
+                   "delta_cents": null, "pct_change": null, "warnings": ["missing_period"],
+                   "a_evidence_ids": [], "b_evidence_ids": ["T1", "T2", "T3", "T4"]}
+    },
+    {
+      "name": "all_oct_vs_nov",
+      "why": "Oct 3700, Nov 600. -3100 * 100 / 3700 = -83.78... -> -83.8 (half-up).",
+      "args": {"scope": "all",
+               "a": {"start": "2026-10-01", "end": "2026-11-01"},
+               "b": {"start": "2026-11-01", "end": "2026-12-01"}},
+      "expected": {"a_total_cents": 3700, "b_total_cents": 600, "a_status": "full", "b_status": "partial",
+                   "delta_cents": -3100, "pct_change": "-83.8", "warnings": ["partial_period"],
+                   "a_evidence_ids": ["T1", "T2", "T3", "T4"], "b_evidence_ids": ["T7"]}
+    },
+    {
+      "name": "all_nov_vs_oct_reversed",
+      "why": "Same periods swapped: a is the baseline. 3100 * 100 / 600 = 516.66... -> 516.7.",
+      "args": {"scope": "all",
+               "a": {"start": "2026-11-01", "end": "2026-12-01"},
+               "b": {"start": "2026-10-01", "end": "2026-11-01"}},
+      "expected": {"a_total_cents": 600, "b_total_cents": 3700, "a_status": "partial", "b_status": "full",
+                   "delta_cents": 3100, "pct_change": "516.7", "warnings": ["partial_period"],
+                   "a_evidence_ids": ["T7"], "b_evidence_ids": ["T1", "T2", "T3", "T4"]}
+    },
+    {
+      "name": "starbucks_oct_vs_nov_merchant_scope",
+      "why": "Merchant scope uses the clean alias name. Same rows as Coffee: 1200 -> 600.",
+      "args": {"scope": "merchant", "name": "Starbucks",
+               "a": {"start": "2026-10-01", "end": "2026-11-01"},
+               "b": {"start": "2026-11-01", "end": "2026-12-01"}},
+      "expected": {"a_total_cents": 1200, "b_total_cents": 600, "a_status": "full", "b_status": "partial",
+                   "delta_cents": -600, "pct_change": "-50.0", "warnings": ["partial_period"],
+                   "a_evidence_ids": ["T1", "T2"], "b_evidence_ids": ["T7"]}
+    },
+    {
+      "name": "amazon_oct_vs_dec_missing_compared_period",
+      "why": "December has no import and no rows: b = null. A missing LATER period must not look like a -100% drop.",
+      "args": {"scope": "merchant", "name": "Amazon",
+               "a": {"start": "2026-10-01", "end": "2026-11-01"},
+               "b": {"start": "2026-12-01", "end": "2027-01-01"}},
+      "expected": {"a_total_cents": 2500, "b_total_cents": null, "a_status": "full", "b_status": "missing",
+                   "delta_cents": null, "pct_change": null, "warnings": ["missing_period"],
+                   "a_evidence_ids": ["T3", "T4"], "b_evidence_ids": []}
+    },
+    {
+      "name": "all_oct_first_half_vs_second_half",
+      "why": "Custom (non-month) periods. Oct 1-16: T1 575 + T2 625 + T3 4000 = 5200. Oct 16-Nov 1: T4 refund -1500 (T5, T6 excluded) = -1500, a net refund. (-1500 - 5200) * 100 / 5200 = -128.84... -> -128.8.",
+      "args": {"scope": "all",
+               "a": {"start": "2026-10-01", "end": "2026-10-16"},
+               "b": {"start": "2026-10-16", "end": "2026-11-01"}},
+      "expected": {"a_total_cents": 5200, "b_total_cents": -1500, "a_status": "full", "b_status": "full",
+                   "delta_cents": -6700, "pct_change": "-128.8", "warnings": [],
+                   "a_evidence_ids": ["T1", "T2", "T3"], "b_evidence_ids": ["T4"]}
+    },
+    {
+      "name": "all_net_refund_baseline",
+      "why": "Negative baseline (a net-refund period). a = Oct 16-Nov 1 = -1500, b = Nov = 600. (600 - -1500) * 100 / abs(-1500) = 140.0: going from a refund to spending is a RISE, not a drop.",
+      "args": {"scope": "all",
+               "a": {"start": "2026-10-16", "end": "2026-11-01"},
+               "b": {"start": "2026-11-01", "end": "2026-12-01"}},
+      "expected": {"a_total_cents": -1500, "b_total_cents": 600, "a_status": "full", "b_status": "partial",
+                   "delta_cents": 2100, "pct_change": "140.0", "warnings": ["partial_period"],
+                   "a_evidence_ids": ["T4"], "b_evidence_ids": ["T7"]}
+    }
+  ],
+  "trend_cases": [
+    {
+      "name": "coffee_trend_3_months",
+      "why": "The guide's trend example. September missing (null), October full 1200, November partial 600.",
+      "args": {"category": "Coffee", "end_month": "2026-11-01", "months": 3},
+      "expected": {
+        "series": [
+          {"month": "2026-09", "total_cents": null, "status": "missing", "evidence_ids": []},
+          {"month": "2026-10", "total_cents": 1200, "status": "full", "evidence_ids": ["T1", "T2"]},
+          {"month": "2026-11", "total_cents": 600, "status": "partial", "evidence_ids": ["T7"]}
+        ],
+        "warnings": ["missing_period", "partial_period"]
+      }
+    },
+    {
+      "name": "shopping_trend_known_zero",
+      "why": "November is covered (to Nov 4) and has no Shopping: 0, not null. A chart draws a real $0 point here.",
+      "args": {"category": "Shopping", "end_month": "2026-11-01", "months": 2},
+      "expected": {
+        "series": [
+          {"month": "2026-10", "total_cents": 2500, "status": "full", "evidence_ids": ["T3", "T4"]},
+          {"month": "2026-11", "total_cents": 0, "status": "partial", "evidence_ids": []}
+        ],
+        "warnings": ["partial_period"]
+      }
+    },
+    {
+      "name": "coffee_trend_across_year_end",
+      "why": "Ends in January 2027: months roll over the year correctly (Oct, Nov, Dec, Jan). Dec and Jan are missing.",
+      "args": {"category": "Coffee", "end_month": "2027-01-01", "months": 4},
+      "expected": {
+        "series": [
+          {"month": "2026-10", "total_cents": 1200, "status": "full", "evidence_ids": ["T1", "T2"]},
+          {"month": "2026-11", "total_cents": 600, "status": "partial", "evidence_ids": ["T7"]},
+          {"month": "2026-12", "total_cents": null, "status": "missing", "evidence_ids": []},
+          {"month": "2027-01", "total_cents": null, "status": "missing", "evidence_ids": []}
+        ],
+        "warnings": ["missing_period", "partial_period"]
+      }
+    }
+  ]
+}

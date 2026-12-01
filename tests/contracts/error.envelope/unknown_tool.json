@@ -1,0 +1,6 @@
+{
+  "error": "unknown_tool",
+  "tool": "get_balance",
+  "message": "Unknown tool 'get_balance'. Known tools: get_transactions, merchant_summary, category_summary, explain_total, net_cash_flow, compare_periods, category_trend.",
+  "details": []
+}

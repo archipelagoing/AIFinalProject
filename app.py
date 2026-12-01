@@ -12,7 +12,7 @@ if sys.version_info < (3, 11):
 
 import streamlit as st
 
-from compass import analytics, classification, db, importer, ollama, overview, questions, scenarios, xray
+from compass import analytics, chat_safety, classification, db, importer, ollama, overview, questions, scenarios, xray
 from compass.contracts import Transaction, TransactionType, format_money, parse_amount_cents
 from compass.mapping import ColumnMapping
 
@@ -376,19 +376,31 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
         # Persist the question, never a cached monetary answer or a model result.
         st.session_state["asked_question"] = question
         try:
-            _, status = ollama.route(question, transactions, selected_month, model=model,
-                                     enabled=enabled, local_only_confirmed=confirmed)
+            with st.spinner("Validating the question and checking local evidence…"):
+                _, status = ollama.route(question, transactions, selected_month, model=model,
+                                         enabled=enabled, local_only_confirmed=confirmed)
             st.session_state["routing_status"] = status
-        except ValueError:
-            st.session_state["routing_status"] = "Clarification needed"
+            st.session_state.pop("chat_safety_state", None)
+        except Exception as error:
+            state = chat_safety.classify_error(error)
+            st.session_state["chat_safety_state"] = state.code
+            st.session_state["routing_status"] = "Safe refusal: no tool executed"
     if "asked_question" not in st.session_state:
         return
     st.write("Question: " + st.session_state["asked_question"])
+    safety_code = st.session_state.get("chat_safety_state")
+    if safety_code:
+        state = chat_safety.STATES[safety_code]
+        (st.info if state.code == "uncertain" else st.warning)(f"{state.title}: {state.message}")
+        if state.retryable:
+            st.caption("Your question remains above and no monetary result was cached.")
+        return
     try:
         request = questions.parse_question(st.session_state["asked_question"], transactions, selected_month)
         answer = questions.execute(transactions, request)
-    except ValueError as error:
-        st.warning(str(error))
+    except Exception as error:
+        state = chat_safety.classify_error(error)
+        st.warning(f"{state.title}: {state.message}")
         st.info("Examples: " + " · ".join(questions.EXAMPLES))
         return
     routing_status = st.session_state.get("routing_status", "Deterministic routing")

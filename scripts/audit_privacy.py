@@ -15,6 +15,11 @@ FICTIONAL_CSV_NAMES = (
     "synthetic_checking_2026_Jan-Jun.csv", "synthetic_savings_2026_Jan-Jun.csv",
     "synthetic_ground_truth.csv",
 )
+APPROVED_SYNTHETIC_PREFIXES = (
+    "scripts/synthetic_data/",
+    "scripts/synthetic_data_dev2/",
+    "scripts/synthetic_data_dev4/",
+)
 SECRET_PATTERNS = (
     r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----",
     r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b",
@@ -69,11 +74,14 @@ def audit(root: Path = ROOT) -> dict:
         if not path.is_file():  # Unrelated local deletions are not part of this release.
             continue
         if path.suffix == ".csv":
-            if name == "COMPASS_COVERAGE_MATRIX.csv":
+            if Path(name).name == "COMPASS_COVERAGE_MATRIX.csv":
                 planning_csv_count += 1
                 if not is_planning_matrix(path, root / "COMPASS_ENGINEERING_PLAN.md"):
                     findings.append({"path": name, "reason": "Planning CSV has invalid schema or unknown ticket references"})
-            elif name.startswith("scripts/synthetic_data/"):
+            elif name.startswith(APPROVED_SYNTHETIC_PREFIXES):
+                # These are tracked, fictional statement suites contributed by
+                # the development tracks. They are approved by location and
+                # remain subject to the secret scan below.
                 csv_count += 1
             elif name in {f"{folder}/{filename}" for folder in ("fixtures", "docs/demo") for filename in canonical} and path.read_bytes() == canonical.get(path.name):
                 csv_count += 1

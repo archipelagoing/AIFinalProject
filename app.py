@@ -1,0 +1,510 @@
+"""Run from the repository root with: streamlit run app.py."""
+
+import os
+from contextlib import closing
+from pathlib import Path
+import sqlite3
+import sys
+import hashlib
+import json
+
+if sys.version_info < (3, 11):
+    raise RuntimeError("Compass requires Python 3.11 or later.")
+
+import streamlit as st
+
+from compass import analytics, classification, db, importer, ollama, questions, scenarios
+from compass.contracts import Transaction, TransactionType, format_money, parse_amount_cents
+from compass.mapping import ColumnMapping
+
+ROOT = Path(__file__).resolve().parent
+
+
+def show_import_report(result: importer.ImportResult) -> None:
+    if result.review_required:
+        st.warning("Possible overlap needs source review. No rows were imported. Confirm distinct activity only after verifying that these are separate transactions.")
+    elif result.issues:
+        st.error("Statement rejected. No transactions from this import were saved.")
+    elif result.duplicate:
+        st.info("This identical statement is already imported, even under a renamed file. Existing records were kept.")
+    else:
+        st.success(f"Imported {result.imported_rows} transactions atomically.")
+    for warning in result.warnings:
+        st.warning(warning)
+    columns = st.columns(3)
+    columns[0].metric("Accepted rows", result.imported_rows)
+    columns[1].metric("Rejected rows", result.rejected_rows)
+    columns[2].metric("Already imported", result.total_rows if result.duplicate else 0)
+    st.caption(f"Rows read: {result.total_rows}. Valid CSV rows: {result.valid_rows}. Invalid CSV rows: {result.invalid_rows}. An invalid statement rejects all its rows, including otherwise valid ones.")
+    if result.issues:
+        st.dataframe([
+            {"Row": str(issue.row_number) if issue.row_number is not None else "File",
+             "CSV line": str(issue.line_number) if issue.line_number is not None else "—",
+             "Reason": issue.reason}
+            for issue in result.issues
+        ], hide_index=True)
+
+
+def evidence_rows(rows: tuple[Transaction, ...] | list[Transaction], imports: dict[str, dict]) -> list[dict]:
+    return [{
+        "Date": row.posted_date,
+        "Description": row.description,
+        "Account": db.account_label(row, imports[row.import_id]),
+        "Normalized amount": format_money(row.amount_cents),
+        "Type": row.effective_type.value,
+        "Category": row.effective_category,
+        "Corrected": row.has_correction,
+        "Source ID": row.source_transaction_id or "(not supplied)",
+        "Local record ID": row.id,
+        "Source row": row.source_row_number,
+        "File": imports[row.import_id]["filename"],
+        "Import SHA-256": imports[row.import_id]["sha256"],
+    } for row in rows]
+
+
+def show_snapshot(connection: sqlite3.Connection) -> None:
+    transactions = db.list_transactions(connection)
+    if not transactions:
+        st.info("No transactions imported yet. Load the fictional checking statement or import a supported CSV to see a snapshot.")
+        return
+    imports = {record["id"]: record for record in db.list_imports(connection)}
+    months = sorted({row.posted_date[:7] for row in transactions})
+    if st.session_state.get("summary_month") not in months:
+        st.session_state["summary_month"] = "2026-05" if "2026-05" in months else months[-1]
+    st.subheader("Monthly snapshot")
+    month = st.selectbox("Statement month", months, key="summary_month")
+    summary = analytics.summarize_month(transactions, month)
+    totals = summary.totals
+    columns = st.columns(3)
+    columns[0].metric("Verified income", format_money(totals.income_cents))
+    columns[1].metric("Net expenses", format_money(totals.net_expenses_cents))
+    columns[2].metric("Verified surplus", format_money(totals.surplus_cents))
+    dates = sorted(row.posted_date for row in summary.rows)
+    st.warning(f"Activity dates: {dates[0]} through {dates[-1]}. Full statement coverage is unverified; this month may be incomplete. Import any missing statements before relying on this snapshot.")
+    st.caption("Verified means classified, not reconciled to a bank balance. Surplus is not available cash.")
+    show_quality(summary)
+    unknown = [row for row in summary.excluded_rows if row.effective_type == TransactionType.UNKNOWN]
+    if unknown:
+        st.warning(f"{len(unknown)} unresolved transaction(s): {format_money(sum(abs(row.amount_cents) for row in unknown))} absolute value excluded from verified totals.")
+    transfers = [row for row in summary.excluded_rows if row.effective_type == TransactionType.TRANSFER]
+    if transfers:
+        evidence = analytics.reconcile_transfers(transfers)
+        st.info(f"{len(transfers)} transfer transaction(s) excluded from income and expenses. Transfer net: {format_money(totals.transfer_net_cents)}. Unique cross-account pairs supported by imported rows: {len(evidence.pairs)}.")
+        if evidence.unmatched:
+            st.warning(f"{len(evidence.unmatched)} transfer row(s) have missing or ambiguous matching evidence. They remain excluded; zero net does not establish reconciliation.")
+    with st.expander("Income calculation and source rows"):
+        st.write(f"Sum of {len(summary.income_rows)} classified income transaction(s) = {format_money(totals.income_cents)}.")
+        st.dataframe(evidence_rows(summary.income_rows, imports), hide_index=True)
+    with st.expander("Net expense calculation and source rows"):
+        expenses = sum(-row.amount_cents for row in summary.expense_rows if row.effective_type == TransactionType.EXPENSE)
+        refunds = sum(row.amount_cents for row in summary.expense_rows if row.effective_type == TransactionType.REFUND)
+        st.write(f"{format_money(expenses)} expenses − {format_money(refunds)} refunds = {format_money(totals.net_expenses_cents)} net expenses.")
+        st.dataframe(evidence_rows(summary.expense_rows, imports), hide_index=True)
+    with st.expander("Surplus calculation and source rows"):
+        st.write(f"{format_money(totals.income_cents)} income − {format_money(totals.net_expenses_cents)} net expenses = {format_money(totals.surplus_cents)} surplus.")
+        st.dataframe(evidence_rows(summary.surplus_rows, imports), hide_index=True)
+    if summary.excluded_rows:
+        with st.expander("Excluded transfers and unresolved source rows"):
+            st.dataframe(evidence_rows(summary.excluded_rows, imports), hide_index=True)
+    st.subheader("Selected month's transactions")
+    st.dataframe(evidence_rows(summary.rows, imports), hide_index=True)
+    st.subheader("Net spending by category")
+    st.dataframe([{"Category": category, "Net spending": format_money(amount)} for category, amount in summary.category_totals.items()], hide_index=True)
+    show_review(connection, summary)
+    with st.expander("Inspect original row and classification rule"):
+        by_id = {row.id: row for row in summary.rows}
+        selected_id = st.selectbox("Source transaction", list(by_id), format_func=lambda identity: f"{by_id[identity].posted_date} · {by_id[identity].description} · {by_id[identity].source_transaction_id or by_id[identity].source_row_number}", key=f"source_row_{month}")
+        selected = by_id[selected_id]
+        st.caption("Original field names and signs are preserved below. Table amounts use normalized positive inflows and negative outflows.")
+        st.json(selected.original_row)
+        st.write("Predicted classification: " + selected.predicted_type.value + " / " + selected.predicted_category)
+        st.write("Rule: " + classification.classify(selected.description, selected.amount_cents).explanation)
+        st.caption(f"Stable local record ID: {selected.id}; account identity: {selected.account_id}.")
+    show_questions(transactions, imports, month)
+    show_scenarios(transactions, imports, month)
+
+
+def show_scenarios(transactions, imports: dict, selected_month: str) -> None:
+    st.divider()
+    st.subheader("What If?")
+    months = sorted({row.posted_date[:7] for row in transactions})
+    if st.session_state.get("scenario_month") not in months:
+        st.session_state["scenario_month"] = selected_month
+    month = st.selectbox("Scenario baseline month", months, key="scenario_month")
+    summary = analytics.summarize_month(transactions, month)
+    totals = summary.totals
+    st.caption("The scenario month can differ from the snapshot month. Baseline values use current effective classifications across all imported accounts; hypothetical inputs never edit transactions.")
+    columns = st.columns(3)
+    columns[0].metric("Scenario baseline income", format_money(totals.income_cents))
+    columns[1].metric("Scenario baseline net expenses", format_money(totals.net_expenses_cents))
+    columns[2].metric("Scenario baseline surplus", format_money(totals.surplus_cents))
+    st.write(f"Baseline surplus = {format_money(totals.income_cents)} classified income − {format_money(totals.net_expenses_cents)} net expenses = {format_money(totals.surplus_cents)}.")
+    with st.expander("Scenario baseline source rows"):
+        st.dataframe(evidence_rows(summary.rows, imports), hide_index=True)
+    st.warning("Statement coverage is unverified; this baseline month may be incomplete or atypical. Classified totals are not bank-balance reconciled. This is an illustrative scenario, not financial advice.")
+    show_quality(summary)
+    quality = analytics.data_quality(summary)
+    if quality.unknown_absolute_cents:
+        st.warning(f"Baseline excludes {format_money(quality.unknown_absolute_cents)} of unresolved activity, including {format_money(quality.unknown_outflow_cents)} outflows. Resolve missing classifications before relying on this scenario.")
+    rent = scenarios.identify_rent(summary.rows)
+    existing_rent = rent.existing_rent_cents
+    with st.expander("Historical rent evidence"):
+        st.caption("Only effective expense rows categorized Rent or Housing/Rent, or Housing with the word rent in the description, qualify. Other Housing spending and refunds are not treated as rent. Multiple charges require confirmation.")
+        st.dataframe(evidence_rows(rent.candidates, imports), hide_index=True)
+    mode = st.selectbox("Rent mode", ["replace", "additional"], index=None,
+                        placeholder="Choose replace or additional", key="scenario_mode")
+    if mode == "additional":
+        st.info("Additional rent is added in full. Any historical rent remains in baseline expenses; both costs count.")
+    manual = False
+    if mode == "replace":
+        if existing_rent is not None:
+            st.write(f"Identified existing rent already in baseline expenses: {format_money(existing_rent)}.")
+            manual = st.checkbox("Confirm a different existing rent amount", key="scenario_manual_rent")
+        else:
+            manual = True
+            st.warning(f"Existing rent is unresolved: {len(rent.candidates)} identifiable rent charges. Review the evidence and confirm the rent expense already included in this baseline. No definitive replacement result is available until confirmed.")
+    new_rent_text = st.text_input("Proposed monthly rent", value="1500.00", max_chars=64, key="scenario_new_rent")
+    spending_text = st.text_input("Added monthly spending", value="0.00", max_chars=64, key="scenario_added_spending")
+    income_text = st.text_input("Monthly income adjustment (signed)", value="0.00", max_chars=64, key="scenario_income_adjustment")
+    st.caption("Use plain dollar decimals with at most two decimal places, such as 1500.00 or -25.50. Proposed rent and added spending must be nonnegative. Inputs recalculate immediately.")
+    confirmed = True
+    if manual:
+        manual_text = st.text_input("Existing rent already included in baseline", max_chars=64, key=f"scenario_existing_{month}")
+        # Confirmation expires whenever baseline records, labels or the entered amount change.
+        context = repr((month, manual_text, [(row.id, row.amount_cents, row.effective_type.value,
+                         row.effective_category, row.has_correction) for row in summary.rows]))
+        signature = hashlib.sha256(context.encode()).hexdigest()
+        confirmed = st.checkbox("I confirm this existing rent expense is already included in the selected baseline", key=f"scenario_confirm_{signature}")
+    use_target = st.checkbox("Compare a monthly savings target", key="scenario_use_target")
+    target_text = st.text_input("Monthly savings target", value="0.00", max_chars=64, key="scenario_target") if use_target else None
+    use_start = st.checkbox("Show six months from a user-supplied starting balance", key="scenario_use_start")
+    start_text = st.text_input("Starting balance (user supplied)", max_chars=64, key="scenario_start") if use_start else None
+    if mode is None:
+        st.info("Choose a rent mode to calculate a scenario.")
+        return
+    if manual and not confirmed:
+        st.info("Confirm the existing rent before calculating a replacement result. Enter 0.00 only if you verified there is no rent expense in the baseline.")
+        return
+    try:
+        if manual:
+            existing_rent = parse_amount_cents(manual_text)
+            if existing_rent > totals.net_expenses_cents + sum(
+                    row.amount_cents for row in summary.expense_rows if row.effective_type == TransactionType.REFUND):
+                raise ValueError("Confirmed rent cannot exceed all expense outflows already in this baseline.")
+        inputs = scenarios.ScenarioInputs(
+            baseline_surplus_cents=totals.surplus_cents,
+            new_rent_cents=parse_amount_cents(new_rent_text), rent_mode=mode,
+            existing_rent_cents=existing_rent,
+            added_spending_cents=parse_amount_cents(spending_text),
+            income_adjustment_cents=parse_amount_cents(income_text),
+            savings_target_cents=parse_amount_cents(target_text) if target_text is not None else None,
+            starting_balance_cents=parse_amount_cents(start_text) if start_text is not None else None,
+        )
+        result = scenarios.calculate_scenario(inputs)
+    except ValueError as error:
+        st.error("Scenario input: " + str(error))
+        return
+    st.write("Baseline rent: " + (format_money(existing_rent) if existing_rent is not None else "not uniquely identified; additional mode does not subtract existing rent") + (" (user confirmed)." if manual else " (source evidence)." if existing_rent is not None else "."))
+    st.write(f"Rent mode: {mode}; proposed rent: {format_money(inputs.new_rent_cents)}.")
+    if mode == "replace":
+        st.write(f"Rent delta = {format_money(inputs.new_rent_cents)} − {format_money(existing_rent)} = {format_money(result.rent_delta_cents)}.")
+    else:
+        st.write(f"Rent delta = additional rent = {format_money(result.rent_delta_cents)}.")
+    st.write(f"Income adjustment: {format_money(inputs.income_adjustment_cents)}; added monthly spending: {format_money(inputs.added_spending_cents)}.")
+    st.write(f"Projected surplus = baseline surplus + income adjustment − added spending − rent delta = ({format_money(totals.surplus_cents)}) + ({format_money(inputs.income_adjustment_cents)}) − ({format_money(inputs.added_spending_cents)}) − ({format_money(result.rent_delta_cents)}) = {format_money(result.projected_surplus_cents)}.")
+    st.metric("Projected monthly surplus", format_money(result.projected_surplus_cents))
+    st.write(f"Difference from baseline = {format_money(result.projected_surplus_cents)} − ({format_money(totals.surplus_cents)}) = {format_money(result.difference_from_baseline_cents)}.")
+    if result.projected_surplus_cents < 0:
+        st.warning("Negative projected surplus: modeled monthly expenses exceed modeled income.")
+    st.metric("Six-month static extrapolation", format_money(result.six_month_static_cents))
+    st.write(f"6 × ({format_money(result.projected_surplus_cents)}) = {format_money(result.six_month_static_cents)}.")
+    st.caption("Assumes identical income and expenses every month. This static extrapolation is not an account balance or a statistically validated forecast. It omits bill timing, moving costs, deposits, inflation, interest and income volatility. Surplus does not establish available cash.")
+    if inputs.savings_target_cents is not None:
+        st.write(f"Monthly savings target: {format_money(inputs.savings_target_cents)}; projected surplus minus target: {format_money(result.savings_target_gap_cents)}. Target {'met' if result.savings_target_gap_cents >= 0 else 'not met'} under these assumptions; this does not verify funds are available.")
+    if result.cumulative_months:
+        st.write(f"User-supplied starting balance: {format_money(inputs.starting_balance_cents)}. No starting balance was inferred from statement activity.")
+        st.caption("Illustrative arithmetic only: user starting value + month number × projected surplus. These values are not verified bank balances or spendable-cash estimates.")
+        st.dataframe([{"Month number": row.month_number,
+                       "Cumulative change": format_money(row.cumulative_change_cents),
+                       "User starting value + cumulative change": format_money(row.starting_value_plus_change_cents)}
+                      for row in result.cumulative_months], hide_index=True)
+
+
+def show_quality(summary: analytics.MonthSummary) -> None:
+    quality = analytics.data_quality(summary)
+    st.write(f"Classification review: {quality.reviewed_rows} reviewed rows / {quality.unreviewed_rows} unreviewed rows. Reviewed means a saved type/category override; restoring the rule marks the row unreviewed.")
+    st.caption(f"Unresolved value: {format_money(quality.unknown_absolute_cents)} absolute; {format_money(quality.unknown_outflow_cents)} outflows and {format_money(quality.unknown_inflow_cents)} inflows. Covered activity: {quality.covered_start} through {quality.covered_end}.")
+
+
+def show_questions(transactions, imports: dict, selected_month: str) -> None:
+    st.divider()
+    st.subheader("Ask Compass")
+    st.caption("Ask one question for one imported month. Without a month, the selected snapshot month is used. All imported accounts are included. Answers recalculate from current classifications on every rerun.")
+    tone = st.selectbox("Response tone", ["Clear", "Warm", "Direct"], key="ask_tone")
+    with st.expander("Supported questions"):
+        for example in questions.EXAMPLES:
+            st.write(example)
+        st.caption("Use exact categories from the table. Largest expenses defaults to 5, accepts 1–20, and ranks expense outflows without refunds.")
+    with st.expander("Optional local Ollama routing"):
+        enabled = st.checkbox("Use local Ollama intent routing", key="ollama_enabled")
+        model = st.text_input("Installed local model name", max_chars=120, key="ollama_model")
+        confirmed = st.checkbox("I disabled cloud features in the local Ollama server", key="ollama_local_only")
+        st.caption("Set OLLAMA_NO_CLOUD=1 for the Ollama server and restart it before enabling. Requests use only 127.0.0.1:11434; remote models are rejected. Only the question and validated intent are sent. The model does no arithmetic. Unsupported questions still require clarification; failures fall back within a 4-second routing deadline.")
+    with st.form("ask_compass"):
+        question = st.text_input("Your question", max_chars=500, key="ask_input")
+        submitted = st.form_submit_button("Ask Compass")
+    if submitted:
+        # Persist the question, never a cached monetary answer or a model result.
+        st.session_state["asked_question"] = question
+        with st.status("Checking the local calculation route…", expanded=False) as progress:
+            try:
+                _, status = ollama.route(question, transactions, selected_month, model=model,
+                                         enabled=enabled, local_only_confirmed=confirmed)
+                st.session_state["routing_status"] = status
+                progress.update(label="Local route checked", state="complete")
+            except ValueError:
+                st.session_state["routing_status"] = "Clarification needed"
+                progress.update(label="Local route needs clarification", state="error")
+    if "asked_question" not in st.session_state:
+        st.info("No question yet. Choose an example or ask about supported data.")
+        return
+    with st.chat_message("user"):
+        st.write(st.session_state["asked_question"])
+    with st.chat_message("assistant"):
+        route_label = st.session_state.get("routing_status", "Deterministic routing")
+        st.caption(("Local AI router · " if enabled and confirmed else "Local AI router off · ") + route_label)
+    try:
+        request = questions.parse_question(st.session_state["asked_question"], transactions, selected_month)
+        answer = questions.execute(transactions, request)
+    except ValueError as error:
+        with st.chat_message("assistant"):
+            st.warning(str(error))
+            st.info("Try a supported question: " + " · ".join(questions.EXAMPLES))
+        return
+    with st.chat_message("assistant"):
+        introductions = {
+            "Clear": "Calculated from the selected source rows.",
+            "Warm": "Here’s what the selected source rows show.",
+            "Direct": "Source row calculation:",
+        }
+        st.caption(introductions[tone] + " Exact values come from deterministic tools.")
+        st.metric("Ask Compass result", format_money(answer.amount_cents))
+    filters = f"Tool: {request.tool}; month: {request.month}; accounts: all imported accounts"
+    if request.category is not None:
+        filters += f"; category: {request.category}"
+    if request.tool == "get_largest_expenses":
+        filters += f"; requested count: {request.limit}; returned: {len(answer.included_rows)}; ties: amount, date, local record ID"
+    with st.chat_message("assistant"):
+        st.write(filters)
+        st.write(f"Query period (inclusive): {answer.start_date} through {answer.end_date}. Covered activity: {answer.covered_start} through {answer.covered_end}.")
+        st.write(f"{answer.formula} = {format_money(answer.amount_cents)}. Included rows: {len(answer.included_rows)}.")
+        st.warning("Full statement coverage is unverified; this month may be incomplete. Classified totals are not bank-balance reconciled. Surplus is not available cash.")
+        show_quality(analytics.summarize_month(transactions, request.month))
+        st.caption(f"Evidence chip · {len(answer.included_rows)} included source rows")
+        with st.expander("Answer evidence — included source rows", expanded=True):
+            st.dataframe(evidence_rows(answer.included_rows, imports), hide_index=True)
+        with st.expander("Answer evidence — month-wide excluded transfers and unknowns"):
+            st.caption("These month-wide exclusions are separate from category/count filters. Unknowns never enter verified totals; transfers never enter income or expenses.")
+            st.dataframe(evidence_rows(answer.excluded_rows, imports), hide_index=True)
+
+
+def show_review(connection: sqlite3.Connection, summary: analytics.MonthSummary) -> None:
+    with st.expander("Review and correct classifications"):
+        st.caption("Only type/category overrides are editable. Original source values and rule predictions remain unchanged. Review is not bank-balance reconciliation.")
+        st.write(f"Rows with saved overrides: {sum(row.has_correction for row in summary.rows)} / {len(summary.rows)}")
+        only_unknown = st.checkbox("Only unresolved transactions", key="review_only_unknown")
+        rows = [row for row in summary.rows if not only_unknown or row.effective_type == TransactionType.UNKNOWN]
+        if not rows:
+            st.info("No unresolved transactions in this month." if only_unknown else "No transactions to review.")
+            return
+        by_id = {row.id: row for row in rows}
+        key = f"review_row_{summary.month}"
+        if st.session_state.get(key) not in by_id:
+            st.session_state[key] = next(iter(by_id))
+        identity = st.selectbox("Transaction to review", list(by_id), format_func=lambda value: f"{by_id[value].posted_date} · {by_id[value].description} · {by_id[value].source_transaction_id or by_id[value].source_row_number}", key=key)
+        row = by_id[identity]
+        revision_key = f"review_revision_{identity}"
+        revision = st.session_state.get(revision_key, 0)
+        st.write(f"Normalized amount: {format_money(row.amount_cents)}; predicted {row.predicted_type.value} / {row.predicted_category}.")
+        with st.form(f"review_form_{identity}_{revision}"):
+            kind = st.selectbox("Effective transaction type", classification.TRANSACTION_TYPES, index=classification.TRANSACTION_TYPES.index(row.effective_type.value), key=f"edit_type_{identity}_{revision}")
+            category = st.text_input("Effective category", value=row.effective_category, max_chars=80, key=f"edit_category_{identity}_{revision}")
+            save = st.form_submit_button("Save classification")
+            restore = st.form_submit_button("Restore rule classification")
+        if save or restore:
+            try:
+                if restore:
+                    db.restore_classification(connection, identity)
+                else:
+                    db.correct_classification(connection, identity, kind, category)
+            except ValueError as error:
+                st.error(str(error))
+            except sqlite3.Error:
+                st.error("The classification could not be saved. Check local storage; prior values were preserved.")
+            else:
+                st.session_state[revision_key] = revision + 1
+                st.session_state["review_notice"] = "Classification saved; all snapshots and category totals recalculated. Original source data is unchanged."
+                st.rerun()
+
+
+def mapping_controls(upload) -> tuple[ColumnMapping | None, bool, str]:
+    custom = st.checkbox("Map a different CSV layout", key="use_column_mapping")
+    if not custom:
+        return None, True, "canonical"
+    if upload is None:
+        st.info("Choose a CSV before configuring its columns.")
+        return None, False, "no-file"
+    try:
+        headers = importer.read_headers(upload.getvalue())
+    except ValueError as error:
+        st.warning(str(error))
+        return None, False, "invalid-file"
+    token = hashlib.sha256(upload.getvalue()).hexdigest()
+    with st.expander("Explicit column mapping", expanded=True):
+        date_column = st.selectbox("Date column", headers, key=f"map_date_{token}")
+        description_column = st.selectbox("Description column", headers, index=min(1, len(headers) - 1), key=f"map_description_{token}")
+        account_column = st.selectbox("Account column", [None, *headers], format_func=lambda value: value or "Use one fixed account name", key=f"map_account_{token}")
+        fixed_account = st.text_input("Fixed account name", key=f"map_fixed_{token}") if account_column is None else None
+        source_column = st.selectbox("Transaction ID column", [None, *headers], format_func=lambda value: value or "No source transaction IDs", key=f"map_id_{token}")
+        formats = {"%Y-%m-%d": "YYYY-MM-DD", "%m/%d/%Y": "MM/DD/YYYY", "%d/%m/%Y": "DD/MM/YYYY"}
+        date_format = st.selectbox("Date format", list(formats), format_func=formats.get, key=f"map_format_{token}")
+        modes = {"": "Choose an amount convention", "inflow_positive": "Signed amount: positive = inflow", "outflow_positive": "Signed amount: positive = outflow", "debit_credit": "Separate debit and credit columns (nonnegative)"}
+        mode = st.selectbox("Amount convention", list(modes), format_func=modes.get, key=f"map_mode_{token}")
+        if not mode:
+            st.info("Explicitly choose debit/credit direction. Compass does not infer it.")
+            return None, False, token
+        amount = debit = credit = None
+        if mode == "debit_credit":
+            debit = st.selectbox("Debit column (money leaving)", headers, key=f"map_debit_{token}")
+            credit = st.selectbox("Credit column (money entering)", headers, key=f"map_credit_{token}")
+        else:
+            amount = st.selectbox("Signed amount column", headers, key=f"map_amount_{token}")
+        mapping = ColumnMapping(date_column=date_column, description_column=description_column,
+                                account_column=account_column, fixed_account=fixed_account,
+                                transaction_id_column=source_column, date_format=date_format,
+                                amount_mode=mode, amount_column=amount, debit_column=debit, credit_column=credit)
+        try:
+            mapping.validate(headers)
+        except ValueError as error:
+            st.warning(str(error))
+            return None, False, token
+        signature = hashlib.sha256(mapping.to_json().encode()).hexdigest()
+        confirmed = st.checkbox("I confirm this column mapping, date order, and amount direction", key=f"map_confirm_{token}_{signature}")
+        return mapping, confirmed, token + signature
+
+
+def main() -> None:
+    st.set_page_config(page_title="Compass — local financial snapshot", page_icon="🧭")
+    st.title("Compass Alpha 0.1")
+    st.caption("Private, local-first financial assistant · Phase 5 release candidate")
+    st.warning("All bundled demo statements are fictional. This experimental app is not financial advice.")
+    st.caption("CSV files are processed locally and stored in SQLite. No cloud model or API key is required. Use fictional data while evaluating this experimental app.")
+    database_path = Path(os.environ.get("COMPASS_DB_PATH", str(ROOT / ".local" / "compass.db")))
+    # Native radio navigation is keyboard operable and adapts to narrow screens.
+    page = st.radio("Workspace", ["Home", "Import", "Transactions"], horizontal=True,
+                    label_visibility="collapsed", key="workspace_route")
+    try:
+        with closing(db.connect(database_path)) as connection:
+            show_privacy_controls(connection)
+            if page in {"Home", "Import"}:
+                st.subheader("Import a statement")
+                st.caption("Files are processed locally. Unsupported formats are rejected; choose the amount direction and date format explicitly.")
+                if st.button("Load fictional checking statement", key="load_checking"):
+                    data = (ROOT / "fixtures" / importer.DEMO_STATEMENTS[0]).read_bytes()
+                    st.session_state["last_import_result"] = importer.import_statement(connection, data, importer.DEMO_STATEMENTS[0], source_namespace="fictional-demo")
+                if st.button("Load fictional savings statement", key="load_savings"):
+                    data = (ROOT / "fixtures" / importer.DEMO_STATEMENTS[1]).read_bytes()
+                    st.session_state["last_import_result"] = importer.import_statement(connection, data, importer.DEMO_STATEMENTS[1], source_namespace="fictional-demo")
+                # Keep file selection outside the form so it reruns and enables submit.
+                upload = st.file_uploader("Statement CSV (UTF-8; up to 5 MB)", type=["csv"], key=f"statement_upload_{st.session_state.get('upload_epoch', 0)}")
+                mapping, ready, context = mapping_controls(upload)
+                file_token = hashlib.sha256(upload.getvalue()).hexdigest() if upload is not None else "empty"
+                with st.form("statement_upload"):
+                    namespace = st.text_input("Bank/source identity", value="my-bank", help="Use the same identity for statements from the same bank, and different identities for different banks with similarly named accounts.")
+                    st.caption("Required columns: " + ",".join(importer.REQUIRED_COLUMNS) + ". No amount polarity is inferred.")
+                    confirm_distinct = st.checkbox("Keep flagged look-alike rows as distinct activity (only after source verification)", key=f"confirm_distinct_{file_token}_{context}")
+                    submitted = st.form_submit_button("Import CSV", disabled=upload is None or not ready)
+                if submitted and upload is not None:
+                    st.session_state["last_import_result"] = importer.import_statement(connection, upload.getvalue(), upload.name, source_namespace=namespace, mapping=mapping, confirm_distinct=confirm_distinct)
+                if "last_import_result" in st.session_state:
+                    show_import_report(st.session_state["last_import_result"])
+                if upload is not None and (mapping is not None or ready):
+                    preview = importer.preview_statement(upload.getvalue(), source_namespace="preview", mapping=mapping)
+                    st.subheader("Import preview")
+                    st.caption(f"Rows read: {preview.total_rows} · valid: {preview.valid_rows} · invalid: {preview.invalid_rows} · rejected if imported now: {preview.rejected_rows}")
+                    if preview.issues:
+                        st.error("This statement will be rejected atomically because at least one issue was found. No rows will be saved.")
+                        st.dataframe([{"Row": issue.row_number, "CSV line": issue.line_number, "Reason": issue.reason} for issue in preview.issues], hide_index=True)
+                    if preview.rows:
+                        st.dataframe([{
+                            "Source row": row.source_row_number,
+                            "Source ID": row.source_transaction_id or "(not supplied)",
+                            "Date": row.posted_date,
+                            "Description": row.description,
+                            "Account": row.account,
+                            "Interpreted amount (cents)": row.amount_cents,
+                            "Original source fields": json.dumps(row.original_row, ensure_ascii=False, sort_keys=True),
+                        } for row in preview.rows], hide_index=True)
+            elif page == "Transactions":
+                st.subheader("Transaction review")
+                st.caption("Review classifications while original statement fields and row identity remain unchanged.")
+            if "review_notice" in st.session_state:
+                st.success(st.session_state.pop("review_notice"))
+            transactions = db.list_transactions(connection)
+            if page == "Home":
+                show_snapshot(connection)
+            elif page == "Import" and not transactions:
+                st.info("No transactions yet. Load a fictional fixture or choose a supported CSV.")
+            elif page == "Transactions":
+                if not transactions:
+                    st.info("No transactions imported yet. Open Import to load a fictional fixture or choose a supported CSV.")
+                else:
+                    imports = {record["id"]: record for record in db.list_imports(connection)}
+                    months = sorted({row.posted_date[:7] for row in transactions})
+                    month = st.selectbox("Statement month", months, index=months.index("2026-05") if "2026-05" in months else len(months) - 1)
+                    summary = analytics.summarize_month(transactions, month)
+                    st.dataframe(evidence_rows(summary.rows, imports), hide_index=True)
+                    show_quality(summary)
+                    show_review(connection, summary)
+    except (OSError, ValueError, sqlite3.Error):
+        st.error("Compass could not open or process the local statement workspace. Check database permissions and the fictional fixture files. No financial answer can be shown for a failed operation.")
+        return
+    with st.expander("Fictional demo fixture inventory"):
+        try:
+            st.table([importer.inspect_demo_statement(ROOT / "fixtures" / name) for name in importer.DEMO_STATEMENTS])
+        except (OSError, ValueError):
+            st.warning("A bundled fictional fixture could not be inspected; check the fixture audit.")
+    with st.expander("Locked data contracts"):
+        st.write("Positive signed amounts are inflows; negative amounts are outflows. Money is stored as integer cents and dates as ISO YYYY-MM-DD.")
+        st.write("Transaction types: " + ", ".join(classification.TRANSACTION_TYPES) + ". Categories are separate from types; transfers and unknowns are excluded from verified totals.")
+        st.write("Original amount, date, description, account, source IDs, row data, and import metadata are preserved. Classification changes are stored separately.")
+    st.caption("What If? uses deterministic arithmetic and explicit assumptions. Evaluation files never supply the app's financial answers.")
+
+
+def show_privacy_controls(connection: sqlite3.Connection) -> None:
+    if "deletion_notice" in st.session_state:
+        st.success(st.session_state.pop("deletion_notice"))
+    with st.expander("Privacy and local data"):
+        st.write("Imports and classification overrides are stored in the configured local SQLite database. Uploaded CSV copies are not saved to disk by Compass. Questions and scenario controls live in this browser session.")
+        st.caption("Default operation uses no model or external financial API. Optional Ollama uses a loopback endpoint and requires cloud disabled in its server. Dependency installation/model downloads and GitHub Pages hosting have separate network boundaries. This prototype has no app authentication or encryption at rest; use a trusted local machine.")
+        st.warning("Clear all local data permanently removes all imported records, source rows, import metadata and classification overrides in this configured database. It resets this session's uploads, questions and scenarios. Bundled fictional fixtures and original files elsewhere on your computer are kept. Other open sessions should be closed/reloaded; OS backups, snapshots and memory are outside this deletion guarantee.")
+        confirmed = st.checkbox("I understand all imported Compass records will be deleted", key="delete_confirm")
+        phrase = st.text_input("Type DELETE to confirm", key="delete_phrase", max_chars=6)
+        if st.button("Clear all local data", key="clear_all_data", disabled=not confirmed or phrase != "DELETE"):
+            try:
+                db.clear_all_data(connection)
+            except (ValueError, sqlite3.Error):
+                st.error("Local records could not be cleared. Close other database operations and retry. Existing data was preserved.")
+            else:
+                epoch = st.session_state.get("upload_epoch", 0) + 1
+                st.cache_data.clear()
+                st.cache_resource.clear()
+                for key in list(st.session_state):
+                    del st.session_state[key]
+                st.session_state["upload_epoch"] = epoch
+                st.session_state["deletion_notice"] = "All imported local records were cleared. This session was reset; fictional fixtures remain available."
+                st.rerun()
+
+
+if __name__ == "__main__":
+    main()

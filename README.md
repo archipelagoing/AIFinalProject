@@ -1201,10 +1201,13 @@ Implemented or integrated on `gate2all`:
 - Dev 2 deterministic financial tools, typed contracts, overview cards, period comparisons, and X-Ray/evidence infrastructure.
 - Dev 4 chart primitives, integrated demo, UX/runtime contributions, and browser verification artifacts from the merged Gate 2 branch.
 - Dev 3 end-to-end tool conversation tests with three synthetic questions and deterministic evidence traces.
-- Dev 3 synthetic SFT pipeline with 500 examples, schema validation, deterministic 80/10/10 splits, leakage checks, semantic near-duplicate warnings, and a Dev 2 review packet.
-- Combined arm64 test environment and merged-branch verification: **934 Python tests passed** on `gate2all`.
+- Dev 3 synthetic SFT pipeline with 500 examples, schema validation, deterministic 80/10/10 splits, leakage checks, deeper token/bigram/character semantic near-duplicate scanning, and a Dev 2 review packet.
+- Dev 3 fail-closed chat safety states for invalid tools, unavailable data, uncertainty, timeout, and runtime failure.
+- Shared Compass visual system wired into the live Streamlit shell, including metrics, buttons, uploaders, expanders, alerts, tables, responsive spacing, and mobile layout behavior.
+- Combined arm64 test environment and merged-branch verification: **941 Python tests passed** on `gate2all`.
+- Release browser smoke passed all eight checkpoints with no defects, including import, correction, chat, X-Ray, What If?, restart persistence, deletion persistence, and the 390×844 mobile viewport.
 
-Dev 3’s remaining Gate 2 work is primarily review/evidence work: the latest chat-safety UX changes on the `archisa` working tree need to be committed or merged into this branch, then Dev 2/cross-owner review and final sign-off must be recorded.
+The remaining Gate 2 work is primarily independent review and release evidence: Dev 2/cross-owner review, final screenshots and JSON traces, PR links, and formal sign-off must still be recorded. The implementation rubric is maintained in `g2Inttodo.md`; training evidence is documented in `docs/evidence/g2d3_training_report.md`.
 
 ### Remaining gates
 
@@ -1242,7 +1245,71 @@ The largest remaining implementation items are the fine-tuned SLM checkpoint and
 - Final usability, privacy, accessibility, and release-candidate evidence.
 - Formal reviewer sign-offs and PR/evidence packaging.
 
+### Expected final product by gate
+
+#### Gate 1 — Foundations
+
+Gate 1 should deliver a trustworthy local financial-data foundation:
+
+- A runnable local application with SQLite-backed storage.
+- Synthetic checking and savings statement fixtures.
+- CSV import and validation with explicit column mapping and unsupported-file handling.
+- Deterministic transaction classification, signed integer-cent monetary rules, and golden tests.
+- Approved finance tools with schema validation and source/evidence IDs.
+- Transaction review, correction, duplicate detection, privacy controls, and deletion.
+- A first chat slice that can route bounded requests without inventing financial facts.
+- A basic design system, navigation flow, constrained parser, and reproducible smoke harness.
+
+The Gate 1 user outcome is: **a user can safely import fictional financial activity, inspect it locally, correct classifications, and trust that displayed calculations come from deterministic source data.**
+
+#### Gate 2 — Vertical Slice
+
+Gate 2 should deliver the first complete evidence-backed Compass journey:
+
+- An overview showing spending, purchases, refunds, cash flow, merchants, categories, exclusions, and coverage.
+- Period comparisons and category trends with missing/partial-period warnings.
+- A Financial X-Ray that drills every displayed result into included and excluded source rows.
+- A grounded chat flow: question → approved tool → deterministic result → evidence-backed response.
+- Chat tone selection that changes wording without changing facts or amounts.
+- Fail-closed states for invalid tools, unavailable data, uncertainty, timeouts, and runtime failures.
+- Corrections that update derived results while preserving original source records.
+- Responsive UI, charts, local-first privacy messaging, and a reproducible desktop/mobile browser smoke journey.
+- A synthetic SFT dataset and leakage/near-duplicate review artifacts for the bounded routing task.
+
+The Gate 2 user outcome is: **a user can ask Compass a financial question, see the exact calculation and source rows behind the answer, correct an input safely, and understand when the evidence is incomplete.**
+
+#### Gate 3 — Wrapped Alpha
+
+Gate 3 should turn the verified financial foundation into a personalized but grounded Money Wrapped experience:
+
+- A reproducible LoRA/QLoRA training run with saved adapter/checkpoint and metadata.
+- Locked held-out evaluation comparing the base and tuned models for tool accuracy, groundedness, uncertainty, and tone.
+- A complete seven-card Wrapped story driven by deterministic metrics and provenance.
+- Insight ranking, deduplication, eligibility, diversity, and evidence thresholds.
+- Guess the Damage, reveal, Money Awards, receipt/evidence views, trend charts, and What If? integration.
+- Confessional and conversation-to-Wrapped handoff flows.
+- The flying ceramic pig companion with accessible states and reduced-motion fallback.
+- Model-driven tone variation that preserves the same underlying facts.
+
+The Gate 3 user outcome is: **a user receives an engaging personal spending story and playful exploration experience, while every factual claim remains traceable to verified local data and the model cannot change the numbers.**
+
+#### Gate 4 — End-to-End Beta
+
+Gate 4 should deliver a release-candidate beta and the evidence needed to evaluate it:
+
+- Reliable imports across supported statement formats and robust correction behavior.
+- Full Wrapped UI beta with accessible charts, responsive layouts, onboarding, fallback states, and cross-device setup.
+- End-to-end regression coverage across import, finance tools, chat, Wrapped, privacy, deletion, and failure recovery.
+- Final tuned-versus-baseline evaluation, ablations, confidence intervals, error taxonomy, and numerical audit.
+- Privacy/offline network verification, latency/RAM/device benchmarks, and local quantization results.
+- Fictional-data usability pilot with documented limitations and findings.
+- Final model/configuration freeze, reproducible setup, release artifacts, and cross-developer sign-off.
+
+The Gate 4 user outcome is: **a new user can install or open Compass, complete the full import-to-Wrapped journey reliably and accessibly, understand the provenance and limitations of every result, and use the product without unapproved financial-data transmission.**
+
 ### Running the current `gate2all` version
+
+The current application is a **Streamlit Python application**, not the static repository website. It runs locally and uses the local SQLite database plus the optional loopback-only Ollama route.
 
 Use the arm64 environment on Apple Silicon:
 
@@ -1253,6 +1320,43 @@ streamlit run app.py
 ```
 
 Then open the local URL printed by Streamlit, normally `http://localhost:8501`.
+
+To stop the application, return to the terminal running Streamlit and press `Ctrl+C`.
+
+### Repository website versus current application
+
+The repository website is a separate static browser-only prototype in `docs/` and is published independently, typically at:
+
+`https://archipelagoing.github.io/AIFinalProject/`
+
+It uses `docs/index.html`, `docs/app.js`, and `docs/styles.css`; it does not execute `app.py`, Streamlit, SQLite, or the local Ollama route. The latest `gate2all` Streamlit version is therefore **not automatically the version running on the repository website**. The current Gate 2 implementation must be viewed locally with the command above unless the branch is explicitly pushed and the static website is separately rebuilt/deployed.
+
+When comparing versions, use the local Streamlit URL for the integrated Gate 2 application and the GitHub Pages URL only for the static browser prototype.
+
+### Ways to integrate the application with the website
+
+There are three viable approaches:
+
+1. **Link to the Streamlit app — recommended for the current project.**
+   Deploy the Streamlit application to a Python-capable host and add an `Open Compass App` link or button to `docs/index.html`. This preserves the current `app.py`, SQLite behavior, ARM64/local development workflow, and deterministic tool contracts with the least rewrite. The hosted app would need a deliberate storage/privacy design; the current local SQLite database is not a multi-user production database.
+
+2. **Embed the hosted Streamlit app.**
+   Host Streamlit separately, then embed it in a website page with an iframe or link-out wrapper. This can provide a unified entry point, but browser security headers, iframe restrictions, authentication, persistence, and mobile sizing must be tested. It still does not make GitHub Pages execute Python.
+
+3. **Port the application to the static website — largest rewrite.**
+   Reimplement the Streamlit presentation and local database behavior in `docs/app.js`, using browser storage and the existing static UI. The static prototype already contains overview, transactions, chat, What If?, and Wrapped surfaces, but the Python tools, schema validation, SQLite persistence, and SLM routing would need equivalent JavaScript implementations and a new parity test suite. This is a separate migration project, not a deployment switch.
+
+#### Recommended integration plan
+
+- [ ] Keep `app.py` as the source of truth for the integrated Gate 2 application.
+- [ ] Deploy the Streamlit app to a controlled Python host when a hosted demo is needed.
+- [ ] Add a clearly labeled `Open live Compass app` link from `docs/index.html`.
+- [ ] Keep the GitHub Pages prototype labeled as a static browser demo.
+- [ ] Decide whether hosted data is temporary per-session, user-specific, or backed by a proper database before accepting real users.
+- [ ] Add hosted smoke tests for import, correction, chat, X-Ray, privacy, and mobile behavior.
+- [ ] Do not send real financial records to a hosted demo until storage, deletion, access control, and privacy guarantees are redesigned and reviewed.
+
+GitHub Pages alone cannot run the current Streamlit application because it serves static HTML/CSS/JavaScript and does not provide a Python process or SQLite service.
 
 The application is local-first. It starts with an empty local SQLite workspace unless a database path is configured. The UI can load the bundled fictional checking and savings fixtures, or import a supported CSV locally. Use fictional data while evaluating the app; no real bank records belong in the repository.
 
@@ -1273,6 +1377,8 @@ python scripts/release_smoke.py --record
 
 The smoke audit uses a temporary database and browser profile. It verifies import, correction, chat, evidence/X-Ray, What If? scenarios, restart persistence, deletion, mobile layout, reduced motion, and external-network behavior. Generated artifacts are written under `artifacts/release/`.
 
+The current live shell loads the shared Compass visual system from `docs/styles.css` through the Streamlit bridge in `app.py`. This keeps the application presentation aligned with the Dev 2/Dev 4 design work while leaving all financial calculations and evidence rendering deterministic.
+
 ### What is integrated in `gate2all` now
 
 The current integrated version should contain and preserve:
@@ -1285,6 +1391,7 @@ The current integrated version should contain and preserve:
 - Dev 3 fail-closed chat safety states for invalid tools, unavailable data, uncertainty, timeout, and runtime failure.
 - Chat loading behavior, question preservation after failure, tone selector, deterministic answer preservation, and no fabricated monetary metrics.
 - Dev 4 chart/UI/runtime contributions, responsive behavior, reduced-motion handling, and integrated browser smoke artifacts.
+- Dev 2/Dev 4 visual styling applied to the live Streamlit application, with responsive metrics, controls, import surfaces, evidence tables, alerts, and mobile spacing.
 - Synthetic fixtures, contract fixtures, benchmark artifacts, and the arm64 test environment instructions.
 
 The current application is not yet the final product. The local Ollama path is optional and constrained; the final LoRA/QLoRA adapter, locked base-versus-tuned evaluation, complete seven-card Wrapped story, Confessional, flying pig integration, final usability study, and release-report evidence remain Gate 3/4 work.

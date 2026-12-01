@@ -13,6 +13,7 @@ import json
 from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Iterable
+import re
 
 from compass.questions import Request, SUPPORTED_INTENTS
 
@@ -132,6 +133,34 @@ def split_examples(examples: Iterable[dict], *, seed: str = "g2d3") -> dict[str,
     }
 
 
+def _question_tokens(text: str) -> tuple[str, ...]:
+    """Normalize question words for semantic leakage checks."""
+    return tuple(re.findall(r"[a-z0-9]+", text.casefold()))
+
+
+def _semantic_similarity(left: str, right: str) -> float:
+    """Return a conservative similarity score for paraphrase-like questions.
+
+    The score combines character similarity with token-set and bigram overlap.
+    This remains dependency-free and deterministic while catching reordered or
+    lightly paraphrased questions that a raw character ratio can miss.
+    """
+    left_tokens = _question_tokens(left)
+    right_tokens = _question_tokens(right)
+    if not left_tokens or not right_tokens:
+        return 0.0
+    left_set, right_set = set(left_tokens), set(right_tokens)
+    token_jaccard = len(left_set & right_set) / len(left_set | right_set)
+    left_bigrams = set(zip(left_tokens, left_tokens[1:]))
+    right_bigrams = set(zip(right_tokens, right_tokens[1:]))
+    bigram_jaccard = (
+        len(left_bigrams & right_bigrams) / len(left_bigrams | right_bigrams)
+        if left_bigrams or right_bigrams else 1.0
+    )
+    character_ratio = SequenceMatcher(None, left.casefold(), right.casefold()).ratio()
+    return round(0.45 * token_jaccard + 0.35 * bigram_jaccard + 0.20 * character_ratio, 6)
+
+
 def quality_report(splits: dict[str, list[dict]]) -> dict:
     """Check schema, source provenance, duplicates, and cross-split leakage."""
     if set(splits) != {"train", "validation", "test"}:
@@ -166,8 +195,11 @@ def quality_report(splits: dict[str, list[dict]]) -> dict:
         left_text = " ".join(left["user"]["question"].casefold().split())
         for right in all_rows[index + 1:]:
             right_text = " ".join(right["user"]["question"].casefold().split())
-            similarity = SequenceMatcher(None, left_text, right_text).ratio()
-            if similarity >= 0.96:
+            similarity = _semantic_similarity(left_text, right_text)
+            # The generator intentionally varies a small phrase/number while
+            # keeping the same intent shape; flag those for review at 0.65.
+            # Reviewers decide whether a warning is an actual leakage issue.
+            if similarity >= 0.65:
                 near_duplicates.append({"left": left["id"], "right": right["id"], "similarity": round(similarity, 4)})
                 if len(near_duplicates) >= 100:
                     break

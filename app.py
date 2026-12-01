@@ -6,6 +6,7 @@ from pathlib import Path
 import sqlite3
 import sys
 import hashlib
+from functools import lru_cache
 
 if sys.version_info < (3, 11):
     raise RuntimeError("Compass requires Python 3.11 or later.")
@@ -17,6 +18,50 @@ from compass.contracts import Transaction, TransactionType, format_money, parse_
 from compass.mapping import ColumnMapping
 
 ROOT = Path(__file__).resolve().parent
+
+
+@lru_cache(maxsize=1)
+def _application_styles() -> str:
+    """Load the shared Compass visual language for the live Streamlit shell."""
+    css_path = ROOT / "docs" / "styles.css"
+    shared = css_path.read_text(encoding="utf-8") if css_path.exists() else ""
+    streamlit_bridge = """
+    .stApp { background: var(--compass-canvas, #e7e6dc); }
+    [data-testid="stAppViewContainer"] { background: transparent; }
+    [data-testid="stHeader"] { background: transparent; }
+    [data-testid="stMainBlockContainer"] { max-width: 1180px; padding-top: 2rem; }
+    [data-testid="stSidebar"] { background: var(--compass-ink, #18231c); }
+    [data-testid="stSidebar"] * { color: var(--compass-surface, #fff9ed); }
+    h1, h2, h3 { color: var(--compass-ink, #18231c); letter-spacing: -0.02em; }
+    [data-testid="stMetric"] {
+      background: var(--compass-surface, #fff9ed); border: 1px solid var(--compass-border, #6d7f74);
+      border-radius: var(--radius-card, 10px); padding: 1rem; box-shadow: 0 2px 0 rgba(49,89,66,.08);
+    }
+    [data-testid="stMetricLabel"] { color: var(--compass-muted, #43584d); }
+    [data-testid="stMetricValue"] { color: var(--compass-ink, #18231c); }
+    .stButton > button, .stFormSubmitButton > button {
+      min-height: 44px; border-radius: var(--radius-control, 7px); font-weight: 650;
+      border: 1px solid var(--compass-ink, #18231c); background: var(--compass-action, #315942);
+      color: var(--compass-action-ink, #fff9ed);
+    }
+    .stButton > button:hover, .stFormSubmitButton > button:hover { background: #203c2e; color: #fff9ed; }
+    [data-testid="stFileUploader"] section, [data-testid="stExpander"] {
+      background: var(--compass-surface, #fff9ed); border: 1px solid var(--compass-border, #6d7f74); border-radius: var(--radius-card, 10px);
+    }
+    [data-testid="stAlert"] { border-radius: var(--radius-control, 7px); }
+    [data-testid="stDataFrame"] { border: 1px solid var(--compass-border, #6d7f74); border-radius: var(--radius-card, 10px); overflow: hidden; }
+    [data-testid="stCaptionContainer"] p { color: var(--compass-muted, #43584d); }
+    @media (max-width: 700px) {
+      [data-testid="stMainBlockContainer"] { padding: 1rem 0.8rem 2rem; }
+      [data-testid="stMetric"] { padding: 0.75rem; }
+      h1 { font-size: 2rem; }
+    }
+    """
+    return f"<style>{shared}\n{streamlit_bridge}</style>"
+
+
+def apply_application_styles() -> None:
+    st.markdown(_application_styles(), unsafe_allow_html=True)
 
 
 def show_import_report(result: importer.ImportResult) -> None:
@@ -518,7 +563,8 @@ def mapping_controls(upload) -> tuple[ColumnMapping | None, bool, str]:
 
 
 def main() -> None:
-    st.set_page_config(page_title="Compass — local financial snapshot", page_icon="🧭")
+    st.set_page_config(page_title="Compass — local financial snapshot", page_icon="🧭", layout="wide")
+    apply_application_styles()
     st.title("Compass Alpha 0.1")
     st.caption("Private, local-first financial assistant · Phase 5 release candidate")
     st.warning("All bundled demo statements are fictional. This experimental app is not financial advice.")

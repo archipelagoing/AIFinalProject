@@ -1242,6 +1242,53 @@ The largest remaining implementation items are the fine-tuned SLM checkpoint and
 - Final usability, privacy, accessibility, and release-candidate evidence.
 - Formal reviewer sign-offs and PR/evidence packaging.
 
+### Running the current `gate2all` version
+
+Use the arm64 environment on Apple Silicon:
+
+```bash
+cd /Users/archi/AIFinalProject
+source .venv-arm64/bin/activate
+streamlit run app.py
+```
+
+Then open the local URL printed by Streamlit, normally `http://localhost:8501`.
+
+The application is local-first. It starts with an empty local SQLite workspace unless a database path is configured. The UI can load the bundled fictional checking and savings fixtures, or import a supported CSV locally. Use fictional data while evaluating the app; no real bank records belong in the repository.
+
+Run the complete Python verification suite with:
+
+```bash
+source .venv-arm64/bin/activate
+python -m pytest -q
+```
+
+Run the browser smoke audit with recording:
+
+```bash
+export PLAYWRIGHT_BROWSERS_PATH="$PWD/.local/playwright"
+python -m playwright install chromium
+python scripts/release_smoke.py --record
+```
+
+The smoke audit uses a temporary database and browser profile. It verifies import, correction, chat, evidence/X-Ray, What If? scenarios, restart persistence, deletion, mobile layout, reduced motion, and external-network behavior. Generated artifacts are written under `artifacts/release/`.
+
+### What is integrated in `gate2all` now
+
+The current integrated version should contain and preserve:
+
+- Gate 1 local storage, imports, normalization, corrections, duplicates, deletion, provenance, and deterministic finance rules.
+- Gate 2 overview card with coverage, merchant/category spending, exclusions, and source IDs.
+- Gate 2 X-Ray panel with included/excluded rows, reconciliation, stale/error/no-data states, and evidence drilldown.
+- Period comparisons, category trends, typed tool contracts, JSON contracts, and deterministic integer-cent calculations.
+- Dev 3 bounded local routing, approved-tool execution, grounded-answer tests, synthetic SFT pipeline, split/leakage checks, and evidence traces.
+- Dev 3 fail-closed chat safety states for invalid tools, unavailable data, uncertainty, timeout, and runtime failure.
+- Chat loading behavior, question preservation after failure, tone selector, deterministic answer preservation, and no fabricated monetary metrics.
+- Dev 4 chart/UI/runtime contributions, responsive behavior, reduced-motion handling, and integrated browser smoke artifacts.
+- Synthetic fixtures, contract fixtures, benchmark artifacts, and the arm64 test environment instructions.
+
+The current application is not yet the final product. The local Ollama path is optional and constrained; the final LoRA/QLoRA adapter, locked base-versus-tuned evaluation, complete seven-card Wrapped story, Confessional, flying pig integration, final usability study, and release-report evidence remain Gate 3/4 work.
+
 ### Synthetic bank and statement files
 
 All bank-like files in this repository are fictional synthetic fixtures. No real bank records should be committed.

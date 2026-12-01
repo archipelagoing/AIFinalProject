@@ -12,7 +12,7 @@ if sys.version_info < (3, 11):
 
 import streamlit as st
 
-from compass import analytics, classification, db, importer, ollama, overview, questions, scenarios
+from compass import analytics, classification, db, importer, ollama, overview, questions, scenarios, xray
 from compass.contracts import Transaction, TransactionType, format_money, parse_amount_cents
 from compass.mapping import ColumnMapping
 
@@ -105,6 +105,60 @@ def show_overview(connection: sqlite3.Connection) -> None:
             st.caption("Some categories are not listed; the spending total includes all of them.")
     if data["transactions_truncated"]:
         st.caption("This month has more than 500 transactions; some excluded rows show n/a for their amount.")
+    show_xray(connection, data)
+
+
+def show_xray(connection: sqlite3.Connection, data: dict) -> None:
+    """CMP-1114-D2-02: Financial X-Ray. Pick any amount on the card and see exactly which
+    transactions make it up, what was left out and why, and the data coverage.
+    All numbers and checks come from compass.xray; this function only displays them.
+    PLACEHOLDER (Dev 4 Q1-Q4): bordered container under the card; Dev 4 decides dialog vs
+    container, panel style, error look and stale banner."""
+    targets = {t["key"]: t for t in xray.overview_targets(data)}
+    if not targets:
+        return
+    st.markdown("**Financial X-Ray** · check where any amount comes from")
+    key = st.selectbox("Inspect an amount", list(targets), key=f"xray_target_{data['month']}",
+                       format_func=lambda k: f"{targets[k]['label']}: {overview.money_text(targets[k]['headline_cents'])}")
+    page = st.session_state.get(f"xray_page_{data['month']}_{key}", 1)
+    result = xray.build_xray(connection, targets[key], page=page)
+    with st.container(border=True):
+        render_xray(result, f"{data['month']}_{key}")
+
+
+def render_xray(result: dict, state_key: str) -> None:
+    """One X-Ray panel. Error and stale states never show rows or a total."""
+    st.markdown(f"**{result['label']} — {result['headline_text']}**")
+    if result["state"] == "no_data":
+        st.info("Nothing to break down: no transactions were recorded for this amount. Missing data is not counted as zero.")
+        return
+    if result["state"] == "error":
+        st.error(f"This breakdown can't be shown. {result['error']['message']}")
+        st.caption(f"Error code: {result['error']['error']}")
+        return
+    if result["state"] == "stale":
+        st.warning("Your data changed since this amount was calculated (" + "; ".join(
+            f"{row['id']} {row['why']}" for row in result["changed_rows"]) + "). Its breakdown is not shown.")
+        # PLACEHOLDER (Dev 1 Q7): stale amounts are blocked (not shown with a warning).
+        if st.button("Recompute", key=f"xray_recompute_{state_key}"):
+            st.rerun()
+        return
+    st.markdown(f"Included ({result['included_count']})")
+    st.dataframe(xray.included_table(result), hide_index=True)
+    pages = result["page"]["pages"]
+    if pages > 1:
+        st.number_input(f"Page (of {pages}, {result['page']['page_size']} rows each)", min_value=1,
+                        max_value=pages, step=1, key=f"xray_page_{state_key}")
+    st.markdown(f"Excluded ({result['excluded_count']})")
+    if result["excluded"]:
+        st.dataframe(xray.excluded_table(result), hide_index=True)
+    else:
+        st.caption("None")
+    coverage = result["coverage"]
+    count = len(coverage["accounts"])
+    st.caption(f"Coverage: {coverage['text']} · {count} account" + ("" if count == 1 else "s")
+               + ("" if coverage["status"] == "complete" else " · partial or unverified period"))
+    st.success("✓ " + result["reconciliation"]["text"])
 
 
 def show_overview_coverage(data: dict) -> None:

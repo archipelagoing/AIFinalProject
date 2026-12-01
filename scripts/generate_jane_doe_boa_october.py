@@ -9,7 +9,7 @@ import random
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "scripts" / "synthetic_data_dev3_jane_doe_boa_oct2026"
+OUTPUT = ROOT / "characters" / "JaneDoe" / "synthetic_data_dev3_jane_doe_boa_oct2026"
 PRESENTATION = OUTPUT / "statement_style"
 HEADERS = ("date", "description", "amount", "account", "transaction_id")
 

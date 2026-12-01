@@ -99,8 +99,8 @@ The fuel amount is a synthetic Charlotte-area assumption anchored to approximate
 
 ## Fixture interpretation rules
 
-- The 12 CSV files in `scripts/synthetic_data_dev3_jane_doe_boa_2026/csv/` are the importer-ready data.
-- The 12 text files in `scripts/synthetic_data_dev3_jane_doe_boa_2026/statement_style/` are presentation-oriented statement renderings.
+- The 12 CSV files in `characters/JaneDoe/synthetic_data_dev3_jane_doe_boa_2026/csv/` are the importer-ready data.
+- The 12 text files in `characters/JaneDoe/synthetic_data_dev3_jane_doe_boa_2026/statement_style/` are presentation-oriented statement renderings.
 - Every amount is fictional and should be recalculated from the selected CSV by Compass.
 - Do not combine these statements with the separate 20-statement October variant set; they are separate fixture families.
 - Do not use the files as evidence about a real Bank of America product, customer, account, or fee schedule.

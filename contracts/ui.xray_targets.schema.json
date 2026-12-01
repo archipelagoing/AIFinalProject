@@ -1,0 +1,104 @@
+{
+  "$defs": {
+    "Period": {
+      "additionalProperties": false,
+      "description": "A half-open month [start, end) as the UI receives it (ISO text in JSON).",
+      "properties": {
+        "end": {
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        },
+        "start": {
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "Period",
+      "type": "object"
+    },
+    "XRayTarget": {
+      "additionalProperties": false,
+      "description": "One displayed amount and what is needed to open its X-Ray (xray._target).",
+      "properties": {
+        "headline_cents": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Headline Cents"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "measure": {
+          "enum": [
+            "spending",
+            "net"
+          ],
+          "title": "Measure",
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/Period"
+        },
+        "result_id": {
+          "anyOf": [
+            {
+              "pattern": "^res_[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Result Id"
+        },
+        "scope": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "propertyNames": {
+            "enum": [
+              "category",
+              "merchant"
+            ]
+          },
+          "title": "Scope",
+          "type": "object"
+        }
+      },
+      "required": [
+        "key",
+        "label",
+        "result_id",
+        "headline_cents",
+        "measure",
+        "scope",
+        "period"
+      ],
+      "title": "XRayTarget",
+      "type": "object"
+    }
+  },
+  "description": "compass.xray.overview_targets(data): every amount on the card, in display order.",
+  "items": {
+    "$ref": "#/$defs/XRayTarget"
+  },
+  "title": "XRayTargets",
+  "type": "array"
+}

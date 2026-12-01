@@ -1,0 +1,40 @@
+{
+  "state": "error",
+  "key": "spending",
+  "label": "Spending, October 2026",
+  "result_id": "res_4174322aefd0",
+  "measure": "spending",
+  "headline_cents": 9999,
+  "headline_text": "$99.99",
+  "included": [],
+  "included_count": 0,
+  "page": {
+    "page": 1,
+    "page_size": 50,
+    "pages": 1
+  },
+  "excluded": [],
+  "excluded_count": 0,
+  "excluded_text": "None",
+  "coverage": null,
+  "reconciliation": null,
+  "stale": false,
+  "changed_rows": [],
+  "error": {
+    "error": "xray_reconciliation_failed",
+    "tool": "xray",
+    "message": "The receipts do not add up to the amount shown, so no breakdown is shown.",
+    "details": [
+      {
+        "loc": [
+          "headline_cents"
+        ],
+        "msg": "included rows != displayed headline",
+        "input": {
+          "included": 3700,
+          "headline": 9999
+        }
+      }
+    ]
+  }
+}

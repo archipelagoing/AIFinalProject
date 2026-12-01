@@ -1,0 +1,72 @@
+{
+  "$defs": {
+    "DateRange": {
+      "additionalProperties": false,
+      "description": "A half-open period [start, end): start is included, end is NOT.\n\nSame rule as money.in_period and import_coverage. October 2026 is:\n    {\"start\": \"2026-10-01\", \"end\": \"2026-11-01\"}\nso a Nov 1 transaction belongs to November only and is never counted twice.",
+      "properties": {
+        "end": {
+          "description": "First day NOT included (exclusive), YYYY-MM-DD.",
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        },
+        "start": {
+          "description": "First day included, YYYY-MM-DD.",
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "DateRange",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Ticket 6. Arguments for compare_periods: spending in period a vs period b.\n\nExample JSON from the model (\"did I spend less on coffee in November than October?\"):\n    {\"scope\": \"category\", \"name\": \"Coffee\",\n     \"a\": {\"start\": \"2026-10-01\", \"end\": \"2026-11-01\"},\n     \"b\": {\"start\": \"2026-11-01\", \"end\": \"2026-12-01\"}}\ndelta = b - a, so a is the baseline (\"before\") and b is the period being judged (\"after\").",
+  "properties": {
+    "a": {
+      "$ref": "#/$defs/DateRange",
+      "description": "Baseline period [start, end)."
+    },
+    "b": {
+      "$ref": "#/$defs/DateRange",
+      "description": "Period compared with the baseline [start, end)."
+    },
+    "name": {
+      "anyOf": [
+        {
+          "maxLength": 80,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Exact category or clean merchant name; required unless scope is 'all'.",
+      "title": "Name"
+    },
+    "scope": {
+      "default": "all",
+      "description": "'all', 'category' or 'merchant'.",
+      "enum": [
+        "all",
+        "category",
+        "merchant"
+      ],
+      "title": "Scope",
+      "type": "string"
+    }
+  },
+  "required": [
+    "a",
+    "b"
+  ],
+  "title": "ComparePeriodsArgs",
+  "type": "object"
+}

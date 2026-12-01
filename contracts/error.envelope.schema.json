@@ -1,0 +1,83 @@
+{
+  "$defs": {
+    "ErrorDetail": {
+      "additionalProperties": false,
+      "description": "One problem inside an error: where (loc), what (msg), what was sent (input).",
+      "properties": {
+        "input": {
+          "title": "Input"
+        },
+        "loc": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          "title": "Loc",
+          "type": "array"
+        },
+        "msg": {
+          "title": "Msg",
+          "type": "string"
+        }
+      },
+      "required": [
+        "loc",
+        "msg",
+        "input"
+      ],
+      "title": "ErrorDetail",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "{\"error\": \"evidence_not_found\", \"tool\": \"explain_total\", \"message\": \"...\", \"details\": [...]}",
+  "properties": {
+    "details": {
+      "items": {
+        "$ref": "#/$defs/ErrorDetail"
+      },
+      "title": "Details",
+      "type": "array"
+    },
+    "error": {
+      "enum": [
+        "invalid_tool_arguments",
+        "unknown_tool",
+        "evidence_not_found",
+        "overview_reconciliation_failed",
+        "xray_reconciliation_failed"
+      ],
+      "title": "Error",
+      "type": "string"
+    },
+    "message": {
+      "title": "Message",
+      "type": "string"
+    },
+    "tool": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Tool"
+    }
+  },
+  "required": [
+    "error",
+    "tool",
+    "message",
+    "details"
+  ],
+  "title": "ErrorEnvelope",
+  "type": "object"
+}

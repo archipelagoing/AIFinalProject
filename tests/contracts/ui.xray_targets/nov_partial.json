@@ -1,0 +1,54 @@
+[
+  {
+    "key": "spending",
+    "label": "Spending, November 2026",
+    "result_id": "res_b4b5419ec866",
+    "headline_cents": 600,
+    "measure": "spending",
+    "scope": {},
+    "period": {
+      "start": "2026-11-01",
+      "end": "2026-12-01"
+    }
+  },
+  {
+    "key": "net_cash_flow",
+    "label": "Net recorded cash flow, November 2026",
+    "result_id": "res_0d9eb9d80578",
+    "headline_cents": -600,
+    "measure": "net",
+    "scope": {},
+    "period": {
+      "start": "2026-11-01",
+      "end": "2026-12-01"
+    }
+  },
+  {
+    "key": "merchant:Starbucks",
+    "label": "Starbucks (merchant), November 2026",
+    "result_id": "res_484861a591f8",
+    "headline_cents": 600,
+    "measure": "spending",
+    "scope": {
+      "merchant": "Starbucks"
+    },
+    "period": {
+      "start": "2026-11-01",
+      "end": "2026-12-01"
+    }
+  },
+  {
+    "key": "category:Coffee",
+    "label": "Coffee (category), November 2026",
+    "result_id": "res_db3e61a94839",
+    "headline_cents": 600,
+    "measure": "spending",
+    "scope": {
+      "category": "Coffee"
+    },
+    "period": {
+      "start": "2026-11-01",
+      "end": "2026-12-01"
+    }
+  }
+]

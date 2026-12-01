@@ -49,6 +49,22 @@
 #      The existing `count` field keeps its ticket 3 meaning (rows behind the line,
 #      expenses + refunds) so nothing that already reads it changes.
 #   The numbers themselves are computed in compass/spending.py; this file only defines shapes.
+#
+# TICKET 6 CHANGES (CMP-1114-D2-01, period comparison tools) - every edit is marked
+# "Ticket 6" below; nothing from tickets 3-4 was removed, renamed or reordered:
+#   1. Two new tools, appended AFTER net_cash_flow so the first five keep their order:
+#        compare_periods  ComparePeriodsArgs -> CompareResult  (period a vs period b)
+#        category_trend   CategoryTrendArgs  -> TrendResult    (one point per calendar month)
+#      Added to ToolName, ToolArgs, ToolResult and TOOLS.
+#   2. New shared shapes: PeriodValue (one period's total + status + evidence) and TrendPoint.
+#   3. New field types: PctText ("-50.0", a percentage as text, never a float) and MonthKey.
+#   4. Missing / partial / unverified periods and a zero baseline are WARNINGS inside the
+#      result (PeriodWarning, from compass/periods.py), not new error codes: the guide's rule
+#      is "if you can still give a correct answer, return it with a warning". A missing
+#      period's correct answer is "unknown" (null), which the result says. ERROR_CODES is
+#      therefore unchanged. tests/python/fixtures/tool_error_cases.json changes only in the
+#      unknown_tool message text, which lists every tool name (now seven).
+#   The rules themselves live in compass/periods.py; the numbers in compass/spending.py.
 
 # ---------------------------------------------------------------------------
 # Imports
@@ -96,6 +112,13 @@ from compass.contracts import TransactionType, validate_cents
 #                     signed 64-bit range. validate_cents(575) -> 575;
 #                     validate_cents(5.75) -> ValueError
 
+from compass.periods import MAX_TREND_MONTHS, MIN_TREND_MONTHS, PeriodStatus, PeriodWarning
+# Ticket 6. The period rules' vocabulary, defined once in compass/periods.py (pure, no imports
+# back into this file, so there is no import cycle):
+#   PeriodStatus  - full / partial / unknown / missing
+#   PeriodWarning - missing_period / partial_period / unverified_period / no_baseline
+#   MIN/MAX_TREND_MONTHS - 2..24 months for category_trend
+
 
 # ---------------------------------------------------------------------------
 # Constants (the knobs Dev 1 may still turn)
@@ -140,10 +163,17 @@ ERROR_CODES = (ERROR_INVALID_ARGS, ERROR_UNKNOWN_TOOL, ERROR_EVIDENCE_NOT_FOUND)
 # Tuple of every code, so tests can check "only known codes are ever produced".
 
 ToolName = Literal["get_transactions", "merchant_summary", "category_summary", "explain_total",
-                   "net_cash_flow"]
+                   "net_cash_flow", "compare_periods", "category_trend"]
 # The only tool names. Used as a field type, so a result claiming
 # tool="get_balance" is rejected.
 # Ticket 4: "net_cash_flow" added (was four tools in ticket 3, now five).
+# Ticket 6: "compare_periods" and "category_trend" added (now seven).
+
+CompareScope = Literal["all", "category", "merchant"]
+# Ticket 6. What compare_periods totals in each period:
+#   "all"      every spending row (same total as category_summary with no filter)
+#   "category" one category, e.g. "Coffee"     (needs name)
+#   "merchant" one clean merchant, e.g. "Amazon" (needs name)
 
 ExclusionReason = Literal["income", "transfer", "unknown"]
 # Why a row was left out of a spending total. These are exactly the
@@ -173,6 +203,14 @@ TransactionId = Annotated[str, Field(min_length=1)]
 ResultId = Annotated[str, Field(pattern=RESULT_ID_PATTERN)]
 # A result ID such as 'res_9b0d33e1aa42'. The pattern ends up in the JSON Schema
 # too, so the model is told the exact format it must send to explain_total.
+
+PctText = Annotated[str, Field(pattern=r"^-?[0-9]+\.[0-9]$")]
+# Ticket 6. A percent change as TEXT with exactly one decimal: "-50.0", "33.3", "300.0".
+# Text, not a number, so money.pct_change's Decimal reaches the UI exactly; a JSON number
+# would be read back as a float. "-50" or "-50.00" or 50.0 (a float) are rejected.
+
+MonthKey = Annotated[str, Field(pattern=r"^[0-9]{4}-(0[1-9]|1[0-2])$")]
+# Ticket 6. A calendar month label: "2026-10". "2026-13" and "2026-1" are rejected.
 
 
 # ---------------------------------------------------------------------------
@@ -340,10 +378,66 @@ class NetCashFlowArgs(Strict):
     period: DateRange
 
 
+class ComparePeriodsArgs(Strict):
+    """Ticket 6. Arguments for compare_periods: spending in period a vs period b.
+
+    Example JSON from the model ("did I spend less on coffee in November than October?"):
+        {"scope": "category", "name": "Coffee",
+         "a": {"start": "2026-10-01", "end": "2026-11-01"},
+         "b": {"start": "2026-11-01", "end": "2026-12-01"}}
+    delta = b - a, so a is the baseline ("before") and b is the period being judged ("after").
+    """
+
+    scope: CompareScope = Field(default="all", description="'all', 'category' or 'merchant'.")
+    name: Label | None = Field(default=None,
+                               description="Exact category or clean merchant name; required unless scope is 'all'.")
+    a: DateRange = Field(description="Baseline period [start, end).")
+    b: DateRange = Field(description="Period compared with the baseline [start, end).")
+
+    @model_validator(mode="after")
+    def _check_name_and_overlap(self) -> "ComparePeriodsArgs":
+        if self.scope != "all" and self.name is None:
+            # {"scope": "category", ...} with no name: which category? Refuse rather than guess.
+            raise ValueError("name is required when scope is 'category' or 'merchant'")
+        if self.scope == "all" and self.name is not None:
+            # {"scope": "all", "name": "Coffee"}: the model probably meant scope "category".
+            # Silently ignoring the name would answer a different question than was asked.
+            raise ValueError("name must be left out when scope is 'all'")
+        if self.a.start < self.b.end and self.b.start < self.a.end:
+            # Two half-open periods overlap when each starts before the other ends.
+            # Overlapping periods count the same transactions twice, so the delta means nothing.
+            # Oct 1-Nov 1 vs Nov 1-Dec 1 do NOT overlap (Nov 1 belongs to November only).
+            raise ValueError("periods a and b must not overlap")
+        return self
+
+
+class CategoryTrendArgs(Strict):
+    """Ticket 6. Arguments for category_trend: one category's spending per calendar month.
+
+    Example: {"category": "Coffee", "end_month": "2026-11-01", "months": 3}
+        -> points for 2026-09, 2026-10, 2026-11 (oldest first, ending at end_month)
+    """
+
+    category: Label = Field(description="Exact category name, e.g. 'Coffee'.")
+    end_month: date = Field(description="First day of the LAST month shown, YYYY-MM-01.")
+    months: Annotated[int, Field(ge=MIN_TREND_MONTHS, le=MAX_TREND_MONTHS)] = Field(
+        default=6, description=f"How many calendar months to show ({MIN_TREND_MONTHS}-{MAX_TREND_MONTHS}).")
+    # 2-24, default 6. Examples: 1 -> rejected (not a trend), 25 -> rejected, 3.0 -> rejected (float).
+
+    @model_validator(mode="after")
+    def _check_month_start(self) -> "CategoryTrendArgs":
+        if self.end_month.day != 1:
+            # "2026-11-04" is a day, not a month. Rejected so the model can't get a trend
+            # whose last point silently covers a different month than it asked for.
+            raise ValueError("end_month must be the first day of a month (YYYY-MM-01)")
+        return self
+
+
 ToolArgs = Union[GetTransactionsArgs, MerchantSummaryArgs, CategorySummaryArgs, ExplainTotalArgs,
-                 NetCashFlowArgs]
+                 NetCashFlowArgs, ComparePeriodsArgs, CategoryTrendArgs]
 # "Any one of the argument models" - the type validate_call() returns on success.
 # Ticket 4: NetCashFlowArgs added.
+# Ticket 6: ComparePeriodsArgs and CategoryTrendArgs added.
 
 
 # ---------------------------------------------------------------------------
@@ -501,8 +595,107 @@ class NetCashFlowResult(Strict):
     coverage: Coverage
 
 
-ToolResult = Union[TransactionsResult, SummaryResult, ExplainResult, NetCashFlowResult]
+class PeriodValue(Strict):
+    """Ticket 6. One period inside a comparison: its spending total, status and receipts.
+
+    Example - Coffee in October (fixture):
+        period=Oct 1..Nov 1, status="full", total_cents=1200,
+        source_result_id="res_..." (the category_summary result behind the number),
+        evidence_ids=("T1", "T2"), excluded=(), coverage=<complete=True>
+    Example - everything in September (no import covers it):
+        status="missing", total_cents=None, source_result_id=None, evidence_ids=()
+    """
+
+    period: DateRange
+    status: PeriodStatus
+    # full | partial | unknown | missing - see compass/periods.py.
+    total_cents: Cents | None
+    # Spending in this period (positive = spent; negative = net refund).
+    # None (JSON null) ONLY for a missing period: "we don't know". 0 means "we know: nothing".
+    source_result_id: ResultId | None
+    # The ticket 4 summary result this total was read from, so ticket 7's X-Ray can open its
+    # receipts with explain_total. None when there is nothing to explain: a missing period
+    # (no number), or a covered period with no matching rows (a known $0 with no receipts).
+    evidence_ids: tuple[TransactionId, ...]
+    # Every spending row counted in total_cents, in date order.
+    excluded: tuple[Exclusion, ...]
+    # Transfers / income / unknown inside the period and scope, with their reason.
+    coverage: Coverage
+
+
+class CompareResult(Strict):
+    """Ticket 6. Result of compare_periods.
+
+    Coffee, October vs November (data only to Nov 4):
+        a.total_cents=1200 (full), b.total_cents=600 (partial)
+        delta_cents=-600, pct_change="-50.0", warnings=("partial_period",)
+    Everything, September vs October (no import for September):
+        a.total_cents=None (missing), b.total_cents=3700
+        delta_cents=None, pct_change=None, warnings=("missing_period",)
+    """
+
+    result_id: ResultId
+    tool: Literal["compare_periods"]
+    scope: CompareScope
+    name: Label | None
+    a: PeriodValue
+    b: PeriodValue
+    delta_cents: Cents | None
+    # b - a in integer cents; positive = spent MORE in b. None if either period is missing.
+    pct_change: PctText | None
+    # money.pct_change(a, b) as text, one decimal. None if a period is missing or a is 0.
+    warnings: tuple[PeriodWarning, ...]
+    # Always in compass.periods.WARNING_ORDER. Every UI / model answer must pass these on.
+    evidence_ids: tuple[TransactionId, ...]
+    # a's evidence then b's (the periods never overlap, so no ID appears twice).
+    excluded: tuple[Exclusion, ...]
+    # a's exclusions then b's.
+
+
+class TrendPoint(Strict):
+    """Ticket 6. One calendar month in a category trend.
+
+        TrendPoint(month="2026-10", period=Oct 1..Nov 1, status="full", total_cents=1200,
+                   source_result_id="res_...", evidence_ids=("T1", "T2"), coverage=<complete>)
+        TrendPoint(month="2026-09", ..., status="missing", total_cents=None,
+                   source_result_id=None, evidence_ids=())
+    """
+
+    month: MonthKey
+    period: DateRange
+    status: PeriodStatus
+    total_cents: Cents | None
+    # None only for a missing month - a chart must draw a GAP there, never a drop to $0.
+    source_result_id: ResultId | None
+    evidence_ids: tuple[TransactionId, ...]
+    coverage: Coverage
+
+
+class TrendResult(Strict):
+    """Ticket 6. Result of category_trend: one point per calendar month, oldest first.
+
+    category_trend(category="Coffee", end_month="2026-11-01", months=3) on the fixture:
+        2026-09  missing  null
+        2026-10  full     1200   T1, T2
+        2026-11  partial   600   T7
+        warnings=("missing_period", "partial_period")
+    """
+
+    result_id: ResultId
+    tool: Literal["category_trend"]
+    category: Label
+    series: tuple[TrendPoint, ...]
+    warnings: tuple[PeriodWarning, ...]
+    evidence_ids: tuple[TransactionId, ...]
+    # Every point's evidence, oldest month first.
+    excluded: tuple[Exclusion, ...]
+    # Non-spending rows filed under this category (rare: e.g. a transfer labelled "Coffee").
+
+
+ToolResult = Union[TransactionsResult, SummaryResult, ExplainResult, NetCashFlowResult,
+                   CompareResult, TrendResult]
 # Ticket 4: NetCashFlowResult added.
+# Ticket 6: CompareResult and TrendResult added.
 
 
 # ---------------------------------------------------------------------------
@@ -649,6 +842,20 @@ TOOLS: dict[str, ToolSpec] = {
             NetCashFlowArgs, NetCashFlowResult),
         # Ticket 4: new tool. Added LAST so the order of the first four (and the
         # tool_definitions() list the model already sees) does not change.
+        ToolSpec(
+            "compare_periods",
+            "Compare spending between two non-overlapping periods a and b (all spending, one category "
+            "or one merchant): delta_cents = b - a and pct_change as text. A period with no imported "
+            "data has total null, never 0. Warnings (missing_period, partial_period, "
+            "unverified_period, no_baseline) must be mentioned in any answer.",
+            ComparePeriodsArgs, CompareResult),
+        ToolSpec(
+            "category_trend",
+            "One category's spending per calendar month, oldest first, ending at end_month "
+            "(2-24 months). Months with no imported data have total null, never 0. Warnings must "
+            "be mentioned in any answer.",
+            CategoryTrendArgs, TrendResult),
+        # Ticket 6: two new tools, appended after net_cash_flow so the first five keep their order.
     )
 }
 # A dict keyed by name, built from a tuple so each name is written only once.

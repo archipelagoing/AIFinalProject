@@ -1,0 +1,507 @@
+{
+  "$defs": {
+    "ChangedRow": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "why": {
+          "title": "Why",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "why"
+      ],
+      "title": "ChangedRow",
+      "type": "object"
+    },
+    "ErrorDetail": {
+      "additionalProperties": false,
+      "description": "One problem inside an error: where (loc), what (msg), what was sent (input).",
+      "properties": {
+        "input": {
+          "title": "Input"
+        },
+        "loc": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          "title": "Loc",
+          "type": "array"
+        },
+        "msg": {
+          "title": "Msg",
+          "type": "string"
+        }
+      },
+      "required": [
+        "loc",
+        "msg",
+        "input"
+      ],
+      "title": "ErrorDetail",
+      "type": "object"
+    },
+    "ErrorEnvelope": {
+      "additionalProperties": false,
+      "description": "{\"error\": \"evidence_not_found\", \"tool\": \"explain_total\", \"message\": \"...\", \"details\": [...]}",
+      "properties": {
+        "details": {
+          "items": {
+            "$ref": "#/$defs/ErrorDetail"
+          },
+          "title": "Details",
+          "type": "array"
+        },
+        "error": {
+          "enum": [
+            "invalid_tool_arguments",
+            "unknown_tool",
+            "evidence_not_found",
+            "overview_reconciliation_failed",
+            "xray_reconciliation_failed"
+          ],
+          "title": "Error",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "tool": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Tool"
+        }
+      },
+      "required": [
+        "error",
+        "tool",
+        "message",
+        "details"
+      ],
+      "title": "ErrorEnvelope",
+      "type": "object"
+    },
+    "Reconciliation": {
+      "additionalProperties": false,
+      "properties": {
+        "headline_cents": {
+          "title": "Headline Cents",
+          "type": "integer"
+        },
+        "matches": {
+          "title": "Matches",
+          "type": "boolean"
+        },
+        "sum_included_cents": {
+          "title": "Sum Included Cents",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sum_included_cents",
+        "headline_cents",
+        "matches",
+        "text"
+      ],
+      "title": "Reconciliation",
+      "type": "object"
+    },
+    "UICoverage": {
+      "additionalProperties": false,
+      "description": "overview._coverage(): what the card/panel says about how complete the data is.",
+      "properties": {
+        "accounts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Accounts",
+          "type": "array"
+        },
+        "covered_first_day": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Covered First Day"
+        },
+        "covered_last_day": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Covered Last Day"
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "partial",
+            "unknown"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "text",
+        "covered_first_day",
+        "covered_last_day",
+        "accounts"
+      ],
+      "title": "UICoverage",
+      "type": "object"
+    },
+    "XRayExcludedRow": {
+      "additionalProperties": false,
+      "properties": {
+        "amount_cents": {
+          "title": "Amount Cents",
+          "type": "integer"
+        },
+        "amount_text": {
+          "title": "Amount Text",
+          "type": "string"
+        },
+        "corrected": {
+          "title": "Corrected",
+          "type": "boolean"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "merchant": {
+          "title": "Merchant",
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "income",
+            "transfer",
+            "unknown"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "reason_text": {
+          "title": "Reason Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "date",
+        "description",
+        "merchant",
+        "amount_cents",
+        "amount_text",
+        "reason",
+        "reason_text",
+        "corrected"
+      ],
+      "title": "XRayExcludedRow",
+      "type": "object"
+    },
+    "XRayPage": {
+      "additionalProperties": false,
+      "properties": {
+        "page": {
+          "title": "Page",
+          "type": "integer"
+        },
+        "page_size": {
+          "title": "Page Size",
+          "type": "integer"
+        },
+        "pages": {
+          "title": "Pages",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "page",
+        "page_size",
+        "pages"
+      ],
+      "title": "XRayPage",
+      "type": "object"
+    },
+    "XRayRow": {
+      "additionalProperties": false,
+      "properties": {
+        "amount_cents": {
+          "title": "Amount Cents",
+          "type": "integer"
+        },
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "category_text": {
+          "title": "Category Text",
+          "type": "string"
+        },
+        "corrected": {
+          "title": "Corrected",
+          "type": "boolean"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "display_cents": {
+          "title": "Display Cents",
+          "type": "integer"
+        },
+        "display_text": {
+          "title": "Display Text",
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "merchant": {
+          "title": "Merchant",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "expense",
+            "refund",
+            "income"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "date",
+        "description",
+        "merchant",
+        "category",
+        "category_text",
+        "type",
+        "amount_cents",
+        "display_cents",
+        "display_text",
+        "corrected"
+      ],
+      "title": "XRayRow",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "compass.xray.build_xray(con, target). state decides which blocks are filled:\n\nready    included/excluded/coverage/reconciliation filled, error null\nno_data  everything empty/null (missing period, covered $0, no result_id)\nstale    stale true, changed_rows filled, no rows\nerror    error envelope filled, no rows",
+  "properties": {
+    "changed_rows": {
+      "items": {
+        "$ref": "#/$defs/ChangedRow"
+      },
+      "title": "Changed Rows",
+      "type": "array"
+    },
+    "coverage": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/UICoverage"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "error": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ErrorEnvelope"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "excluded": {
+      "items": {
+        "$ref": "#/$defs/XRayExcludedRow"
+      },
+      "title": "Excluded",
+      "type": "array"
+    },
+    "excluded_count": {
+      "minimum": 0,
+      "title": "Excluded Count",
+      "type": "integer"
+    },
+    "excluded_text": {
+      "title": "Excluded Text",
+      "type": "string"
+    },
+    "headline_cents": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Headline Cents"
+    },
+    "headline_text": {
+      "title": "Headline Text",
+      "type": "string"
+    },
+    "included": {
+      "items": {
+        "$ref": "#/$defs/XRayRow"
+      },
+      "title": "Included",
+      "type": "array"
+    },
+    "included_count": {
+      "minimum": 0,
+      "title": "Included Count",
+      "type": "integer"
+    },
+    "key": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Key"
+    },
+    "label": {
+      "title": "Label",
+      "type": "string"
+    },
+    "measure": {
+      "enum": [
+        "spending",
+        "net"
+      ],
+      "title": "Measure",
+      "type": "string"
+    },
+    "page": {
+      "$ref": "#/$defs/XRayPage"
+    },
+    "reconciliation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Reconciliation"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "result_id": {
+      "anyOf": [
+        {
+          "pattern": "^res_[0-9a-f]{12}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Result Id"
+    },
+    "stale": {
+      "title": "Stale",
+      "type": "boolean"
+    },
+    "state": {
+      "enum": [
+        "ready",
+        "no_data",
+        "stale",
+        "error"
+      ],
+      "title": "State",
+      "type": "string"
+    }
+  },
+  "required": [
+    "state",
+    "key",
+    "label",
+    "result_id",
+    "measure",
+    "headline_cents",
+    "headline_text",
+    "included",
+    "included_count",
+    "page",
+    "excluded",
+    "excluded_count",
+    "excluded_text",
+    "coverage",
+    "reconciliation",
+    "stale",
+    "changed_rows",
+    "error"
+  ],
+  "title": "XRayResult",
+  "type": "object"
+}

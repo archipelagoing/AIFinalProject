@@ -1,0 +1,77 @@
+{
+  "$defs": {
+    "DateRange": {
+      "additionalProperties": false,
+      "description": "A half-open period [start, end): start is included, end is NOT.\n\nSame rule as money.in_period and import_coverage. October 2026 is:\n    {\"start\": \"2026-10-01\", \"end\": \"2026-11-01\"}\nso a Nov 1 transaction belongs to November only and is never counted twice.",
+      "properties": {
+        "end": {
+          "description": "First day NOT included (exclusive), YYYY-MM-DD.",
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        },
+        "start": {
+          "description": "First day included, YYYY-MM-DD.",
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "DateRange",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Arguments for get_transactions: list raw transactions in a period.\n\nExample JSON from the model:\n    {\"period\": {\"start\": \"2026-10-01\", \"end\": \"2026-11-01\"},\n     \"category\": \"Coffee\", \"limit\": 20}",
+  "properties": {
+    "category": {
+      "anyOf": [
+        {
+          "maxLength": 80,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Exact category name to filter on.",
+      "title": "Category"
+    },
+    "limit": {
+      "default": 100,
+      "maximum": 500,
+      "minimum": 1,
+      "title": "Limit",
+      "type": "integer"
+    },
+    "merchant": {
+      "anyOf": [
+        {
+          "maxLength": 80,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Exact clean merchant name, e.g. 'Starbucks'.",
+      "title": "Merchant"
+    },
+    "period": {
+      "$ref": "#/$defs/DateRange"
+    }
+  },
+  "required": [
+    "period"
+  ],
+  "title": "GetTransactionsArgs",
+  "type": "object"
+}

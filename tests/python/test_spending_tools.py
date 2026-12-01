@@ -13,6 +13,9 @@
 #              compass/seed_synthetic.py + synthetic_oct.json -> the T1-T7 database (ticket 2)
 #              compass/db.py correct_classification        -> the repo's own "user fixes a type" path
 #   Same setup style as test_evidence_ids.py (ticket 3): one fresh database per test.
+#   Ticket 6 change (CMP-1114-D2-01): test_net_cash_flow_is_offered_to_the_model now checks
+#   net_cash_flow is 5th (names[4]) instead of last, because ticket 6 appends two tools after
+#   it. Nothing else in this file changed.
 #
 # HOW TO RUN
 #   python -m pytest -v tests/python/test_spending_tools.py
@@ -195,7 +198,9 @@ def test_net_cash_flow_rejects_a_backwards_period(con):
 
 def test_net_cash_flow_is_offered_to_the_model(con):
     names = [d["name"] for d in tool_definitions()]
-    assert names[-1] == "net_cash_flow"
+    assert names[4] == "net_cash_flow"
+    # Ticket 6: was names[-1]; compare_periods and category_trend are now appended after it,
+    # so the check pins net_cash_flow's position (5th) instead of "last".
     assert names[:4] == ["get_transactions", "merchant_summary", "category_summary", "explain_total"]
     # The first four keep their ticket 3 order; the new tool is appended.
 

@@ -1,0 +1,84 @@
+{
+  "result_id": "res_b30dd0baa8fd",
+  "tool": "get_transactions",
+  "period": {
+    "start": "2026-10-01",
+    "end": "2026-11-01"
+  },
+  "rows": [
+    {
+      "id": "T1",
+      "posted_date": "2026-10-03",
+      "description": "STARBUCKS #1234",
+      "merchant": "Starbucks",
+      "amount_cents": -575,
+      "type": "expense",
+      "category": "Coffee"
+    },
+    {
+      "id": "T2",
+      "posted_date": "2026-10-10",
+      "description": "STARBUCKS #0987",
+      "merchant": "Starbucks",
+      "amount_cents": -625,
+      "type": "expense",
+      "category": "Coffee"
+    },
+    {
+      "id": "T3",
+      "posted_date": "2026-10-15",
+      "description": "AMZN MKTP US",
+      "merchant": "Amazon",
+      "amount_cents": -4000,
+      "type": "expense",
+      "category": "Shopping"
+    },
+    {
+      "id": "T4",
+      "posted_date": "2026-10-20",
+      "description": "AMZN REFUND",
+      "merchant": "Amazon",
+      "amount_cents": 1500,
+      "type": "refund",
+      "category": "Shopping"
+    },
+    {
+      "id": "T5",
+      "posted_date": "2026-10-25",
+      "description": "XFER TO SAVINGS",
+      "merchant": "Transfer to Savings",
+      "amount_cents": -20000,
+      "type": "transfer",
+      "category": "Transfer"
+    },
+    {
+      "id": "T6",
+      "posted_date": "2026-10-31",
+      "description": "ACME PAYROLL",
+      "merchant": "Paycheck",
+      "amount_cents": 200000,
+      "type": "income",
+      "category": "Income"
+    }
+  ],
+  "net_cents": 176300,
+  "truncated": false,
+  "evidence_ids": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6"
+  ],
+  "excluded": [],
+  "coverage": {
+    "requested": {
+      "start": "2026-10-01",
+      "end": "2026-11-01"
+    },
+    "covered_start": "2026-10-01",
+    "covered_end": "2026-11-05",
+    "complete": true
+  }
+}

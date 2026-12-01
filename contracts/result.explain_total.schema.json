@@ -1,0 +1,72 @@
+{
+  "$defs": {
+    "Exclusion": {
+      "additionalProperties": false,
+      "description": "One transaction left out of a total, and why.\n\nTotals must disclose what they left out, so the UI / X-Ray panel can show\n\"1 transfer ($200.00) not counted\".\nExample: Exclusion(transaction_id=\"T5\", reason=\"transfer\")",
+      "properties": {
+        "reason": {
+          "enum": [
+            "income",
+            "transfer",
+            "unknown"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "transaction_id": {
+          "minLength": 1,
+          "title": "Transaction Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "transaction_id",
+        "reason"
+      ],
+      "title": "Exclusion",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Result of explain_total: the saved receipts behind an earlier result.\n\nExample for the October spending result:\n    evidence_ids=(\"T1\",\"T2\",\"T3\",\"T4\"), excluded=(T5 transfer, T6 income),\n    included_sum_cents=-3700  (bank-style signed sum; spending = 3700)",
+  "properties": {
+    "evidence_ids": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Evidence Ids",
+      "type": "array"
+    },
+    "excluded": {
+      "items": {
+        "$ref": "#/$defs/Exclusion"
+      },
+      "title": "Excluded",
+      "type": "array"
+    },
+    "included_sum_cents": {
+      "title": "Included Sum Cents",
+      "type": "integer"
+    },
+    "result_id": {
+      "pattern": "^res_[0-9a-f]{12}$",
+      "title": "Result Id",
+      "type": "string"
+    },
+    "tool": {
+      "const": "explain_total",
+      "title": "Tool",
+      "type": "string"
+    }
+  },
+  "required": [
+    "result_id",
+    "tool",
+    "evidence_ids",
+    "excluded",
+    "included_sum_cents"
+  ],
+  "title": "ExplainResult",
+  "type": "object"
+}

@@ -1,0 +1,35 @@
+BANK OF AMERICA — FICTIONAL TEST STATEMENT
+This document is synthetic and is not an official Bank of America statement.
+============================================================================
+Account holder: Jane Doe
+Account type: Advantage Banking Checking (fictional label)
+Account number: XXXXXXXX4821 (fictional)
+Statement period: October 1, 2026 – October 31, 2026
+Statement number: 13 of 20
+============================================================================
+ACCOUNT SUMMARY
+Total credits:                 $7,358.35
+Total debits:                 -$1,620.29
+Net activity:                 $5,738.06
+Beginning/ending balance:     Not represented in this synthetic fixture
+============================================================================
+TRANSACTION DETAIL
+DATE         DESCRIPTION                            AMOUNT  REFERENCE           
+----------------------------------------------------------------------------
+2026-10-15   Target                                 -68.65  JANE-BOA-2026-10-13-001
+2026-10-20   Blue Bottle Coffee                      -6.67  JANE-BOA-2026-10-13-002
+2026-10-25   Northstar Design Payroll              3676.47  JANE-BOA-2026-10-13-003
+2026-10-30   Transfer to Savings                   -500.00  JANE-BOA-2026-10-13-004
+2026-10-05   BANK OF AMERICA ATM #001               -52.80  JANE-BOA-2026-10-13-005
+2026-10-10   Whole Foods Market                     -92.59  JANE-BOA-2026-10-13-006
+2026-10-15   Starbucks                              -11.84  JANE-BOA-2026-10-13-007
+2026-10-20   Amazon                                 -71.47  JANE-BOA-2026-10-13-008
+2026-10-25   Uber                                   -41.17  JANE-BOA-2026-10-13-009
+2026-10-30   Target                                 -81.24  JANE-BOA-2026-10-13-010
+2026-10-05   Blue Bottle Coffee                     -13.34  JANE-BOA-2026-10-13-011
+2026-10-10   Northstar Design Payroll              3681.88  JANE-BOA-2026-10-13-012
+2026-10-15   Transfer to Savings                   -500.00  JANE-BOA-2026-10-13-013
+2026-10-20   BANK OF AMERICA ATM #001               -36.69  JANE-BOA-2026-10-13-014
+2026-10-25   Whole Foods Market                    -143.83  JANE-BOA-2026-10-13-015
+============================================================================
+Fictional Compass test data. No real bank, customer, account, or routing information.

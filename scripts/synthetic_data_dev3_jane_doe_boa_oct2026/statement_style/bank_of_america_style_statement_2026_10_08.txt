@@ -1,0 +1,35 @@
+BANK OF AMERICA — FICTIONAL TEST STATEMENT
+This document is synthetic and is not an official Bank of America statement.
+============================================================================
+Account holder: Jane Doe
+Account type: Advantage Banking Checking (fictional label)
+Account number: XXXXXXXX4821 (fictional)
+Statement period: October 1, 2026 – October 31, 2026
+Statement number: 08 of 20
+============================================================================
+ACCOUNT SUMMARY
+Total credits:                 $4,161.26
+Total debits:                 -$1,166.01
+Net activity:                 $2,995.25
+Beginning/ending balance:     Not represented in this synthetic fixture
+============================================================================
+TRANSACTION DETAIL
+DATE         DESCRIPTION                            AMOUNT  REFERENCE           
+----------------------------------------------------------------------------
+2026-10-30   BANK OF AMERICA ATM #001               -71.64  JANE-BOA-2026-10-08-001
+2026-10-05   Whole Foods Market                     -61.00  JANE-BOA-2026-10-08-002
+2026-10-10   Starbucks                               -8.70  JANE-BOA-2026-10-08-003
+2026-10-15   Amazon                                -167.98  JANE-BOA-2026-10-08-004
+2026-10-20   Uber                                   -41.61  JANE-BOA-2026-10-08-005
+2026-10-25   Target                                 -37.29  JANE-BOA-2026-10-08-006
+2026-10-30   Blue Bottle Coffee                     -13.33  JANE-BOA-2026-10-08-007
+2026-10-05   Northstar Design Payroll              4161.26  JANE-BOA-2026-10-08-008
+2026-10-10   Transfer to Savings                   -500.00  JANE-BOA-2026-10-08-009
+2026-10-15   BANK OF AMERICA ATM #001               -21.42  JANE-BOA-2026-10-08-010
+2026-10-20   Whole Foods Market                     -63.35  JANE-BOA-2026-10-08-011
+2026-10-25   Starbucks                               -5.13  JANE-BOA-2026-10-08-012
+2026-10-30   Amazon                                 -69.33  JANE-BOA-2026-10-08-013
+2026-10-05   Uber                                   -18.34  JANE-BOA-2026-10-08-014
+2026-10-10   Target                                 -86.89  JANE-BOA-2026-10-08-015
+============================================================================
+Fictional Compass test data. No real bank, customer, account, or routing information.

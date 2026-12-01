@@ -1,0 +1,35 @@
+BANK OF AMERICA — FICTIONAL TEST STATEMENT
+This document is synthetic and is not an official Bank of America statement.
+============================================================================
+Account holder: Jane Doe
+Account type: Advantage Banking Checking (fictional label)
+Account number: XXXXXXXX4821 (fictional)
+Statement period: October 1, 2026 – October 31, 2026
+Statement number: 20 of 20
+============================================================================
+ACCOUNT SUMMARY
+Total credits:                 $7,939.83
+Total debits:                 -$1,677.17
+Net activity:                 $6,262.66
+Beginning/ending balance:     Not represented in this synthetic fixture
+============================================================================
+TRANSACTION DETAIL
+DATE         DESCRIPTION                            AMOUNT  REFERENCE           
+----------------------------------------------------------------------------
+2026-10-06   Amazon                                -175.55  JANE-BOA-2026-10-20-001
+2026-10-11   Uber                                   -20.02  JANE-BOA-2026-10-20-002
+2026-10-16   Target                                 -65.42  JANE-BOA-2026-10-20-003
+2026-10-21   Blue Bottle Coffee                     -15.40  JANE-BOA-2026-10-20-004
+2026-10-26   Northstar Design Payroll              4154.28  JANE-BOA-2026-10-20-005
+2026-10-01   Transfer to Savings                   -500.00  JANE-BOA-2026-10-20-006
+2026-10-06   BANK OF AMERICA ATM #001               -54.65  JANE-BOA-2026-10-20-007
+2026-10-11   Whole Foods Market                     -93.53  JANE-BOA-2026-10-20-008
+2026-10-16   Starbucks                               -8.37  JANE-BOA-2026-10-20-009
+2026-10-21   Amazon                                -162.11  JANE-BOA-2026-10-20-010
+2026-10-26   Uber                                   -20.25  JANE-BOA-2026-10-20-011
+2026-10-01   Target                                 -55.12  JANE-BOA-2026-10-20-012
+2026-10-06   Blue Bottle Coffee                      -6.75  JANE-BOA-2026-10-20-013
+2026-10-11   Northstar Design Payroll              3785.55  JANE-BOA-2026-10-20-014
+2026-10-16   Transfer to Savings                   -500.00  JANE-BOA-2026-10-20-015
+============================================================================
+Fictional Compass test data. No real bank, customer, account, or routing information.

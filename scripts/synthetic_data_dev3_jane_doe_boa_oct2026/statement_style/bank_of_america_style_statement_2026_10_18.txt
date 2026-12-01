@@ -1,0 +1,35 @@
+BANK OF AMERICA — FICTIONAL TEST STATEMENT
+This document is synthetic and is not an official Bank of America statement.
+============================================================================
+Account holder: Jane Doe
+Account type: Advantage Banking Checking (fictional label)
+Account number: XXXXXXXX4821 (fictional)
+Statement period: October 1, 2026 – October 31, 2026
+Statement number: 18 of 20
+============================================================================
+ACCOUNT SUMMARY
+Total credits:                 $3,622.58
+Total debits:                 -$1,338.91
+Net activity:                 $2,283.67
+Beginning/ending balance:     Not represented in this synthetic fixture
+============================================================================
+TRANSACTION DETAIL
+DATE         DESCRIPTION                            AMOUNT  REFERENCE           
+----------------------------------------------------------------------------
+2026-10-30   Whole Foods Market                    -121.07  JANE-BOA-2026-10-18-001
+2026-10-05   Starbucks                              -10.42  JANE-BOA-2026-10-18-002
+2026-10-10   Amazon                                -162.75  JANE-BOA-2026-10-18-003
+2026-10-15   Uber                                   -16.92  JANE-BOA-2026-10-18-004
+2026-10-20   Target                                -107.78  JANE-BOA-2026-10-18-005
+2026-10-25   Blue Bottle Coffee                      -6.13  JANE-BOA-2026-10-18-006
+2026-10-30   Northstar Design Payroll              3622.58  JANE-BOA-2026-10-18-007
+2026-10-05   Transfer to Savings                   -500.00  JANE-BOA-2026-10-18-008
+2026-10-10   BANK OF AMERICA ATM #001               -31.38  JANE-BOA-2026-10-18-009
+2026-10-15   Whole Foods Market                    -112.78  JANE-BOA-2026-10-18-010
+2026-10-20   Starbucks                               -7.33  JANE-BOA-2026-10-18-011
+2026-10-25   Amazon                                -108.86  JANE-BOA-2026-10-18-012
+2026-10-30   Uber                                   -41.18  JANE-BOA-2026-10-18-013
+2026-10-05   Target                                 -96.97  JANE-BOA-2026-10-18-014
+2026-10-10   Blue Bottle Coffee                     -15.34  JANE-BOA-2026-10-18-015
+============================================================================
+Fictional Compass test data. No real bank, customer, account, or routing information.

@@ -1,10 +1,102 @@
-# compass
+# Compass
 
-> **Repository navigation:** [File guide](REPOSITORY_GUIDE.md) · [96-ticket engineering plan](COMPASS_ENGINEERING_PLAN.md) · [Candidate coverage matrix](COMPASS_COVERAGE_MATRIX.csv) · [Dev 4 UX handoff decisions](docs/DEV4_UX_DECISIONS.md) · [Run the existing prototype](#run-the-local-python-foundation) · [Historical release evidence](archive/alpha-0.1/README.md).
+> A local-first, evidence-backed financial companion: deterministic tools calculate the facts; a constrained local SLM explains them.
 
-> **Implemented vs proposed:** The checked-in app is the local CSV/SQLite/Streamlit foundation: import/review, exact summaries, five deterministic question tools, rent scenarios and confirmed deletion. The fine-tuned SLM, PDF ingestion, new branded Wrapped/chat experience and benchmark targets in this product specification are planned work, not current capabilities. Tickets remain unverified until their acceptance evidence exists.
+## Start here
+
+This branch contains the Gate 2 vertical slice. The current live application is a **Streamlit Python app** backed by local SQLite—not the separate static GitHub Pages demo.
+
+| Need | Go to |
+|---|---|
+| Run the application | [Run Compass](#run-compass-gate-2) |
+| Understand Gate 2 | [Gate 2 status](#gate-2-status) |
+| See what is implemented | [Current capabilities](#current-capabilities) |
+| Run verification | [Verification](#verification) |
+| Find project plans | [Planning and rubrics](#planning-and-rubrics) |
+| See the intended final product | [Product definition by gate](#product-definition-by-gate) |
+| View the static website | [GitHub Pages demo](https://archipelagoing.github.io/AIFinalProject/) |
+
+## Run Compass (Gate 2)
+
+Requires Python 3.11+. On Apple Silicon, use the ARM64 environment:
+
+```sh
+cd /Users/archi/AIFinalProject
+source .venv-arm64/bin/activate
+streamlit run app.py
+```
+
+Open the local URL printed by Streamlit, normally `http://127.0.0.1:8501`. To stop it, press `Ctrl+C` in the terminal.
+
+If `.venv-arm64` does not exist, create the environment and install dependencies:
+
+```sh
+python3 -m venv .venv-arm64
+source .venv-arm64/bin/activate
+python -m pip install -r requirements.txt
+streamlit run app.py
+```
+
+Windows PowerShell: use `py -3 -m venv .venv`, `.venv\Scripts\Activate.ps1`, then install `requirements.txt` and run `streamlit run app.py`.
+
+The app starts with an empty local SQLite workspace. Use the fictional fixture buttons or import a supported CSV. Do not use real bank data in this repository.
+
+## Current capabilities
+
+- Local SQLite storage, CSV import, explicit mapping, corrections, duplicate detection, deletion, and privacy controls.
+- Deterministic integer-cent spending, income, refund, transfer, surplus, comparison, chart, and scenario calculations.
+- Overview cards with merchants, categories, exclusions, coverage, and source IDs.
+- Financial X-Ray with included/excluded rows, reconciliation, stale/error/no-data states, and evidence drilldown.
+- Bounded chat routing to approved tools, grounded responses, tone selection, loading state, and fail-closed safety states.
+- Responsive Compass visual styling, charts, mobile browser smoke, synthetic training pipeline, and leakage/near-duplicate checks.
+
+### Gate 2 status
+
+Implemented on `gate2all`: Dev 1 import/correction flows, Dev 2 deterministic finance/X-Ray/contracts, Dev 3 grounded conversation/training/safety, and Dev 4 charts/integrated demo. The last verified Gate 2 run passed **941 Python tests** and the ARM64 browser smoke journey.
+
+Remaining Gate 2 work is primarily independent review, screenshots/JSON evidence, PR links, and formal cross-owner sign-off. The detailed checklist is [`dev3/g2Inttodo.md`](dev3/g2Inttodo.md).
+
+## Verification
+
+```sh
+source .venv-arm64/bin/activate
+python -m pytest -q
+python scripts/audit_fixtures.py
+python scripts/audit_privacy.py
+```
+
+For browser verification:
+
+```sh
+export PLAYWRIGHT_BROWSERS_PATH="$PWD/.local/playwright"
+python -m playwright install chromium
+python scripts/release_smoke.py --record
+```
+
+The smoke test uses a temporary database/profile and verifies import, correction, chat, X-Ray, What If?, restart persistence, deletion, mobile layout, and no external network access.
+
+## Planning and rubrics
+
+- [Developer 3 planning hub](dev3/)
+- [Gate 1 & 2 integration rubric](dev3/g2Inttodo.md)
+- [Gate 2 Dev 3 rubric](dev3/g2d3todo.md)
+- [Gate 3 Dev 3 rubric](dev3/gate3_todo.md)
+- [Gate 4 Dev 3 rubric](dev3/gate4_todo.md)
+- [Remaining work](dev3/WHAT_REMAINS.md)
+- [Expected final product by gate](dev3/FINAL_PRODUCTS_BY_GATE.md)
+- [96-ticket engineering plan](COMPASS_ENGINEERING_PLAN.md)
+- [File guide](REPOSITORY_GUIDE.md)
+
+## Product definition by gate
+
+- **Gate 1 — Foundations:** local storage/import, deterministic money rules, approved tools, evidence IDs, corrections, deletion, and the first bounded chat slice.
+- **Gate 2 — Vertical Slice:** overview, comparisons, X-Ray, grounded chat, safety states, responsive UI, and a reproducible import-to-evidence journey.
+- **Gate 3 — Wrapped Alpha:** reproducible SFT/QLoRA model work, grounded seven-card Wrapped storytelling, pig companion, insights, tone, and What If? integration.
+- **Gate 4 — End-to-End Beta:** final model evaluation, privacy/offline audits, usability evidence, accessibility, performance, complete beta journey, and release packaging.
 
 ## Run the local Python foundation
+
+The original foundation instructions are retained below for historical context. For the current Gate 2 app, use [Run Compass (Gate 2)](#run-compass-gate-2) above.
 
 Requires Python 3.11+. From the repo root:
 

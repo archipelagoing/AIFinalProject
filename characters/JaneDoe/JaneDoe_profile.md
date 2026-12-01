@@ -103,6 +103,12 @@ The fuel amount is a synthetic Charlotte-area assumption anchored to approximate
 
 The 2026 fixture records one $1,500 rent payment on the 3rd of every month. With a fictional lease due date of the 1st and no grace period assumed, Jane was late **12 out of 12 months**, by two days each time. This is a modeling assumption for the demo; the statements do not contain landlord records, late fees, or an actual lease agreement.
 
+### Fictional motive behind the late payments
+
+In the character story, Jane delays rent because she waits for her first monthly payroll deposit to settle, checks that her balance is comfortable, and then manually releases the payment on the 3rd. She started doing this after an earlier month when an automatic payment nearly overdrew her account. The delay became a habit, and she assumes the apartment’s informal grace period makes the two-day gap harmless.
+
+This motive is **worldbuilding, not evidence**. Compass may use it when narrating Jane’s fictional story, but it must not claim that a real user has this motive unless the user says so. From statement data alone, Compass can verify only the recurring payment date and amount.
+
 ## Fixture interpretation rules
 
 - The 12 CSV files in `characters/JaneDoe/synthetic_data_dev3_jane_doe_boa_2026/csv/` are the importer-ready data.

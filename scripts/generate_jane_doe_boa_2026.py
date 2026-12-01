@@ -84,14 +84,14 @@ def main() -> None:
                 "transaction_id": f"JANE-BOA-2026-{month:02d}-MED{offset:02d}",
             })
         rows.sort(key=lambda row: row["date"])
-        csv_path = CSV_DIR / f"statement_2026_{month:02d}.csv"
+        csv_path = CSV_DIR / f"JaneDoe_statement_2026_{month:02d}.csv"
         with csv_path.open("w", newline="", encoding="utf-8") as output:
             writer = csv.DictWriter(output, fieldnames=HEADERS)
             writer.writeheader()
             writer.writerows(rows)
         credits = sum(float(row["amount"]) for row in rows if float(row["amount"]) > 0)
         debits = -sum(float(row["amount"]) for row in rows if float(row["amount"]) < 0)
-        txt_path = STATEMENT_DIR / f"bank_of_america_style_statement_2026_{month:02d}.txt"
+        txt_path = STATEMENT_DIR / f"JaneDoe_bank_of_america_style_statement_2026_{month:02d}.txt"
         with txt_path.open("w", encoding="utf-8") as output:
             month_name = date(2026, month, 1).strftime("%B")
             output.write("BANK OF AMERICA — FICTIONAL TEST STATEMENT\n")

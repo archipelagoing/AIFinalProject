@@ -48,14 +48,14 @@ def main() -> None:
                 "account": "Checking",
                 "transaction_id": f"JANE-BOA-2026-10-{statement_number:02d}-{row_number:03d}",
             })
-        path = OUTPUT / f"statement_2026_10_{statement_number:02d}.csv"
+        path = OUTPUT / f"JaneDoe_statement_2026_10_{statement_number:02d}.csv"
         with path.open("w", newline="", encoding="utf-8") as output:
             writer = csv.DictWriter(output, fieldnames=HEADERS)
             writer.writeheader()
             writer.writerows(rows)
         income = sum(float(row["amount"]) for row in rows if float(row["amount"]) > 0)
         debits = sum(-float(row["amount"]) for row in rows if float(row["amount"]) < 0)
-        statement = PRESENTATION / f"bank_of_america_style_statement_2026_10_{statement_number:02d}.txt"
+        statement = PRESENTATION / f"JaneDoe_bank_of_america_style_statement_2026_10_{statement_number:02d}.txt"
         with statement.open("w", encoding="utf-8") as output:
             output.write("BANK OF AMERICA — FICTIONAL TEST STATEMENT\n")
             output.write("This document is synthetic and is not an official Bank of America statement.\n")

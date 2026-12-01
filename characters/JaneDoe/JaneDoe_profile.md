@@ -23,7 +23,9 @@ Her pattern is stable but not perfectly optimized: she is saving consistently, b
 ## Housing and cost of living
 
 - Monthly rent: **$1,500**
-- Rent date: **the 3rd of each month**
+- Lease due date: **the 1st of each month**
+- Recorded payment date: **the 3rd of each month**
+- Fictional lateness rule: no grace period is assumed, so each payment is two days late.
 - Monthly gross payroll fixture: **$8,100** across two fictional deposits
 - Typical recurring utilities and services:
   - Duke Energy: about $110–$145
@@ -96,6 +98,10 @@ In the revised October fixture, Jane has:
 That is **five healthcare encounters in 2026**, including the extraction and follow-up. The ordinary visit copays total $140; the complete healthcare fixture total is $540. These are fictional amounts for the Compass demo, not insurance guidance or a real provider’s pricing.
 
 The fuel amount is a synthetic Charlotte-area assumption anchored to approximately $4.40 per gallon and a 12.4-gallon Hyundai Elantra tank. It is not a claim about a real receipt or a guaranteed local price.
+
+## Rent timeliness in 2026
+
+The 2026 fixture records one $1,500 rent payment on the 3rd of every month. With a fictional lease due date of the 1st and no grace period assumed, Jane was late **12 out of 12 months**, by two days each time. This is a modeling assumption for the demo; the statements do not contain landlord records, late fees, or an actual lease agreement.
 
 ## Fixture interpretation rules
 

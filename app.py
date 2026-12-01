@@ -368,6 +368,7 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
         model = st.text_input("Installed local model name", max_chars=120, key="ollama_model")
         confirmed = st.checkbox("I disabled cloud features in the local Ollama server", key="ollama_local_only")
         st.caption("Set OLLAMA_NO_CLOUD=1 for the Ollama server and restart it before enabling. Requests use only 127.0.0.1:11434; remote models are rejected. Only the question and validated intent are sent. The model does no arithmetic. Unsupported questions still require clarification; failures fall back within a 4-second routing deadline.")
+    st.selectbox("Chat tone", ["Neutral", "Warm", "Direct", "Roast"], key="ask_tone")
     with st.form("ask_compass"):
         question = st.text_input("Your question", max_chars=500, key="ask_input")
         submitted = st.form_submit_button("Ask Compass")
@@ -395,6 +396,13 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
         routing_status = "Local AI router off; deterministic routing"
     st.caption(routing_status + "; current filters independently validated on this rerun.")
     st.metric("Ask Compass result", format_money(answer.amount_cents))
+    tone_copy = {
+        "Neutral": "Here’s what the selected source rows show.",
+        "Warm": "Here’s what the selected source rows show — gently and clearly.",
+        "Direct": "Here’s the verified result from the selected source rows.",
+        "Roast": "Here’s the verified result; the receipts are doing the talking.",
+    }
+    st.caption(tone_copy[st.session_state.get("ask_tone", "Neutral")])
     filters = f"Tool: {request.tool}; month: {request.month}; accounts: all imported accounts"
     if request.category is not None:
         filters += f"; category: {request.category}"

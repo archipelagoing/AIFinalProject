@@ -1,0 +1,14 @@
+date,description,amount,account,transaction_id
+2026-09-01,Northstar Design Payroll,4050.00,Checking,JANE-BOA-2026-09-001
+2026-09-03,Oakview Apartments RENT,-1650.00,Checking,JANE-BOA-2026-09-000
+2026-09-04,Target,-53.57,Checking,JANE-BOA-2026-09-004
+2026-09-07,Amazon,-126.46,Checking,JANE-BOA-2026-09-005
+2026-09-10,Uber,-33.33,Checking,JANE-BOA-2026-09-006
+2026-09-13,Blue Bottle Coffee,-14.23,Checking,JANE-BOA-2026-09-007
+2026-09-15,Northstar Design Payroll,4050.00,Checking,JANE-BOA-2026-09-002
+2026-09-16,Bank of America ATM #001,-66.97,Checking,JANE-BOA-2026-09-008
+2026-09-19,Duke Energy,-135.93,Checking,JANE-BOA-2026-09-009
+2026-09-22,Spectrum Internet,-85.00,Checking,JANE-BOA-2026-09-010
+2026-09-25,T-Mobile,-92.00,Checking,JANE-BOA-2026-09-011
+2026-09-26,Whole Foods Market,-83.30,Checking,JANE-BOA-2026-09-003
+2026-09-28,Transfer to Savings,-450.00,Checking,JANE-BOA-2026-09-012

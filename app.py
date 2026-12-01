@@ -390,7 +390,10 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
         st.warning(str(error))
         st.info("Examples: " + " · ".join(questions.EXAMPLES))
         return
-    st.caption(st.session_state.get("routing_status", "Deterministic routing") + "; current filters independently validated on this rerun.")
+    routing_status = st.session_state.get("routing_status", "Deterministic routing")
+    if routing_status == "Deterministic routing":
+        routing_status = "Local AI router off; deterministic routing"
+    st.caption(routing_status + "; current filters independently validated on this rerun.")
     st.metric("Ask Compass result", format_money(answer.amount_cents))
     filters = f"Tool: {request.tool}; month: {request.month}; accounts: all imported accounts"
     if request.category is not None:

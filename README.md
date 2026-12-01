@@ -1176,4 +1176,91 @@ That's the product I'd build—and the proposition I'd take into user testing be
 - [ ] Test offline operation, deletion, and unexpected outbound requests.
 - [ ] Demonstrate the full Guess → Reveal → Confessional → Evidence → What If? loop.
 
-**Status:** proposal and execution README; no training, security audit, model benchmark, or consumer deployment has yet been demonstrated by this document.
+
+## Current implementation status
+
+This status reflects the `gate2all` integration branch as of December 1, 2026. The repository contains working code and tests; remaining items below are intentionally not presented as complete until their implementation, evidence, and review are finished.
+
+### Gate 1 — Trustworthy foundations
+
+Implemented and integrated:
+
+- Local Streamlit application with SQLite-backed storage.
+- Synthetic statement import, normalization, classification, corrections, duplicate detection, and deletion.
+- Deterministic integer-cent financial calculations for income, expenses, refunds, transfers, surplus, scenarios, and spending tools.
+- Source provenance, stable local record IDs, evidence rows, and immutable original transaction fields.
+- Initial approved tool contracts and constrained local Ollama routing.
+- Baseline model/evaluation materials, synthetic fixtures, privacy checks, and browser smoke infrastructure.
+- Accessible import, review, overview, chat, scenario, and evidence UI foundations.
+
+### Gate 2 — Vertical Slice
+
+Implemented or integrated on `gate2all`:
+
+- Dev 1 Gate 2 import/correction/duplicate/coverage work and supporting evidence artifacts.
+- Dev 2 deterministic financial tools, typed contracts, overview cards, period comparisons, and X-Ray/evidence infrastructure.
+- Dev 4 chart primitives, integrated demo, UX/runtime contributions, and browser verification artifacts from the merged Gate 2 branch.
+- Dev 3 end-to-end tool conversation tests with three synthetic questions and deterministic evidence traces.
+- Dev 3 synthetic SFT pipeline with 500 examples, schema validation, deterministic 80/10/10 splits, leakage checks, semantic near-duplicate warnings, and a Dev 2 review packet.
+- Combined arm64 test environment and merged-branch verification: **934 Python tests passed** on `gate2all`.
+
+Dev 3’s remaining Gate 2 work is primarily review/evidence work: the latest chat-safety UX changes on the `archisa` working tree need to be committed or merged into this branch, then Dev 2/cross-owner review and final sign-off must be recorded.
+
+### Remaining gates
+
+#### Gate 3 — Wrapped Alpha
+
+- Complete the reproducible LoRA/QLoRA fine-tuning run and save the adapter/checkpoint.
+- Lock train/validation/test evaluation data and run base-versus-tuned comparisons.
+- Integrate the seven-card Money Wrapped story.
+- Complete guessing, reveal, awards, receipts, charts, Confessional, What If?, and chat/story handoff.
+- Integrate the flying ceramic pig with accessibility and reduced-motion fallback.
+- Complete the full beta journey and cross-developer review.
+
+#### Gate 4 — Release candidate and research evidence
+
+- Run the locked final model benchmark, ablations, confidence intervals, and error taxonomy.
+- Complete financial golden-suite, grounding, import, privacy, offline, latency, RAM, and accessibility audits.
+- Run the fictional-data usability pilot and document limitations.
+- Fix all remaining P0/P1 issues, verify clean setup, and package the release demo.
+- Freeze model/configuration and produce reproducible benchmark artifacts.
+
+#### Final report and submission
+
+- Write and cross-review the ACL-style report.
+- Reproduce every table, figure, model result, formula, and limitation.
+- Include dataset provenance, model/configuration details, ethics, privacy, failures, and reproducibility instructions.
+
+### What is left to implement at this point?
+
+The largest remaining implementation items are the fine-tuned SLM checkpoint and the complete Wrapped product journey. Specifically:
+
+- The final LoRA/QLoRA training run and adapter export.
+- Base-versus-tuned evaluation on a locked held-out set.
+- Complete Wrapped story and cross-developer integration.
+- Final model/runtime hardening and consumer-device measurements.
+- Final usability, privacy, accessibility, and release-candidate evidence.
+- Formal reviewer sign-offs and PR/evidence packaging.
+
+### Synthetic bank and statement files
+
+All bank-like files in this repository are fictional synthetic fixtures. No real bank records should be committed.
+
+Primary app fixtures:
+
+- `fixtures/synthetic_checking_2026_Jan-Jun.csv`
+- `fixtures/synthetic_savings_2026_Jan-Jun.csv`
+- `fixtures/synthetic_ground_truth.csv`
+
+Browser-demo copies:
+
+- `docs/demo/synthetic_checking_2026_Jan-Jun.csv`
+- `docs/demo/synthetic_savings_2026_Jan-Jun.csv`
+
+Extended synthetic statement sets:
+
+- `scripts/synthetic_data/` — monthly statement fixtures used for broader synthetic coverage.
+- `scripts/synthetic_data_dev2/synthetic_bank_statements_dev2/` — Dev 2’s extended bank-statement fixtures.
+- `scripts/synthetic_data_dev4/` — Dev 4’s extended statement fixtures.
+
+The repository also includes `scripts/twenty_bank_statements.py`, which generates synthetic statements for development. These files are test data, not connected bank exports.

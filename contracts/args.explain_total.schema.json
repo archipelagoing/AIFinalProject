@@ -1,0 +1,16 @@
+{
+  "additionalProperties": false,
+  "description": "Arguments for explain_total: show the receipts behind an earlier result.\n\nExample: {\"result_id\": \"res_9b0d33e1aa42\"}\nThe ID must come from an earlier tool result; a made-up but well-formed ID\npasses validation here and then fails later with evidence_not_found.",
+  "properties": {
+    "result_id": {
+      "pattern": "^res_[0-9a-f]{12}$",
+      "title": "Result Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "result_id"
+  ],
+  "title": "ExplainTotalArgs",
+  "type": "object"
+}

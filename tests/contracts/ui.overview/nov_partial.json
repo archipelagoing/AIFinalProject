@@ -1,0 +1,70 @@
+{
+  "state": "ready",
+  "month": "2026-11",
+  "period": {
+    "start": "2026-11-01",
+    "end": "2026-12-01",
+    "label": "November 2026"
+  },
+  "result_id": "res_b4b5419ec866",
+  "spending_cents": 600,
+  "spending_label": "$6.00 spent",
+  "gross_expense_cents": 600,
+  "refunds_cents": 0,
+  "expense_count": 1,
+  "refund_count": 0,
+  "average_expense_cents": 600,
+  "evidence_ids": [
+    "T7"
+  ],
+  "cash_flow": {
+    "result_id": "res_0d9eb9d80578",
+    "income_cents": 0,
+    "spending_cents": 600,
+    "net_cents": -600,
+    "income_count": 0,
+    "excluded": []
+  },
+  "coverage": {
+    "status": "partial",
+    "text": "Nov 1 - Nov 4, 2026",
+    "covered_first_day": "2026-11-01",
+    "covered_last_day": "2026-11-04",
+    "accounts": [
+      "acct_synth_1"
+    ]
+  },
+  "excluded": [],
+  "excluded_text": "No items excluded from spending",
+  "merchants": [
+    {
+      "merchant": "Starbucks",
+      "spending_cents": 600,
+      "count": 1,
+      "expense_count": 1,
+      "refund_count": 0,
+      "average_expense_cents": 600,
+      "evidence_ids": [
+        "T7"
+      ],
+      "result_id": "res_484861a591f8"
+    }
+  ],
+  "merchants_truncated": false,
+  "categories": [
+    {
+      "category": "Coffee",
+      "spending_cents": 600,
+      "count": 1,
+      "expense_count": 1,
+      "refund_count": 0,
+      "average_expense_cents": 600,
+      "evidence_ids": [
+        "T7"
+      ],
+      "result_id": "res_db3e61a94839"
+    }
+  ],
+  "categories_truncated": false,
+  "transactions_truncated": false
+}

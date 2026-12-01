@@ -1,0 +1,62 @@
+{
+  "$defs": {
+    "DateRange": {
+      "additionalProperties": false,
+      "description": "A half-open period [start, end): start is included, end is NOT.\n\nSame rule as money.in_period and import_coverage. October 2026 is:\n    {\"start\": \"2026-10-01\", \"end\": \"2026-11-01\"}\nso a Nov 1 transaction belongs to November only and is never counted twice.",
+      "properties": {
+        "end": {
+          "description": "First day NOT included (exclusive), YYYY-MM-DD.",
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        },
+        "start": {
+          "description": "First day included, YYYY-MM-DD.",
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "DateRange",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Arguments for merchant_summary: spending per merchant in a period.\n\nExample: {\"period\": {\"start\": \"2026-10-01\", \"end\": \"2026-11-01\"}, \"top_n\": 5}",
+  "properties": {
+    "merchant": {
+      "anyOf": [
+        {
+          "maxLength": 80,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Only this merchant (exact clean name).",
+      "title": "Merchant"
+    },
+    "period": {
+      "$ref": "#/$defs/DateRange"
+    },
+    "top_n": {
+      "default": 10,
+      "maximum": 50,
+      "minimum": 1,
+      "title": "Top N",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "period"
+  ],
+  "title": "MerchantSummaryArgs",
+  "type": "object"
+}

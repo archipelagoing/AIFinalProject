@@ -1,0 +1,14 @@
+{
+  "error": "invalid_tool_arguments",
+  "tool": "net_cash_flow",
+  "message": "Arguments for net_cash_flow failed validation (1 problem).",
+  "details": [
+    {
+      "loc": [
+        "currency"
+      ],
+      "msg": "Extra inputs are not permitted",
+      "input": "EUR"
+    }
+  ]
+}

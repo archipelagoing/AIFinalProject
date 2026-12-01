@@ -1,0 +1,64 @@
+{
+  "state": "ready",
+  "key": "category:Coffee",
+  "label": "Coffee (category), October 2026",
+  "result_id": "res_599af2a2ae9f",
+  "measure": "spending",
+  "headline_cents": 1200,
+  "headline_text": "$12.00",
+  "included": [
+    {
+      "id": "T1",
+      "date": "2026-10-03",
+      "description": "STARBUCKS #1234",
+      "merchant": "Starbucks",
+      "category": "Coffee",
+      "category_text": "Coffee",
+      "type": "expense",
+      "amount_cents": -575,
+      "display_cents": 575,
+      "display_text": "$5.75",
+      "corrected": false
+    },
+    {
+      "id": "T2",
+      "date": "2026-10-10",
+      "description": "STARBUCKS #0987",
+      "merchant": "Starbucks",
+      "category": "Coffee",
+      "category_text": "Coffee",
+      "type": "expense",
+      "amount_cents": -625,
+      "display_cents": 625,
+      "display_text": "$6.25",
+      "corrected": false
+    }
+  ],
+  "included_count": 2,
+  "page": {
+    "page": 1,
+    "page_size": 50,
+    "pages": 1
+  },
+  "excluded": [],
+  "excluded_count": 0,
+  "excluded_text": "None",
+  "coverage": {
+    "status": "complete",
+    "text": "Oct 1 - Oct 31, 2026",
+    "covered_first_day": "2026-10-01",
+    "covered_last_day": "2026-10-31",
+    "accounts": [
+      "acct_synth_1"
+    ]
+  },
+  "reconciliation": {
+    "sum_included_cents": 1200,
+    "headline_cents": 1200,
+    "matches": true,
+    "text": "Included rows add up to $12.00"
+  },
+  "stale": false,
+  "changed_rows": [],
+  "error": null
+}

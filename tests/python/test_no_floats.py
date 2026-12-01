@@ -36,6 +36,8 @@ MONEY_FILES = [
     "compass/overview.py",         # ticket 5: the overview card's data and its formatting
     "compass/periods.py",          # ticket 6: deltas, percent change and period rules
     "compass/xray.py",             # ticket 7: X-Ray breakdown, reconciliation and display amounts
+    "compass/ui_contracts.py",     # ticket 8: models for every UI-facing money field
+    "compass/record_contracts.py", # ticket 8: records the contract fixtures (cents only)
 ]
 # Each path is checked by test_no_floats_in_money_code below (one test per file).
 

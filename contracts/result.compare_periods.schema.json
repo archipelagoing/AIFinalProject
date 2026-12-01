@@ -1,0 +1,278 @@
+{
+  "$defs": {
+    "Coverage": {
+      "additionalProperties": false,
+      "description": "How much of the requested period the imported data actually covers.\n\nWithout this, a half-loaded November would look like a cheap November.\nExample for October with data loaded Oct 1 - Nov 4:\n    requested=Oct 1..Nov 1, covered_start=2026-10-01, covered_end=2026-11-05, complete=True\nSame data, asking about November:\n    requested=Nov 1..Dec 1, covered_start=2026-10-01, covered_end=2026-11-05, complete=False",
+      "properties": {
+        "complete": {
+          "title": "Complete",
+          "type": "boolean"
+        },
+        "covered_end": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Covered End"
+        },
+        "covered_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Covered Start"
+        },
+        "requested": {
+          "$ref": "#/$defs/DateRange"
+        }
+      },
+      "required": [
+        "requested",
+        "covered_start",
+        "covered_end",
+        "complete"
+      ],
+      "title": "Coverage",
+      "type": "object"
+    },
+    "DateRange": {
+      "additionalProperties": false,
+      "description": "A half-open period [start, end): start is included, end is NOT.\n\nSame rule as money.in_period and import_coverage. October 2026 is:\n    {\"start\": \"2026-10-01\", \"end\": \"2026-11-01\"}\nso a Nov 1 transaction belongs to November only and is never counted twice.",
+      "properties": {
+        "end": {
+          "description": "First day NOT included (exclusive), YYYY-MM-DD.",
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        },
+        "start": {
+          "description": "First day included, YYYY-MM-DD.",
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "DateRange",
+      "type": "object"
+    },
+    "Exclusion": {
+      "additionalProperties": false,
+      "description": "One transaction left out of a total, and why.\n\nTotals must disclose what they left out, so the UI / X-Ray panel can show\n\"1 transfer ($200.00) not counted\".\nExample: Exclusion(transaction_id=\"T5\", reason=\"transfer\")",
+      "properties": {
+        "reason": {
+          "enum": [
+            "income",
+            "transfer",
+            "unknown"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "transaction_id": {
+          "minLength": 1,
+          "title": "Transaction Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "transaction_id",
+        "reason"
+      ],
+      "title": "Exclusion",
+      "type": "object"
+    },
+    "PeriodValue": {
+      "additionalProperties": false,
+      "description": "Ticket 6. One period inside a comparison: its spending total, status and receipts.\n\nExample - Coffee in October (fixture):\n    period=Oct 1..Nov 1, status=\"full\", total_cents=1200,\n    source_result_id=\"res_...\" (the category_summary result behind the number),\n    evidence_ids=(\"T1\", \"T2\"), excluded=(), coverage=<complete=True>\nExample - everything in September (no import covers it):\n    status=\"missing\", total_cents=None, source_result_id=None, evidence_ids=()",
+      "properties": {
+        "coverage": {
+          "$ref": "#/$defs/Coverage"
+        },
+        "evidence_ids": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "excluded": {
+          "items": {
+            "$ref": "#/$defs/Exclusion"
+          },
+          "title": "Excluded",
+          "type": "array"
+        },
+        "period": {
+          "$ref": "#/$defs/DateRange"
+        },
+        "source_result_id": {
+          "anyOf": [
+            {
+              "pattern": "^res_[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source Result Id"
+        },
+        "status": {
+          "enum": [
+            "full",
+            "partial",
+            "unknown",
+            "missing"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "total_cents": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Total Cents"
+        }
+      },
+      "required": [
+        "period",
+        "status",
+        "total_cents",
+        "source_result_id",
+        "evidence_ids",
+        "excluded",
+        "coverage"
+      ],
+      "title": "PeriodValue",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Ticket 6. Result of compare_periods.\n\nCoffee, October vs November (data only to Nov 4):\n    a.total_cents=1200 (full), b.total_cents=600 (partial)\n    delta_cents=-600, pct_change=\"-50.0\", warnings=(\"partial_period\",)\nEverything, September vs October (no import for September):\n    a.total_cents=None (missing), b.total_cents=3700\n    delta_cents=None, pct_change=None, warnings=(\"missing_period\",)",
+  "properties": {
+    "a": {
+      "$ref": "#/$defs/PeriodValue"
+    },
+    "b": {
+      "$ref": "#/$defs/PeriodValue"
+    },
+    "delta_cents": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Delta Cents"
+    },
+    "evidence_ids": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Evidence Ids",
+      "type": "array"
+    },
+    "excluded": {
+      "items": {
+        "$ref": "#/$defs/Exclusion"
+      },
+      "title": "Excluded",
+      "type": "array"
+    },
+    "name": {
+      "anyOf": [
+        {
+          "maxLength": 80,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Name"
+    },
+    "pct_change": {
+      "anyOf": [
+        {
+          "pattern": "^-?[0-9]+\\.[0-9]$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Pct Change"
+    },
+    "result_id": {
+      "pattern": "^res_[0-9a-f]{12}$",
+      "title": "Result Id",
+      "type": "string"
+    },
+    "scope": {
+      "enum": [
+        "all",
+        "category",
+        "merchant"
+      ],
+      "title": "Scope",
+      "type": "string"
+    },
+    "tool": {
+      "const": "compare_periods",
+      "title": "Tool",
+      "type": "string"
+    },
+    "warnings": {
+      "items": {
+        "enum": [
+          "missing_period",
+          "partial_period",
+          "unverified_period",
+          "no_baseline"
+        ],
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "result_id",
+    "tool",
+    "scope",
+    "name",
+    "a",
+    "b",
+    "delta_cents",
+    "pct_change",
+    "warnings",
+    "evidence_ids",
+    "excluded"
+  ],
+  "title": "CompareResult",
+  "type": "object"
+}

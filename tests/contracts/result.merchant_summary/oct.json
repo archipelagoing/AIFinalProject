@@ -1,0 +1,70 @@
+{
+  "result_id": "res_4174322aefd0",
+  "tool": "merchant_summary",
+  "period": {
+    "start": "2026-10-01",
+    "end": "2026-11-01"
+  },
+  "total_spending_cents": 3700,
+  "lines": [
+    {
+      "key": "Amazon",
+      "spending_cents": 2500,
+      "count": 2,
+      "evidence_ids": [
+        "T3",
+        "T4"
+      ],
+      "gross_expense_cents": 4000,
+      "refunds_cents": 1500,
+      "expense_count": 1,
+      "refund_count": 1,
+      "average_expense_cents": 4000
+    },
+    {
+      "key": "Starbucks",
+      "spending_cents": 1200,
+      "count": 2,
+      "evidence_ids": [
+        "T1",
+        "T2"
+      ],
+      "gross_expense_cents": 1200,
+      "refunds_cents": 0,
+      "expense_count": 2,
+      "refund_count": 0,
+      "average_expense_cents": 600
+    }
+  ],
+  "lines_truncated": false,
+  "evidence_ids": [
+    "T1",
+    "T2",
+    "T3",
+    "T4"
+  ],
+  "excluded": [
+    {
+      "transaction_id": "T5",
+      "reason": "transfer"
+    },
+    {
+      "transaction_id": "T6",
+      "reason": "income"
+    }
+  ],
+  "coverage": {
+    "requested": {
+      "start": "2026-10-01",
+      "end": "2026-11-01"
+    },
+    "covered_start": "2026-10-01",
+    "covered_end": "2026-11-05",
+    "complete": true
+  },
+  "gross_expense_cents": 5200,
+  "refunds_cents": 1500,
+  "expense_count": 3,
+  "refund_count": 1,
+  "average_expense_cents": 1733
+}

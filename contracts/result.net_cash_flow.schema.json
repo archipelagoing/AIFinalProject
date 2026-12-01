@@ -1,0 +1,165 @@
+{
+  "$defs": {
+    "Coverage": {
+      "additionalProperties": false,
+      "description": "How much of the requested period the imported data actually covers.\n\nWithout this, a half-loaded November would look like a cheap November.\nExample for October with data loaded Oct 1 - Nov 4:\n    requested=Oct 1..Nov 1, covered_start=2026-10-01, covered_end=2026-11-05, complete=True\nSame data, asking about November:\n    requested=Nov 1..Dec 1, covered_start=2026-10-01, covered_end=2026-11-05, complete=False",
+      "properties": {
+        "complete": {
+          "title": "Complete",
+          "type": "boolean"
+        },
+        "covered_end": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Covered End"
+        },
+        "covered_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Covered Start"
+        },
+        "requested": {
+          "$ref": "#/$defs/DateRange"
+        }
+      },
+      "required": [
+        "requested",
+        "covered_start",
+        "covered_end",
+        "complete"
+      ],
+      "title": "Coverage",
+      "type": "object"
+    },
+    "DateRange": {
+      "additionalProperties": false,
+      "description": "A half-open period [start, end): start is included, end is NOT.\n\nSame rule as money.in_period and import_coverage. October 2026 is:\n    {\"start\": \"2026-10-01\", \"end\": \"2026-11-01\"}\nso a Nov 1 transaction belongs to November only and is never counted twice.",
+      "properties": {
+        "end": {
+          "description": "First day NOT included (exclusive), YYYY-MM-DD.",
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        },
+        "start": {
+          "description": "First day included, YYYY-MM-DD.",
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "DateRange",
+      "type": "object"
+    },
+    "Exclusion": {
+      "additionalProperties": false,
+      "description": "One transaction left out of a total, and why.\n\nTotals must disclose what they left out, so the UI / X-Ray panel can show\n\"1 transfer ($200.00) not counted\".\nExample: Exclusion(transaction_id=\"T5\", reason=\"transfer\")",
+      "properties": {
+        "reason": {
+          "enum": [
+            "income",
+            "transfer",
+            "unknown"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "transaction_id": {
+          "minLength": 1,
+          "title": "Transaction Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "transaction_id",
+        "reason"
+      ],
+      "title": "Exclusion",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Ticket 4. Result of net_cash_flow: net RECORDED cash flow for a period.\n\nExample for October:\n    income_cents   = 200000        T6 paycheck\n    spending_cents = 3700          T1..T4 (expenses net of the T4 refund)\n    net_cents      = 196300        income - spending   ($1,963.00)\n    evidence_ids   = (T1, T2, T3, T4, T6)\n    excluded       = (T5 transfer,)\n\n\"Recorded\" = only what was imported. Nothing is estimated for missing days, so the\nUI must show `coverage`: November with data only to Nov 4 has net_cents=-600 and\ncoverage.complete=False - a partial month, not a month where you lost $6.",
+  "properties": {
+    "coverage": {
+      "$ref": "#/$defs/Coverage"
+    },
+    "evidence_ids": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Evidence Ids",
+      "type": "array"
+    },
+    "excluded": {
+      "items": {
+        "$ref": "#/$defs/Exclusion"
+      },
+      "title": "Excluded",
+      "type": "array"
+    },
+    "income_cents": {
+      "title": "Income Cents",
+      "type": "integer"
+    },
+    "income_count": {
+      "minimum": 0,
+      "title": "Income Count",
+      "type": "integer"
+    },
+    "net_cents": {
+      "title": "Net Cents",
+      "type": "integer"
+    },
+    "period": {
+      "$ref": "#/$defs/DateRange"
+    },
+    "result_id": {
+      "pattern": "^res_[0-9a-f]{12}$",
+      "title": "Result Id",
+      "type": "string"
+    },
+    "spending_cents": {
+      "title": "Spending Cents",
+      "type": "integer"
+    },
+    "tool": {
+      "const": "net_cash_flow",
+      "title": "Tool",
+      "type": "string"
+    }
+  },
+  "required": [
+    "result_id",
+    "tool",
+    "period",
+    "income_cents",
+    "spending_cents",
+    "net_cents",
+    "income_count",
+    "evidence_ids",
+    "excluded",
+    "coverage"
+  ],
+  "title": "NetCashFlowResult",
+  "type": "object"
+}

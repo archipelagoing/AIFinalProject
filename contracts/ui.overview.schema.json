@@ -1,0 +1,475 @@
+{
+  "$defs": {
+    "CashFlowBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "excluded": {
+          "items": {
+            "$ref": "#/$defs/ExclusionRef"
+          },
+          "title": "Excluded",
+          "type": "array"
+        },
+        "income_cents": {
+          "title": "Income Cents",
+          "type": "integer"
+        },
+        "income_count": {
+          "minimum": 0,
+          "title": "Income Count",
+          "type": "integer"
+        },
+        "net_cents": {
+          "title": "Net Cents",
+          "type": "integer"
+        },
+        "result_id": {
+          "pattern": "^res_[0-9a-f]{12}$",
+          "title": "Result Id",
+          "type": "string"
+        },
+        "spending_cents": {
+          "title": "Spending Cents",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "result_id",
+        "income_cents",
+        "spending_cents",
+        "net_cents",
+        "income_count",
+        "excluded"
+      ],
+      "title": "CashFlowBlock",
+      "type": "object"
+    },
+    "CategoryLine": {
+      "additionalProperties": false,
+      "properties": {
+        "average_expense_cents": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Average Expense Cents"
+        },
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "evidence_ids": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "expense_count": {
+          "minimum": 0,
+          "title": "Expense Count",
+          "type": "integer"
+        },
+        "refund_count": {
+          "minimum": 0,
+          "title": "Refund Count",
+          "type": "integer"
+        },
+        "result_id": {
+          "anyOf": [
+            {
+              "pattern": "^res_[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Result Id"
+        },
+        "spending_cents": {
+          "title": "Spending Cents",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "spending_cents",
+        "count",
+        "expense_count",
+        "refund_count",
+        "average_expense_cents",
+        "evidence_ids",
+        "result_id",
+        "category"
+      ],
+      "title": "CategoryLine",
+      "type": "object"
+    },
+    "ExclusionRef": {
+      "additionalProperties": false,
+      "description": "{\"transaction_id\": \"T5\", \"reason\": \"transfer\"}",
+      "properties": {
+        "reason": {
+          "enum": [
+            "income",
+            "transfer",
+            "unknown"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "transaction_id": {
+          "minLength": 1,
+          "title": "Transaction Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "transaction_id",
+        "reason"
+      ],
+      "title": "ExclusionRef",
+      "type": "object"
+    },
+    "LabeledPeriod": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "start": {
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "label"
+      ],
+      "title": "LabeledPeriod",
+      "type": "object"
+    },
+    "MerchantLine": {
+      "additionalProperties": false,
+      "properties": {
+        "average_expense_cents": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Average Expense Cents"
+        },
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "evidence_ids": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "expense_count": {
+          "minimum": 0,
+          "title": "Expense Count",
+          "type": "integer"
+        },
+        "merchant": {
+          "title": "Merchant",
+          "type": "string"
+        },
+        "refund_count": {
+          "minimum": 0,
+          "title": "Refund Count",
+          "type": "integer"
+        },
+        "result_id": {
+          "anyOf": [
+            {
+              "pattern": "^res_[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Result Id"
+        },
+        "spending_cents": {
+          "title": "Spending Cents",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "spending_cents",
+        "count",
+        "expense_count",
+        "refund_count",
+        "average_expense_cents",
+        "evidence_ids",
+        "result_id",
+        "merchant"
+      ],
+      "title": "MerchantLine",
+      "type": "object"
+    },
+    "OverviewExcluded": {
+      "additionalProperties": false,
+      "properties": {
+        "amount_cents": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Amount Cents"
+        },
+        "reason": {
+          "enum": [
+            "income",
+            "transfer",
+            "unknown"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "transaction_id": {
+          "minLength": 1,
+          "title": "Transaction Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "transaction_id",
+        "reason",
+        "amount_cents"
+      ],
+      "title": "OverviewExcluded",
+      "type": "object"
+    },
+    "UICoverage": {
+      "additionalProperties": false,
+      "description": "overview._coverage(): what the card/panel says about how complete the data is.",
+      "properties": {
+        "accounts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Accounts",
+          "type": "array"
+        },
+        "covered_first_day": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Covered First Day"
+        },
+        "covered_last_day": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Covered Last Day"
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "partial",
+            "unknown"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "text",
+        "covered_first_day",
+        "covered_last_day",
+        "accounts"
+      ],
+      "title": "UICoverage",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "compass.overview.build_overview(con, \"2026-10\").",
+  "properties": {
+    "average_expense_cents": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Average Expense Cents"
+    },
+    "cash_flow": {
+      "$ref": "#/$defs/CashFlowBlock"
+    },
+    "categories": {
+      "items": {
+        "$ref": "#/$defs/CategoryLine"
+      },
+      "title": "Categories",
+      "type": "array"
+    },
+    "categories_truncated": {
+      "title": "Categories Truncated",
+      "type": "boolean"
+    },
+    "coverage": {
+      "$ref": "#/$defs/UICoverage"
+    },
+    "evidence_ids": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Evidence Ids",
+      "type": "array"
+    },
+    "excluded": {
+      "items": {
+        "$ref": "#/$defs/OverviewExcluded"
+      },
+      "title": "Excluded",
+      "type": "array"
+    },
+    "excluded_text": {
+      "title": "Excluded Text",
+      "type": "string"
+    },
+    "expense_count": {
+      "minimum": 0,
+      "title": "Expense Count",
+      "type": "integer"
+    },
+    "gross_expense_cents": {
+      "title": "Gross Expense Cents",
+      "type": "integer"
+    },
+    "merchants": {
+      "items": {
+        "$ref": "#/$defs/MerchantLine"
+      },
+      "title": "Merchants",
+      "type": "array"
+    },
+    "merchants_truncated": {
+      "title": "Merchants Truncated",
+      "type": "boolean"
+    },
+    "month": {
+      "title": "Month",
+      "type": "string"
+    },
+    "period": {
+      "$ref": "#/$defs/LabeledPeriod"
+    },
+    "refund_count": {
+      "minimum": 0,
+      "title": "Refund Count",
+      "type": "integer"
+    },
+    "refunds_cents": {
+      "title": "Refunds Cents",
+      "type": "integer"
+    },
+    "result_id": {
+      "pattern": "^res_[0-9a-f]{12}$",
+      "title": "Result Id",
+      "type": "string"
+    },
+    "spending_cents": {
+      "title": "Spending Cents",
+      "type": "integer"
+    },
+    "spending_label": {
+      "title": "Spending Label",
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "ready",
+        "empty"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "transactions_truncated": {
+      "title": "Transactions Truncated",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "state",
+    "month",
+    "period",
+    "result_id",
+    "spending_cents",
+    "spending_label",
+    "gross_expense_cents",
+    "refunds_cents",
+    "expense_count",
+    "refund_count",
+    "average_expense_cents",
+    "evidence_ids",
+    "cash_flow",
+    "coverage",
+    "excluded",
+    "excluded_text",
+    "merchants",
+    "merchants_truncated",
+    "categories",
+    "categories_truncated",
+    "transactions_truncated"
+  ],
+  "title": "OverviewResult",
+  "type": "object"
+}

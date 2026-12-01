@@ -1,0 +1,21 @@
+{
+  "result_id": "res_f91b9f140ef3",
+  "tool": "explain_total",
+  "evidence_ids": [
+    "T1",
+    "T2",
+    "T3",
+    "T4"
+  ],
+  "excluded": [
+    {
+      "transaction_id": "T5",
+      "reason": "transfer"
+    },
+    {
+      "transaction_id": "T6",
+      "reason": "income"
+    }
+  ],
+  "included_sum_cents": -3700
+}

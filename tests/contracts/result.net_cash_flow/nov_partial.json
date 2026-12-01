@@ -1,0 +1,25 @@
+{
+  "result_id": "res_0d9eb9d80578",
+  "tool": "net_cash_flow",
+  "period": {
+    "start": "2026-11-01",
+    "end": "2026-12-01"
+  },
+  "income_cents": 0,
+  "spending_cents": 600,
+  "net_cents": -600,
+  "income_count": 0,
+  "evidence_ids": [
+    "T7"
+  ],
+  "excluded": [],
+  "coverage": {
+    "requested": {
+      "start": "2026-11-01",
+      "end": "2026-12-01"
+    },
+    "covered_start": "2026-10-01",
+    "covered_end": "2026-11-05",
+    "complete": false
+  }
+}

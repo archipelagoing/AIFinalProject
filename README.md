@@ -1,6 +1,6 @@
 # compass
 
-> **Repository navigation:** [File guide](REPOSITORY_GUIDE.md) · [96-ticket engineering plan](COMPASS_ENGINEERING_PLAN.md) · [Candidate coverage matrix](COMPASS_COVERAGE_MATRIX.csv) · [Run the existing prototype](#run-the-local-python-foundation) · [Historical release evidence](archive/alpha-0.1/README.md).
+> **Repository navigation:** [File guide](REPOSITORY_GUIDE.md) · [96-ticket engineering plan](COMPASS_ENGINEERING_PLAN.md) · [Candidate coverage matrix](COMPASS_COVERAGE_MATRIX.csv) · [Dev 4 UX handoff decisions](docs/DEV4_UX_DECISIONS.md) · [Run the existing prototype](#run-the-local-python-foundation) · [Historical release evidence](archive/alpha-0.1/README.md).
 
 > **Implemented vs proposed:** The checked-in app is the local CSV/SQLite/Streamlit foundation: import/review, exact summaries, five deterministic question tools, rent scenarios and confirmed deletion. The fine-tuned SLM, PDF ingestion, new branded Wrapped/chat experience and benchmark targets in this product specification are planned work, not current capabilities. Tickets remain unverified until their acceptance evidence exists.
 

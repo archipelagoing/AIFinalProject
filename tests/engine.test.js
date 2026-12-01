@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { emptyState, parseMoney, parseCSV, importCSV, summarize, classify, effective, correctTransaction, calculateScenario, rentCandidates, askQuestion, getIncome, getExpenses, getCategorySpending, getLargestExpenses, getSurplus } from '../docs/engine.js';
-import { loadState, saveState, clearState, STORAGE_KEY } from '../docs/storage.js';
+import { loadState, saveState, clearState, STORAGE_KEY, WRAPPED_PROGRESS_KEY, loadWrappedProgress, saveWrappedProgress } from '../docs/storage.js';
+import { describeToolError } from '../docs/tool-errors.js';
 const fixture = name => readFile(new URL(`../fixtures/${name}`, import.meta.url), 'utf8');
 const checking = await fixture('synthetic_checking_2026_Jan-Jun.csv');
 const savings = await fixture('synthetic_savings_2026_Jan-Jun.csv');
@@ -10,6 +11,25 @@ const expected = JSON.parse(await fixture('expected_monthly_totals.json'));
 const truth = parseCSV(await fixture('synthetic_ground_truth.csv')).slice(1);
 const checkingState = (await importCSV(emptyState(), checking, 'checking.csv')).state;
 const state = (await importCSV(checkingState, savings, 'savings.csv')).state;
+
+test('tool failure presentation branches on stable error codes and field locations', () => {
+  const invalid = describeToolError({ envelope: {
+    error: 'invalid_tool_arguments', tool: 'get_transactions',
+    message: 'Provider-specific wording may change',
+    details: [{ loc: ['period', 'end'], msg: 'also unstable', input: 'secret value' }]
+  } });
+  assert.equal(invalid.code, 'invalid_tool_arguments');
+  assert.deepEqual(invalid.locations, ['period → end']);
+  assert.match(invalid.message, /get_transactions/);
+  assert.doesNotMatch(JSON.stringify(invalid), /secret value|Provider-specific/);
+
+  assert.equal(describeToolError({ error: 'unknown_tool' }).code, 'unknown_tool');
+  const missing = describeToolError({ error: 'evidence_not_found' });
+  assert.equal(missing.code, 'evidence_not_found');
+  assert.match(missing.message, /cannot confirm the amount/);
+  assert.match(missing.recovery, /No amount is shown/);
+  assert.equal(describeToolError(new Error('unsupported question')).code, 'calculation_error');
+});
 const header = 'date,description,amount,account,transaction_id\n';
 
 test('money parsing is exact, signed, and rejects ambiguous and unsafe values', () => {
@@ -157,6 +177,18 @@ test('browser persistence failure leaves previous state intact', () => {
   const storage = { getItem: () => saved, setItem: () => { throw new Error('quota exceeded'); } };
   const next = correctTransaction(state, state.transactions[0].id, 'expense', 'Rent');
   assert.throws(() => saveState(storage, next)); assert.deepEqual(loadState(storage), state);
+});
+test('Wrapped story progress resumes by month and clear removes it with Compass data', () => {
+  const data = new Map();
+  const storage = { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: k => data.delete(k) };
+  assert.equal(loadWrappedProgress(storage, '2026-05'), 0);
+  saveWrappedProgress(storage, '2026-05', 2);
+  assert.equal(loadWrappedProgress(storage, '2026-05'), 2);
+  assert.equal(loadWrappedProgress(storage, '2026-06'), 0);
+  assert.throws(() => saveWrappedProgress(storage, '2026-05', 4));
+  clearState(storage);
+  assert.equal(data.has(WRAPPED_PROGRESS_KEY), false);
+  assert.equal(loadWrappedProgress(storage, '2026-05'), 0);
 });
 test('published demo copies match source data and production modules cannot read test oracles', async () => {
   for (const name of ['synthetic_checking_2026_Jan-Jun.csv', 'synthetic_savings_2026_Jan-Jun.csv']) assert.equal(await readFile(new URL(`../docs/demo/${name}`, import.meta.url), 'utf8'), await fixture(name));

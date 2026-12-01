@@ -37,6 +37,11 @@
 #     allowed top_n, so it shares that tool's result_id, evidence and validation.
 #   - merchant_summary / category_summary results now also carry expense_count, refund_count,
 #     gross_expense_cents, refunds_cents and average_expense_cents (filled in compass/spending.py).
+#
+# TICKET 6 CHANGES (CMP-1114-D2-01) - marked "Ticket 6" below:
+#   - compare_periods(con, a_start, a_end, b_start, b_end, scope=..., name=...): new tool function.
+#   - category_trend(con, category, end_month, months=6): new tool function.
+#   Both added to TOOL_FUNCTIONS (after net_cash_flow), so the model can call them too.
 
 from __future__ import annotations
 # Type hints are stored as text, so "TransactionsResult | dict" works on any Python 3.11+.
@@ -62,11 +67,13 @@ from compass.evidence import call_tool
 from compass.tool_contracts import (
     ERROR_INVALID_ARGS,
     SUMMARY_MAX_TOP_N,     # Ticket 4: category_totals asks for every line allowed (50)
+    CompareResult,         # Ticket 6
     ExplainResult,
     NetCashFlowResult,     # Ticket 4
     SummaryResult,
     ToolError,
     TransactionsResult,
+    TrendResult,           # Ticket 6
     error_envelope,
     is_error,
 )
@@ -206,12 +213,51 @@ def category_totals(con: sqlite3.Connection, start: date | str, end: date | str)
     return category_summary(con, start, end, top_n=SUMMARY_MAX_TOP_N)
 
 
+def compare_periods(con: sqlite3.Connection,
+                    a_start: date | str, a_end: date | str,
+                    b_start: date | str, b_end: date | str, *,
+                    scope: str = "all", name: str | None = None) -> CompareResult:
+    """Ticket 6. Spending in period a (baseline) vs period b. delta_cents = b - a.
+
+        compare_periods(con, date(2026, 10, 1), date(2026, 11, 1),
+                        date(2026, 11, 1), date(2026, 12, 1), scope="category", name="Coffee")
+            -> CompareResult(a.total_cents=1200, b.total_cents=600, delta_cents=-600,
+                             pct_change="-50.0", warnings=("partial_period",))
+        compare_periods(con, "2026-09-01", "2026-10-01", "2026-10-01", "2026-11-01")
+            -> a.total_cents=None (missing), delta_cents=None, warnings=("missing_period",)
+        compare_periods(con, ..., scope="category")          (no name)
+            -> ToolError: invalid_tool_arguments
+    """
+    return _call(con, "compare_periods", {
+        "scope": scope, "name": name,
+        "a": {"start": a_start, "end": a_end},
+        "b": {"start": b_start, "end": b_end},
+    })
+
+
+def category_trend(con: sqlite3.Connection, category: str, end_month: date | str,
+                   months: int = 6) -> TrendResult:
+    """Ticket 6. One category's spending per calendar month, oldest first, ending at end_month.
+
+        category_trend(con, "Coffee", date(2026, 11, 1), months=3)
+            -> series 2026-09 None (missing), 2026-10 1200 (full), 2026-11 600 (partial);
+               warnings ("missing_period", "partial_period")
+        category_trend(con, "Coffee", "2026-11-04")
+            -> ToolError: invalid_tool_arguments (end_month must be the first of a month)
+    """
+    return _call(con, "category_trend", {
+        "category": category, "end_month": end_month, "months": months,
+    })
+
+
 TOOL_FUNCTIONS: dict[str, Callable[..., Any]] = {
     "get_transactions": get_transactions,
     "merchant_summary": merchant_summary,
     "category_summary": category_summary,
     "explain_total": explain_total,
     "net_cash_flow": net_cash_flow,       # Ticket 4
+    "compare_periods": compare_periods,   # Ticket 6
+    "category_trend": category_trend,     # Ticket 6
 }
 # category_totals is deliberately NOT here: it is an app helper, not a model tool
 # (the model gets the same answer from category_summary).

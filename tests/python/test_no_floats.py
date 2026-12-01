@@ -8,6 +8,7 @@
 #   Change for CMP-1112-D2-04: two files added to MONEY_FILES (marked "ticket 3" below).
 #   Change for CMP-1112-D2-03 (ticket 4): compass/spending.py added to MONEY_FILES.
 #   Change for CMP-1112-D2-05 (ticket 5): compass/overview.py added to MONEY_FILES.
+#   Change for CMP-1114-D2-01 (ticket 6): compass/periods.py added to MONEY_FILES.
 #   Nothing else in ticket 1's guard is changed, so ticket 1's tests behave exactly as before.
 #   Why the new files belong here: tool_contracts.py defines every money field the model sees,
 #   and evidence.py sums amounts for explain_total - a float in either would break
@@ -33,6 +34,7 @@ MONEY_FILES = [
     "compass/tools.py",            # ticket 3: public Python functions that return money results
     "compass/spending.py",         # ticket 4: every spending total, count and average
     "compass/overview.py",         # ticket 5: the overview card's data and its formatting
+    "compass/periods.py",          # ticket 6: deltas, percent change and period rules
 ]
 # Each path is checked by test_no_floats_in_money_code below (one test per file).
 

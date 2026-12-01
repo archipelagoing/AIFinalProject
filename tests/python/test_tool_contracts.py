@@ -8,6 +8,9 @@
 #   Ticket 4 change: the new net_cash_flow tool is added to VALID_CALLS and
 #   EXPECTED_ARGS_CLASS (marked "Ticket 4"), so every registry / JSON Schema test below
 #   now also covers it. No ticket 3 assertion was removed or weakened.
+#   Ticket 6 change (CMP-1114-D2-01): compare_periods and category_trend are added to
+#   VALID_CALLS and EXPECTED_ARGS_CLASS (marked "Ticket 6") - same reason. Their own rules
+#   (scope/name, overlap, end_month, months) are tested in tests/python/test_compare_periods.py.
 #   Tests:     compass/tool_contracts.py
 #   Uses:      compass/contracts.py (TransactionType, to check exclusion reasons stay in sync)
 #   Runs with: the repo's pytest setup in pyproject.toml (testpaths = tests/python,
@@ -44,6 +47,8 @@ from compass.tool_contracts import (
     RESULT_ID_PATTERN,
     TOOLS,
     CategorySummaryArgs,
+    CategoryTrendArgs,    # Ticket 6
+    ComparePeriodsArgs,   # Ticket 6
     DateRange,
     ExclusionReason,
     ExplainTotalArgs,
@@ -67,6 +72,8 @@ VALID_CALLS = {
     "category_summary": {"period": OCT},
     "explain_total": {"result_id": "res_0123456789ab"},
     "net_cash_flow": {"period": OCT},                     # Ticket 4
+    "compare_periods": {"a": {"start": "2026-09-01", "end": "2026-10-01"}, "b": OCT},   # Ticket 6
+    "category_trend": {"category": "Coffee", "end_month": "2026-11-01"},              # Ticket 6
 }
 # The smallest valid call for each tool. Tests add one bad thing to these,
 # so each failure has exactly one cause.
@@ -77,6 +84,8 @@ EXPECTED_ARGS_CLASS = {
     "category_summary": CategorySummaryArgs,
     "explain_total": ExplainTotalArgs,
     "net_cash_flow": NetCashFlowArgs,                     # Ticket 4
+    "compare_periods": ComparePeriodsArgs,                # Ticket 6
+    "category_trend": CategoryTrendArgs,                  # Ticket 6
 }
 
 

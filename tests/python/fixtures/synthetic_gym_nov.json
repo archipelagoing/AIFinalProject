@@ -1,0 +1,31 @@
+{
+  "description": "Extra synthetic fixture for CMP-1114-D2-01 (ticket 6): one Gym purchase in November only, for the zero-baseline comparison. Seeded ON TOP of synthetic_oct.json. Not real bank data.",
+  "_notes": {
+    "why_this_block": "JSON can't hold comments, so explanations live here. compass/seed_synthetic.py ignores this block.",
+    "why_a_second_file": "The shared T1-T7 fixture stays exactly as tickets 1-5 tested it. Only the zero-baseline tests load this file too.",
+    "how_to_seed": "seed(con, load_fixture(GYM_FIXTURE), allow_other_data=True). allow_other_data is needed because the October import is already in the database; that safety check exists to keep synthetic rows out of REAL data, which is not the case here.",
+    "coverage": "2026-11-01 to 2026-11-05 (exclusive), the same days the October import already covers, so November stays PARTIAL and the coverage edges do not change.",
+    "amounts": "Whole cents. -3000 means $30.00 spent.",
+    "expected_results": {
+      "gym_october_cents": "0: October is fully covered and has no Gym rows, so this is a KNOWN zero, not missing.",
+      "gym_november_cents": "3000 (T8).",
+      "gym_oct_vs_nov": "delta 3000, pct_change null, warnings partial_period + no_baseline."
+    }
+  },
+  "account_name": "Synthetic Checking",
+  "imports": [
+    {
+      "id": "imp_synth_gym",
+      "filename": "synthetic_gym_nov.csv",
+      "created_at": "2026-11-05T09:30:00+00:00",
+      "covered_start": "2026-11-01",
+      "covered_end": "2026-11-05"
+    }
+  ],
+  "merchant_aliases": [
+    {"pattern": "PLANET FITNESS%", "merchant": "Planet Fitness"}
+  ],
+  "transactions": [
+    {"id": "T8", "account_id": "acct_synth_1", "source_transaction_id": "SYN-0008", "import_id": "imp_synth_gym", "source_row_number": 1, "posted_date": "2026-11-02", "description": "PLANET FITNESS 0042", "amount_cents": -3000, "predicted_type": "expense", "predicted_category": "Gym"}
+  ]
+}

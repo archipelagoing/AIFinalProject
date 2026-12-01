@@ -1,20 +1,26 @@
 date,description,amount,account,transaction_id
 2026-06-01,Northstar Design Payroll,4050.00,Checking,JANE-BOA-2026-06-001
 2026-06-03,Oakview Apartments RENT,-1500.00,Checking,JANE-BOA-2026-06-000
-2026-06-04,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-06-011
-2026-06-05,Whole Foods Market,-124.24,Checking,JANE-BOA-2026-06-003
-2026-06-07,Uber,-24.06,Checking,JANE-BOA-2026-06-012
-2026-06-08,Target,-57.84,Checking,JANE-BOA-2026-06-004
-2026-06-10,Blue Bottle Coffee,-9.07,Checking,JANE-BOA-2026-06-013
-2026-06-11,Amazon,-133.51,Checking,JANE-BOA-2026-06-005
-2026-06-13,Bank of America ATM #001,-64.27,Checking,JANE-BOA-2026-06-014
-2026-06-14,Taco Bell,-12.92,Checking,JANE-BOA-2026-06-006
+2026-06-04,Taco Bell,-14.34,Checking,JANE-BOA-2026-06-011
+2026-06-05,Whole Foods Market,-85.42,Checking,JANE-BOA-2026-06-003
+2026-06-06,Bank of America ATM #001,-36.55,Checking,JANE-BOA-2026-06-020
+2026-06-07,Taco Bell,-14.98,Checking,JANE-BOA-2026-06-012
+2026-06-08,Target,-66.44,Checking,JANE-BOA-2026-06-004
+2026-06-09,Duke Energy,-119.20,Checking,JANE-BOA-2026-06-021
+2026-06-10,Taco Bell,-10.76,Checking,JANE-BOA-2026-06-013
+2026-06-11,Amazon,-149.97,Checking,JANE-BOA-2026-06-005
+2026-06-12,Spectrum Internet,-85.00,Checking,JANE-BOA-2026-06-022
+2026-06-13,Taco Bell,-14.85,Checking,JANE-BOA-2026-06-014
+2026-06-14,Taco Bell,-18.70,Checking,JANE-BOA-2026-06-006
 2026-06-15,Northstar Design Payroll,4050.00,Checking,JANE-BOA-2026-06-002
-2026-06-16,Duke Energy,-132.62,Checking,JANE-BOA-2026-06-015
-2026-06-17,Amazon,-158.57,Checking,JANE-BOA-2026-06-007
-2026-06-19,Spectrum Internet,-85.00,Checking,JANE-BOA-2026-06-016
-2026-06-20,Taco Bell,-11.41,Checking,JANE-BOA-2026-06-008
-2026-06-22,T-Mobile,-92.00,Checking,JANE-BOA-2026-06-017
-2026-06-23,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-06-009
-2026-06-25,Transfer to Savings,-450.00,Checking,JANE-BOA-2026-06-018
-2026-06-26,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-06-010
+2026-06-15,T-Mobile,-92.00,Checking,JANE-BOA-2026-06-023
+2026-06-16,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-06-015
+2026-06-17,Amazon,-108.39,Checking,JANE-BOA-2026-06-007
+2026-06-18,Transfer to Savings,-450.00,Checking,JANE-BOA-2026-06-024
+2026-06-19,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-06-016
+2026-06-20,Taco Bell,-16.25,Checking,JANE-BOA-2026-06-008
+2026-06-22,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-06-017
+2026-06-23,Taco Bell,-13.43,Checking,JANE-BOA-2026-06-009
+2026-06-25,Uber,-16.39,Checking,JANE-BOA-2026-06-018
+2026-06-26,Taco Bell,-13.48,Checking,JANE-BOA-2026-06-010
+2026-06-28,Blue Bottle Coffee,-8.40,Checking,JANE-BOA-2026-06-019

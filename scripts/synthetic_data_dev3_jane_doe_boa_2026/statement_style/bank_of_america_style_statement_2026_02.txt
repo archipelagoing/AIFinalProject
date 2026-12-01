@@ -9,8 +9,8 @@ Statement period: February 1, 2026 – February 28, 2026
 ==============================================================================
 ACCOUNT SUMMARY
 Deposits and other additions:  $8,100.00
-ATM/debit card and other debits: -$2,902.59
-Net activity:                  $5,197.41
+ATM/debit card and other debits: -$2,996.40
+Net activity:                  $5,103.60
 Beginning/ending balance:      Not represented in this synthetic fixture
 ==============================================================================
 DEPOSITS AND OTHER ADDITIONS
@@ -23,21 +23,27 @@ WITHDRAWALS AND OTHER SUBTRACTIONS
 DATE         DESCRIPTION                                  AMOUNT
 ------------------------------------------------------------------------------
 2026-02-03   Oakview Apartments RENT                    -1500.00
-2026-02-04   Uber                                         -34.84
-2026-02-05   Target                                       -27.97
-2026-02-07   Blue Bottle Coffee                            -6.38
-2026-02-08   Amazon                                      -157.47
-2026-02-10   Bank of America ATM #001                     -42.95
-2026-02-11   Taco Bell                                    -13.78
-2026-02-13   Duke Energy                                 -144.19
-2026-02-14   Amazon                                       -78.63
-2026-02-16   Spectrum Internet                            -85.00
-2026-02-17   Taco Bell                                    -12.85
-2026-02-19   T-Mobile                                     -92.00
-2026-02-20   Circle K Fuel — Hyundai Elantra              -54.56
-2026-02-22   Transfer to Savings                         -450.00
-2026-02-23   Circle K Fuel — Hyundai Elantra              -54.56
-2026-02-26   Circle K Fuel — Hyundai Elantra              -54.56
-2026-02-27   Whole Foods Market                           -92.85
+2026-02-04   Taco Bell                                    -13.20
+2026-02-05   Target                                       -32.71
+2026-02-06   Duke Energy                                 -136.16
+2026-02-07   Taco Bell                                    -16.42
+2026-02-08   Amazon                                       -74.23
+2026-02-09   Spectrum Internet                            -85.00
+2026-02-10   Taco Bell                                    -15.40
+2026-02-11   Taco Bell                                    -18.77
+2026-02-12   T-Mobile                                     -92.00
+2026-02-13   Circle K Fuel — Hyundai Elantra              -54.56
+2026-02-14   Amazon                                      -151.38
+2026-02-15   Transfer to Savings                         -450.00
+2026-02-16   Circle K Fuel — Hyundai Elantra              -54.56
+2026-02-17   Taco Bell                                    -10.92
+2026-02-19   Circle K Fuel — Hyundai Elantra              -54.56
+2026-02-20   Taco Bell                                    -17.21
+2026-02-22   Uber                                         -12.42
+2026-02-23   Taco Bell                                    -12.53
+2026-02-25   Blue Bottle Coffee                           -16.01
+2026-02-26   Taco Bell                                    -14.33
+2026-02-27   Whole Foods Market                          -120.19
+2026-02-28   Bank of America ATM #001                     -43.84
 ==============================================================================
 Fictional Compass test data. No real bank, customer, account, or routing information.

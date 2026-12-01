@@ -1,20 +1,26 @@
 date,description,amount,account,transaction_id
 2026-08-01,Northstar Design Payroll,4050.00,Checking,JANE-BOA-2026-08-001
 2026-08-03,Oakview Apartments RENT,-1500.00,Checking,JANE-BOA-2026-08-000
-2026-08-05,Duke Energy,-133.14,Checking,JANE-BOA-2026-08-015
-2026-08-06,Amazon,-155.23,Checking,JANE-BOA-2026-08-007
-2026-08-08,Spectrum Internet,-85.00,Checking,JANE-BOA-2026-08-016
-2026-08-09,Taco Bell,-18.76,Checking,JANE-BOA-2026-08-008
-2026-08-11,T-Mobile,-92.00,Checking,JANE-BOA-2026-08-017
-2026-08-12,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-08-009
-2026-08-14,Transfer to Savings,-450.00,Checking,JANE-BOA-2026-08-018
+2026-08-04,T-Mobile,-92.00,Checking,JANE-BOA-2026-08-023
+2026-08-05,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-08-015
+2026-08-06,Amazon,-29.18,Checking,JANE-BOA-2026-08-007
+2026-08-07,Transfer to Savings,-450.00,Checking,JANE-BOA-2026-08-024
+2026-08-08,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-08-016
+2026-08-09,Taco Bell,-12.59,Checking,JANE-BOA-2026-08-008
+2026-08-11,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-08-017
+2026-08-12,Taco Bell,-15.36,Checking,JANE-BOA-2026-08-009
+2026-08-14,Uber,-14.44,Checking,JANE-BOA-2026-08-018
 2026-08-15,Northstar Design Payroll,4050.00,Checking,JANE-BOA-2026-08-002
-2026-08-15,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-08-010
-2026-08-18,Circle K Fuel — Hyundai Elantra,-54.56,Checking,JANE-BOA-2026-08-011
-2026-08-19,Whole Foods Market,-96.80,Checking,JANE-BOA-2026-08-003
-2026-08-21,Uber,-33.70,Checking,JANE-BOA-2026-08-012
-2026-08-22,Target,-31.09,Checking,JANE-BOA-2026-08-004
-2026-08-24,Blue Bottle Coffee,-7.96,Checking,JANE-BOA-2026-08-013
-2026-08-25,Amazon,-118.81,Checking,JANE-BOA-2026-08-005
-2026-08-27,Bank of America ATM #001,-54.58,Checking,JANE-BOA-2026-08-014
-2026-08-28,Taco Bell,-15.99,Checking,JANE-BOA-2026-08-006
+2026-08-15,Taco Bell,-17.51,Checking,JANE-BOA-2026-08-010
+2026-08-17,Blue Bottle Coffee,-14.68,Checking,JANE-BOA-2026-08-019
+2026-08-18,Taco Bell,-11.79,Checking,JANE-BOA-2026-08-011
+2026-08-19,Whole Foods Market,-55.03,Checking,JANE-BOA-2026-08-003
+2026-08-20,Bank of America ATM #001,-49.24,Checking,JANE-BOA-2026-08-020
+2026-08-21,Taco Bell,-15.63,Checking,JANE-BOA-2026-08-012
+2026-08-22,Target,-104.66,Checking,JANE-BOA-2026-08-004
+2026-08-23,Duke Energy,-131.43,Checking,JANE-BOA-2026-08-021
+2026-08-24,Taco Bell,-13.16,Checking,JANE-BOA-2026-08-013
+2026-08-25,Amazon,-164.34,Checking,JANE-BOA-2026-08-005
+2026-08-26,Spectrum Internet,-85.00,Checking,JANE-BOA-2026-08-022
+2026-08-27,Taco Bell,-12.48,Checking,JANE-BOA-2026-08-014
+2026-08-28,Taco Bell,-12.71,Checking,JANE-BOA-2026-08-006

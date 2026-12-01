@@ -14,7 +14,7 @@ Charlotte is a deliberate setting: it gives the story a plausible urban cost-of-
 
 ## What Jane does in 2026
 
-Jane receives two monthly payroll deposits from Northstar Design Studio, pays rent at the beginning of each month, and transfers money to savings shortly after payday. She uses rideshare occasionally, buys coffee several times a month, shops at Whole Foods and Target, and orders household or personal items from Amazon.
+Jane receives two monthly payroll deposits from Northstar Design Studio, pays rent at the beginning of each month, and transfers money to savings shortly after payday. She uses rideshare occasionally, buys coffee several times a month, shops at Whole Foods and Target, and orders household or personal items from Amazon. Taco Bell is a frequent convenience meal for her—usually after a late workday or when she does not want to cook.
 
 Her pattern is stable but not perfectly optimized: she is saving consistently, but convenience spending and recurring bills make it harder to see how much discretionary room she has each month.
 
@@ -30,7 +30,7 @@ Her pattern is stable but not perfectly optimized: she is saving consistently, b
 - Planned savings transfer: **$450 per month**
 - Typical groceries: approximately $350–$550 per month
 - Typical shopping/household purchases: approximately $150–$300 per month
-- Typical Taco Bell spending: approximately $20–$40 per month
+- Taco Bell: about **eight visits per month**, usually two per week, at approximately $9–$19 each
 - Hyundai Elantra fuel: three fill-ups per month at about 12.4 gallons each; the fixture uses approximately $4.40/gallon, or **$54.56 per fill**.
 - Typical rideshare and coffee: approximately $100–$200 per month
 
@@ -44,7 +44,7 @@ Her transaction descriptions represent these fictional habits:
 - Whole Foods Market: groceries
 - Target: household and everyday shopping
 - Amazon: online household and personal purchases
-- Taco Bell: quick-service meals, generally twice per month
+- Taco Bell: frequent quick-service meals, generally about eight times per month
 - Circle K Fuel: three monthly fill-ups for Jane’s Hyundai Elantra
 - Uber: transportation and occasional convenience travel
 - Blue Bottle Coffee: coffee purchases
@@ -72,7 +72,7 @@ Compass should help Jane understand her money without judging her:
 In the revised October fixture, Jane has:
 
 - Two Amazon purchases per statement month.
-- Two Taco Bell purchases per statement month.
+- About eight Taco Bell purchases per statement month.
 - Three Hyundai Elantra fuel fill-ups per statement month.
 - One $1,500 rent payment on October 3.
 - Two $4,050 payroll deposits from Northstar Design Studio.

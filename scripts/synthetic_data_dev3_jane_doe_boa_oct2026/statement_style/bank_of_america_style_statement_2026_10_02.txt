@@ -9,8 +9,8 @@ Statement number: 02 of 20
 ============================================================================
 ACCOUNT SUMMARY
 Total credits:                 $8,100.00
-Total debits:                 -$2,528.31
-Net activity:                 $5,571.69
+Total debits:                 -$2,578.26
+Net activity:                 $5,521.74
 Beginning/ending balance:     Not represented in this synthetic fixture
 ============================================================================
 TRANSACTION DETAIL
@@ -22,14 +22,20 @@ DATE         DESCRIPTION                            AMOUNT  REFERENCE
 2026-10-27   Circle K Fuel — Hyundai Elantra        -54.56  JANE-BOA-2026-10-02-004
 2026-10-02   Circle K Fuel — Hyundai Elantra        -54.56  JANE-BOA-2026-10-02-005
 2026-10-07   Circle K Fuel — Hyundai Elantra        -54.56  JANE-BOA-2026-10-02-006
-2026-10-12   Amazon                                 -21.92  JANE-BOA-2026-10-02-007
-2026-10-17   Amazon                                 -69.16  JANE-BOA-2026-10-02-008
-2026-10-22   Taco Bell                              -12.77  JANE-BOA-2026-10-02-009
-2026-10-27   Taco Bell                              -16.93  JANE-BOA-2026-10-02-010
-2026-10-02   Whole Foods Market                    -107.29  JANE-BOA-2026-10-02-011
-2026-10-07   Target                                 -88.59  JANE-BOA-2026-10-02-012
-2026-10-12   Uber                                   -36.83  JANE-BOA-2026-10-02-013
-2026-10-17   Blue Bottle Coffee                     -11.14  JANE-BOA-2026-10-02-014
-2026-10-22   Transfer to Savings                   -500.00  JANE-BOA-2026-10-02-015
+2026-10-12   Amazon                                 -81.74  JANE-BOA-2026-10-02-007
+2026-10-17   Amazon                                 -57.40  JANE-BOA-2026-10-02-008
+2026-10-22   Taco Bell                              -15.75  JANE-BOA-2026-10-02-009
+2026-10-27   Taco Bell                              -14.61  JANE-BOA-2026-10-02-010
+2026-10-02   Taco Bell                              -13.91  JANE-BOA-2026-10-02-011
+2026-10-07   Taco Bell                              -11.31  JANE-BOA-2026-10-02-012
+2026-10-12   Taco Bell                              -12.41  JANE-BOA-2026-10-02-013
+2026-10-17   Taco Bell                              -12.33  JANE-BOA-2026-10-02-014
+2026-10-22   Taco Bell                              -11.52  JANE-BOA-2026-10-02-015
+2026-10-27   Taco Bell                              -14.09  JANE-BOA-2026-10-02-016
+2026-10-02   Whole Foods Market                    -113.16  JANE-BOA-2026-10-02-017
+2026-10-07   Target                                 -25.41  JANE-BOA-2026-10-02-018
+2026-10-12   Uber                                   -25.56  JANE-BOA-2026-10-02-019
+2026-10-17   Blue Bottle Coffee                      -5.38  JANE-BOA-2026-10-02-020
+2026-10-22   Transfer to Savings                   -500.00  JANE-BOA-2026-10-02-021
 ============================================================================
 Fictional Compass test data. No real bank, customer, account, or routing information.

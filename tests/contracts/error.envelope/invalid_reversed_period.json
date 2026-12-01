@@ -1,0 +1,17 @@
+{
+  "error": "invalid_tool_arguments",
+  "tool": "category_summary",
+  "message": "Arguments for category_summary failed validation (1 problem).",
+  "details": [
+    {
+      "loc": [
+        "period"
+      ],
+      "msg": "Value error, end must be after start (end is exclusive)",
+      "input": {
+        "start": "2026-11-01",
+        "end": "2026-10-01"
+      }
+    }
+  ]
+}

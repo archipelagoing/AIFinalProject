@@ -1,0 +1,40 @@
+{
+  "$defs": {
+    "DateRange": {
+      "additionalProperties": false,
+      "description": "A half-open period [start, end): start is included, end is NOT.\n\nSame rule as money.in_period and import_coverage. October 2026 is:\n    {\"start\": \"2026-10-01\", \"end\": \"2026-11-01\"}\nso a Nov 1 transaction belongs to November only and is never counted twice.",
+      "properties": {
+        "end": {
+          "description": "First day NOT included (exclusive), YYYY-MM-DD.",
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        },
+        "start": {
+          "description": "First day included, YYYY-MM-DD.",
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "DateRange",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Ticket 4. Arguments for net_cash_flow: money in minus money out in a period.\n\nExample: {\"period\": {\"start\": \"2026-10-01\", \"end\": \"2026-11-01\"}}\nOnly a period - no merchant/category filter, because \"net cash flow for Starbucks\"\nhas no meaning (a merchant has no income). Extra keys are rejected, as everywhere.",
+  "properties": {
+    "period": {
+      "$ref": "#/$defs/DateRange"
+    }
+  },
+  "required": [
+    "period"
+  ],
+  "title": "NetCashFlowArgs",
+  "type": "object"
+}

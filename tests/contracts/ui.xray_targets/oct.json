@@ -1,0 +1,82 @@
+[
+  {
+    "key": "spending",
+    "label": "Spending, October 2026",
+    "result_id": "res_4174322aefd0",
+    "headline_cents": 3700,
+    "measure": "spending",
+    "scope": {},
+    "period": {
+      "start": "2026-10-01",
+      "end": "2026-11-01"
+    }
+  },
+  {
+    "key": "net_cash_flow",
+    "label": "Net recorded cash flow, October 2026",
+    "result_id": "res_fa5c7942b19c",
+    "headline_cents": 196300,
+    "measure": "net",
+    "scope": {},
+    "period": {
+      "start": "2026-10-01",
+      "end": "2026-11-01"
+    }
+  },
+  {
+    "key": "merchant:Amazon",
+    "label": "Amazon (merchant), October 2026",
+    "result_id": "res_08bc3ad23464",
+    "headline_cents": 2500,
+    "measure": "spending",
+    "scope": {
+      "merchant": "Amazon"
+    },
+    "period": {
+      "start": "2026-10-01",
+      "end": "2026-11-01"
+    }
+  },
+  {
+    "key": "merchant:Starbucks",
+    "label": "Starbucks (merchant), October 2026",
+    "result_id": "res_14979bcb2605",
+    "headline_cents": 1200,
+    "measure": "spending",
+    "scope": {
+      "merchant": "Starbucks"
+    },
+    "period": {
+      "start": "2026-10-01",
+      "end": "2026-11-01"
+    }
+  },
+  {
+    "key": "category:Shopping",
+    "label": "Shopping (category), October 2026",
+    "result_id": "res_a59d673548f4",
+    "headline_cents": 2500,
+    "measure": "spending",
+    "scope": {
+      "category": "Shopping"
+    },
+    "period": {
+      "start": "2026-10-01",
+      "end": "2026-11-01"
+    }
+  },
+  {
+    "key": "category:Coffee",
+    "label": "Coffee (category), October 2026",
+    "result_id": "res_599af2a2ae9f",
+    "headline_cents": 1200,
+    "measure": "spending",
+    "scope": {
+      "category": "Coffee"
+    },
+    "period": {
+      "start": "2026-10-01",
+      "end": "2026-11-01"
+    }
+  }
+]

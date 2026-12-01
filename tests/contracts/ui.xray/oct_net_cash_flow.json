@@ -1,0 +1,115 @@
+{
+  "state": "ready",
+  "key": "net_cash_flow",
+  "label": "Net recorded cash flow, October 2026",
+  "result_id": "res_fa5c7942b19c",
+  "measure": "net",
+  "headline_cents": 196300,
+  "headline_text": "$1,963.00",
+  "included": [
+    {
+      "id": "T1",
+      "date": "2026-10-03",
+      "description": "STARBUCKS #1234",
+      "merchant": "Starbucks",
+      "category": "Coffee",
+      "category_text": "Coffee",
+      "type": "expense",
+      "amount_cents": -575,
+      "display_cents": -575,
+      "display_text": "-$5.75",
+      "corrected": false
+    },
+    {
+      "id": "T2",
+      "date": "2026-10-10",
+      "description": "STARBUCKS #0987",
+      "merchant": "Starbucks",
+      "category": "Coffee",
+      "category_text": "Coffee",
+      "type": "expense",
+      "amount_cents": -625,
+      "display_cents": -625,
+      "display_text": "-$6.25",
+      "corrected": false
+    },
+    {
+      "id": "T3",
+      "date": "2026-10-15",
+      "description": "AMZN MKTP US",
+      "merchant": "Amazon",
+      "category": "Shopping",
+      "category_text": "Shopping",
+      "type": "expense",
+      "amount_cents": -4000,
+      "display_cents": -4000,
+      "display_text": "-$40.00",
+      "corrected": false
+    },
+    {
+      "id": "T4",
+      "date": "2026-10-20",
+      "description": "AMZN REFUND",
+      "merchant": "Amazon",
+      "category": "Shopping",
+      "category_text": "Shopping",
+      "type": "refund",
+      "amount_cents": 1500,
+      "display_cents": 1500,
+      "display_text": "$15.00",
+      "corrected": false
+    },
+    {
+      "id": "T6",
+      "date": "2026-10-31",
+      "description": "ACME PAYROLL",
+      "merchant": "Paycheck",
+      "category": "Income",
+      "category_text": "Income",
+      "type": "income",
+      "amount_cents": 200000,
+      "display_cents": 200000,
+      "display_text": "$2,000.00",
+      "corrected": false
+    }
+  ],
+  "included_count": 5,
+  "page": {
+    "page": 1,
+    "page_size": 50,
+    "pages": 1
+  },
+  "excluded": [
+    {
+      "id": "T5",
+      "date": "2026-10-25",
+      "description": "XFER TO SAVINGS",
+      "merchant": "Transfer to Savings",
+      "amount_cents": -20000,
+      "amount_text": "-$200.00",
+      "reason": "transfer",
+      "reason_text": "transfer between your accounts",
+      "corrected": false
+    }
+  ],
+  "excluded_count": 1,
+  "excluded_text": "1 excluded (1 transfer)",
+  "coverage": {
+    "status": "complete",
+    "text": "Oct 1 - Oct 31, 2026",
+    "covered_first_day": "2026-10-01",
+    "covered_last_day": "2026-10-31",
+    "accounts": [
+      "acct_synth_1"
+    ]
+  },
+  "reconciliation": {
+    "sum_included_cents": 196300,
+    "headline_cents": 196300,
+    "matches": true,
+    "text": "Included rows add up to $1,963.00"
+  },
+  "stale": false,
+  "changed_rows": [],
+  "error": null
+}

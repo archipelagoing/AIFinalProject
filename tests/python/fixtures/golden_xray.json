@@ -1,0 +1,85 @@
+{
+  "description": "Golden X-Ray breakdowns for CMP-1114-D2-02 on the synthetic T1-T7 database (tests/python/fixtures/synthetic_oct.json). Worked by hand from the fixture; not real bank data.",
+  "_notes": {
+    "display_cents": "Spending X-Rays show purchases positive and refunds negative, so the column sums to the headline. Net X-Rays show the bank's signed amount.",
+    "target": "key = which amount on the overview card: spending, net_cash_flow, merchant:<name>, category:<name>.",
+    "included": "Each entry is [transaction id, display_cents, corrected].",
+    "corrections": "Applied with db.correct_classification before the overview is built (the user re-classifying a row)."
+  },
+  "cases": [
+    {
+      "id": "oct_spending",
+      "month": "2026-10", "target": "spending", "corrections": [],
+      "expected": {
+        "headline_cents": 3700, "reconciliation_text": "Included rows add up to $37.00",
+        "included": [["T1", 575, false], ["T2", 625, false], ["T3", 4000, false], ["T4", -1500, false]],
+        "excluded": [["T5", "transfer", "transfer between your accounts"], ["T6", "income", "income, not spending"]],
+        "excluded_text": "2 excluded (1 income, 1 transfer)",
+        "coverage_status": "complete", "coverage_text": "Oct 1 - Oct 31, 2026"
+      }
+    },
+    {
+      "id": "oct_net_cash_flow",
+      "month": "2026-10", "target": "net_cash_flow", "corrections": [],
+      "expected": {
+        "headline_cents": 196300, "reconciliation_text": "Included rows add up to $1,963.00",
+        "included": [["T1", -575, false], ["T2", -625, false], ["T3", -4000, false], ["T4", 1500, false], ["T6", 200000, false]],
+        "excluded": [["T5", "transfer", "transfer between your accounts"]],
+        "excluded_text": "1 excluded (1 transfer)",
+        "coverage_status": "complete", "coverage_text": "Oct 1 - Oct 31, 2026"
+      }
+    },
+    {
+      "id": "oct_coffee",
+      "month": "2026-10", "target": "category:Coffee", "corrections": [],
+      "expected": {
+        "headline_cents": 1200, "reconciliation_text": "Included rows add up to $12.00",
+        "included": [["T1", 575, false], ["T2", 625, false]],
+        "excluded": [], "excluded_text": "None",
+        "coverage_status": "complete", "coverage_text": "Oct 1 - Oct 31, 2026"
+      }
+    },
+    {
+      "id": "oct_amazon",
+      "month": "2026-10", "target": "merchant:Amazon", "corrections": [],
+      "expected": {
+        "headline_cents": 2500, "reconciliation_text": "Included rows add up to $25.00",
+        "included": [["T3", 4000, false], ["T4", -1500, false]],
+        "excluded": [], "excluded_text": "None",
+        "coverage_status": "complete", "coverage_text": "Oct 1 - Oct 31, 2026"
+      }
+    },
+    {
+      "id": "nov_spending_partial",
+      "month": "2026-11", "target": "spending", "corrections": [],
+      "expected": {
+        "headline_cents": 600, "reconciliation_text": "Included rows add up to $6.00",
+        "included": [["T7", 600, false]],
+        "excluded": [], "excluded_text": "None",
+        "coverage_status": "partial", "coverage_text": "Nov 1 - Nov 4, 2026"
+      }
+    },
+    {
+      "id": "t3_to_gifts_shopping_drops_it",
+      "month": "2026-10", "target": "category:Shopping",
+      "corrections": [{"transaction_id": "T3", "type": "expense", "category": "Gifts"}],
+      "expected": {
+        "headline_cents": -1500, "reconciliation_text": "Included rows add up to -$15.00",
+        "included": [["T4", -1500, false]],
+        "excluded": [], "excluded_text": "None",
+        "coverage_status": "complete", "coverage_text": "Oct 1 - Oct 31, 2026"
+      }
+    },
+    {
+      "id": "t3_to_gifts_marked_changed_by_you",
+      "month": "2026-10", "target": "category:Gifts",
+      "corrections": [{"transaction_id": "T3", "type": "expense", "category": "Gifts"}],
+      "expected": {
+        "headline_cents": 4000, "reconciliation_text": "Included rows add up to $40.00",
+        "included": [["T3", 4000, true]],
+        "excluded": [], "excluded_text": "None",
+        "coverage_status": "complete", "coverage_text": "Oct 1 - Oct 31, 2026"
+      }
+    }
+  ]
+}

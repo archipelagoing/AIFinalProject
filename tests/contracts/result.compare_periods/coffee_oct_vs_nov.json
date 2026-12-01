@@ -1,0 +1,62 @@
+{
+  "result_id": "res_800126cf39e0",
+  "tool": "compare_periods",
+  "scope": "category",
+  "name": "Coffee",
+  "a": {
+    "period": {
+      "start": "2026-10-01",
+      "end": "2026-11-01"
+    },
+    "status": "full",
+    "total_cents": 1200,
+    "source_result_id": "res_7f3f0d6fd835",
+    "evidence_ids": [
+      "T1",
+      "T2"
+    ],
+    "excluded": [],
+    "coverage": {
+      "requested": {
+        "start": "2026-10-01",
+        "end": "2026-11-01"
+      },
+      "covered_start": "2026-10-01",
+      "covered_end": "2026-11-05",
+      "complete": true
+    }
+  },
+  "b": {
+    "period": {
+      "start": "2026-11-01",
+      "end": "2026-12-01"
+    },
+    "status": "partial",
+    "total_cents": 600,
+    "source_result_id": "res_f50053119be4",
+    "evidence_ids": [
+      "T7"
+    ],
+    "excluded": [],
+    "coverage": {
+      "requested": {
+        "start": "2026-11-01",
+        "end": "2026-12-01"
+      },
+      "covered_start": "2026-10-01",
+      "covered_end": "2026-11-05",
+      "complete": false
+    }
+  },
+  "delta_cents": -600,
+  "pct_change": "-50.0",
+  "warnings": [
+    "partial_period"
+  ],
+  "evidence_ids": [
+    "T1",
+    "T2",
+    "T7"
+  ],
+  "excluded": []
+}

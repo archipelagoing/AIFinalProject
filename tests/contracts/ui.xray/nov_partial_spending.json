@@ -1,0 +1,51 @@
+{
+  "state": "ready",
+  "key": "spending",
+  "label": "Spending, November 2026",
+  "result_id": "res_b4b5419ec866",
+  "measure": "spending",
+  "headline_cents": 600,
+  "headline_text": "$6.00",
+  "included": [
+    {
+      "id": "T7",
+      "date": "2026-11-04",
+      "description": "STARBUCKS #1234",
+      "merchant": "Starbucks",
+      "category": "Coffee",
+      "category_text": "Coffee",
+      "type": "expense",
+      "amount_cents": -600,
+      "display_cents": 600,
+      "display_text": "$6.00",
+      "corrected": false
+    }
+  ],
+  "included_count": 1,
+  "page": {
+    "page": 1,
+    "page_size": 50,
+    "pages": 1
+  },
+  "excluded": [],
+  "excluded_count": 0,
+  "excluded_text": "None",
+  "coverage": {
+    "status": "partial",
+    "text": "Nov 1 - Nov 4, 2026",
+    "covered_first_day": "2026-11-01",
+    "covered_last_day": "2026-11-04",
+    "accounts": [
+      "acct_synth_1"
+    ]
+  },
+  "reconciliation": {
+    "sum_included_cents": 600,
+    "headline_cents": 600,
+    "matches": true,
+    "text": "Included rows add up to $6.00"
+  },
+  "stale": false,
+  "changed_rows": [],
+  "error": null
+}

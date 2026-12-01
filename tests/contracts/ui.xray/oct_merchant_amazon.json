@@ -1,0 +1,64 @@
+{
+  "state": "ready",
+  "key": "merchant:Amazon",
+  "label": "Amazon (merchant), October 2026",
+  "result_id": "res_08bc3ad23464",
+  "measure": "spending",
+  "headline_cents": 2500,
+  "headline_text": "$25.00",
+  "included": [
+    {
+      "id": "T3",
+      "date": "2026-10-15",
+      "description": "AMZN MKTP US",
+      "merchant": "Amazon",
+      "category": "Shopping",
+      "category_text": "Shopping",
+      "type": "expense",
+      "amount_cents": -4000,
+      "display_cents": 4000,
+      "display_text": "$40.00",
+      "corrected": false
+    },
+    {
+      "id": "T4",
+      "date": "2026-10-20",
+      "description": "AMZN REFUND",
+      "merchant": "Amazon",
+      "category": "Shopping",
+      "category_text": "Shopping",
+      "type": "refund",
+      "amount_cents": 1500,
+      "display_cents": -1500,
+      "display_text": "-$15.00",
+      "corrected": false
+    }
+  ],
+  "included_count": 2,
+  "page": {
+    "page": 1,
+    "page_size": 50,
+    "pages": 1
+  },
+  "excluded": [],
+  "excluded_count": 0,
+  "excluded_text": "None",
+  "coverage": {
+    "status": "complete",
+    "text": "Oct 1 - Oct 31, 2026",
+    "covered_first_day": "2026-10-01",
+    "covered_last_day": "2026-10-31",
+    "accounts": [
+      "acct_synth_1"
+    ]
+  },
+  "reconciliation": {
+    "sum_included_cents": 2500,
+    "headline_cents": 2500,
+    "matches": true,
+    "text": "Included rows add up to $25.00"
+  },
+  "stale": false,
+  "changed_rows": [],
+  "error": null
+}

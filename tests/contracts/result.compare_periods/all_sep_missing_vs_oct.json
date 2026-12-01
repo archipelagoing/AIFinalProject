@@ -1,0 +1,81 @@
+{
+  "result_id": "res_41480828aa02",
+  "tool": "compare_periods",
+  "scope": "all",
+  "name": null,
+  "a": {
+    "period": {
+      "start": "2026-09-01",
+      "end": "2026-10-01"
+    },
+    "status": "missing",
+    "total_cents": null,
+    "source_result_id": null,
+    "evidence_ids": [],
+    "excluded": [],
+    "coverage": {
+      "requested": {
+        "start": "2026-09-01",
+        "end": "2026-10-01"
+      },
+      "covered_start": null,
+      "covered_end": null,
+      "complete": false
+    }
+  },
+  "b": {
+    "period": {
+      "start": "2026-10-01",
+      "end": "2026-11-01"
+    },
+    "status": "full",
+    "total_cents": 3700,
+    "source_result_id": "res_f91b9f140ef3",
+    "evidence_ids": [
+      "T1",
+      "T2",
+      "T3",
+      "T4"
+    ],
+    "excluded": [
+      {
+        "transaction_id": "T5",
+        "reason": "transfer"
+      },
+      {
+        "transaction_id": "T6",
+        "reason": "income"
+      }
+    ],
+    "coverage": {
+      "requested": {
+        "start": "2026-10-01",
+        "end": "2026-11-01"
+      },
+      "covered_start": "2026-10-01",
+      "covered_end": "2026-11-05",
+      "complete": true
+    }
+  },
+  "delta_cents": null,
+  "pct_change": null,
+  "warnings": [
+    "missing_period"
+  ],
+  "evidence_ids": [
+    "T1",
+    "T2",
+    "T3",
+    "T4"
+  ],
+  "excluded": [
+    {
+      "transaction_id": "T5",
+      "reason": "transfer"
+    },
+    {
+      "transaction_id": "T6",
+      "reason": "income"
+    }
+  ]
+}

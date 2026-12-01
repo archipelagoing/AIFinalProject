@@ -1,0 +1,43 @@
+{
+  "result_id": "res_cf58e85aeb7e",
+  "tool": "category_summary",
+  "period": {
+    "start": "2026-11-01",
+    "end": "2026-12-01"
+  },
+  "total_spending_cents": 600,
+  "lines": [
+    {
+      "key": "Coffee",
+      "spending_cents": 600,
+      "count": 1,
+      "evidence_ids": [
+        "T7"
+      ],
+      "gross_expense_cents": 600,
+      "refunds_cents": 0,
+      "expense_count": 1,
+      "refund_count": 0,
+      "average_expense_cents": 600
+    }
+  ],
+  "lines_truncated": false,
+  "evidence_ids": [
+    "T7"
+  ],
+  "excluded": [],
+  "coverage": {
+    "requested": {
+      "start": "2026-11-01",
+      "end": "2026-12-01"
+    },
+    "covered_start": "2026-10-01",
+    "covered_end": "2026-11-05",
+    "complete": false
+  },
+  "gross_expense_cents": 600,
+  "refunds_cents": 0,
+  "expense_count": 1,
+  "refund_count": 0,
+  "average_expense_cents": 600
+}

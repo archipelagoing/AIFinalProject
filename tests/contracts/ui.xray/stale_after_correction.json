@@ -1,0 +1,29 @@
+{
+  "state": "stale",
+  "key": "category:Shopping",
+  "label": "Shopping (category), October 2026",
+  "result_id": "res_a59d673548f4",
+  "measure": "spending",
+  "headline_cents": 2500,
+  "headline_text": "$25.00",
+  "included": [],
+  "included_count": 0,
+  "page": {
+    "page": 1,
+    "page_size": 50,
+    "pages": 1
+  },
+  "excluded": [],
+  "excluded_count": 0,
+  "excluded_text": "None",
+  "coverage": null,
+  "reconciliation": null,
+  "stale": true,
+  "changed_rows": [
+    {
+      "id": "T3",
+      "why": "no longer belongs to this total"
+    }
+  ],
+  "error": null
+}

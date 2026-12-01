@@ -1,0 +1,33 @@
+{
+  "additionalProperties": false,
+  "description": "Ticket 6. Arguments for category_trend: one category's spending per calendar month.\n\nExample: {\"category\": \"Coffee\", \"end_month\": \"2026-11-01\", \"months\": 3}\n    -> points for 2026-09, 2026-10, 2026-11 (oldest first, ending at end_month)",
+  "properties": {
+    "category": {
+      "description": "Exact category name, e.g. 'Coffee'.",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Category",
+      "type": "string"
+    },
+    "end_month": {
+      "description": "First day of the LAST month shown, YYYY-MM-01.",
+      "format": "date",
+      "title": "End Month",
+      "type": "string"
+    },
+    "months": {
+      "default": 6,
+      "description": "How many calendar months to show (2-24).",
+      "maximum": 24,
+      "minimum": 2,
+      "title": "Months",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "category",
+    "end_month"
+  ],
+  "title": "CategoryTrendArgs",
+  "type": "object"
+}

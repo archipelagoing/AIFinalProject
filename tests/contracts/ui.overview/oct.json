@@ -1,0 +1,117 @@
+{
+  "state": "ready",
+  "month": "2026-10",
+  "period": {
+    "start": "2026-10-01",
+    "end": "2026-11-01",
+    "label": "October 2026"
+  },
+  "result_id": "res_4174322aefd0",
+  "spending_cents": 3700,
+  "spending_label": "$37.00 spent",
+  "gross_expense_cents": 5200,
+  "refunds_cents": 1500,
+  "expense_count": 3,
+  "refund_count": 1,
+  "average_expense_cents": 1733,
+  "evidence_ids": [
+    "T1",
+    "T2",
+    "T3",
+    "T4"
+  ],
+  "cash_flow": {
+    "result_id": "res_fa5c7942b19c",
+    "income_cents": 200000,
+    "spending_cents": 3700,
+    "net_cents": 196300,
+    "income_count": 1,
+    "excluded": [
+      {
+        "transaction_id": "T5",
+        "reason": "transfer"
+      }
+    ]
+  },
+  "coverage": {
+    "status": "complete",
+    "text": "Oct 1 - Oct 31, 2026",
+    "covered_first_day": "2026-10-01",
+    "covered_last_day": "2026-10-31",
+    "accounts": [
+      "acct_synth_1"
+    ]
+  },
+  "excluded": [
+    {
+      "transaction_id": "T5",
+      "reason": "transfer",
+      "amount_cents": -20000
+    },
+    {
+      "transaction_id": "T6",
+      "reason": "income",
+      "amount_cents": 200000
+    }
+  ],
+  "excluded_text": "2 items excluded from spending (1 income, 1 transfer)",
+  "merchants": [
+    {
+      "merchant": "Amazon",
+      "spending_cents": 2500,
+      "count": 2,
+      "expense_count": 1,
+      "refund_count": 1,
+      "average_expense_cents": 4000,
+      "evidence_ids": [
+        "T3",
+        "T4"
+      ],
+      "result_id": "res_08bc3ad23464"
+    },
+    {
+      "merchant": "Starbucks",
+      "spending_cents": 1200,
+      "count": 2,
+      "expense_count": 2,
+      "refund_count": 0,
+      "average_expense_cents": 600,
+      "evidence_ids": [
+        "T1",
+        "T2"
+      ],
+      "result_id": "res_14979bcb2605"
+    }
+  ],
+  "merchants_truncated": false,
+  "categories": [
+    {
+      "category": "Shopping",
+      "spending_cents": 2500,
+      "count": 2,
+      "expense_count": 1,
+      "refund_count": 1,
+      "average_expense_cents": 4000,
+      "evidence_ids": [
+        "T3",
+        "T4"
+      ],
+      "result_id": "res_a59d673548f4"
+    },
+    {
+      "category": "Coffee",
+      "spending_cents": 1200,
+      "count": 2,
+      "expense_count": 2,
+      "refund_count": 0,
+      "average_expense_cents": 600,
+      "evidence_ids": [
+        "T1",
+        "T2"
+      ],
+      "result_id": "res_599af2a2ae9f"
+    }
+  ],
+  "categories_truncated": false,
+  "transactions_truncated": false
+}

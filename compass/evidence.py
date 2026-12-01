@@ -23,6 +23,18 @@
 #   - Ticket 3 numbers are unchanged: same totals, lines, line order, evidence and result_ids
 #     for the same arguments (only new fields were added to the results).
 #
+# TICKET 6 CHANGES (CMP-1114-D2-01) - every edit is marked "Ticket 6" below; no existing
+# function's behaviour changes:
+#   - New _period_value(): one period's spending for a scope (all / category / merchant).
+#     It reuses _summary() (ticket 4) for the number, so a compared total is EXACTLY the
+#     total category_summary / merchant_summary gives for the same period, with the same
+#     result_id - ticket 7's X-Ray can open it with explain_total.
+#   - New _compare_periods() and _category_trend() for the two new tools, wired into run_tool().
+#   - Period status (full / partial / unknown / missing), delta, percent and warnings come from
+#     compass/periods.py (pure rules); this file only reads rows and builds results.
+#   - New _has_rows(): does ANY transaction exist in a period (used to tell "unknown" from
+#     "missing" when no import coverage is recorded).
+#
 # HOW THIS FILE RELATES TO THE REPO
 #   Goes to:   git_repo/compass/evidence.py  (ticket 3 file, MODIFIED by ticket 4)
 #   Uses:      compass/db.py (ticket 2)   -> the `evidence` and `import_coverage` tables and the
@@ -88,10 +100,29 @@ from compass.spending import (
 from compass.contracts import validate_cents
 # validate_cents(176300) -> 176300; rejects floats/bools/out-of-range numbers.
 
+from compass.periods import (
+    compare_totals,
+    known_total,
+    month_bounds,
+    month_key,
+    period_status,
+    status_warnings,
+    trend_months,
+)
+# Ticket 6: the period rules (pure functions, no SQL). This file never decides a status,
+# a warning or a percentage itself.
+#   period_status   -> full / partial / unknown / missing
+#   known_total     -> None for a missing period, else the recorded total
+#   compare_totals  -> (delta_cents, pct_change text, warnings)
+#   trend_months / month_bounds / month_key -> calendar months, never "+30 days"
+
 from compass.tool_contracts import (
     ERROR_EVIDENCE_NOT_FOUND,
     RESULT_ID_PATTERN,
     CategorySummaryArgs,
+    CategoryTrendArgs,    # Ticket 6
+    ComparePeriodsArgs,   # Ticket 6
+    CompareResult,        # Ticket 6
     Coverage,
     DateRange,
     ExplainResult,
@@ -101,6 +132,7 @@ from compass.tool_contracts import (
     MerchantSummaryArgs,
     NetCashFlowArgs,      # Ticket 4
     NetCashFlowResult,    # Ticket 4
+    PeriodValue,          # Ticket 6
     SummaryLine,
     SummaryResult,
     ToolArgs,
@@ -108,6 +140,8 @@ from compass.tool_contracts import (
     ToolResult,
     TransactionRow,
     TransactionsResult,
+    TrendPoint,           # Ticket 6
+    TrendResult,          # Ticket 6
     canonical_json,
     error_envelope,
     make_result_id,
@@ -465,6 +499,142 @@ def _net_cash_flow(con: sqlite3.Connection, args: NetCashFlowArgs) -> NetCashFlo
     )
 
 
+# ---------------------------------------------------------------------------
+# Ticket 6: period comparison tools
+# ---------------------------------------------------------------------------
+
+def _has_rows(con: sqlite3.Connection, period: DateRange) -> bool:
+    """Ticket 6. True if ANY transaction (any type, any category) is posted in [start, end).
+
+        _has_rows(con, october)   -> True
+        _has_rows(con, september) -> False
+    Used only to tell "unknown" (rows but no coverage record) from "missing" (nothing at all).
+    It looks at the whole period, not one category: a month with rent but no coffee is a
+    month we have data for, where coffee was $0.
+    """
+    row = con.execute(
+        "SELECT 1 FROM transactions WHERE posted_date >= ? AND posted_date < ? LIMIT 1",
+        (period.start.isoformat(), period.end.isoformat()),
+    ).fetchone()
+    return row is not None
+
+
+def _period_value(con: sqlite3.Connection, scope: str, name: str | None,
+                  period: DateRange) -> PeriodValue:
+    """Ticket 6. One period's spending for a scope, with its status and receipts.
+
+    scope "all"      -> category_summary(period)                  total of everything
+    scope "category" -> category_summary(period, category=name)
+    scope "merchant" -> merchant_summary(period, merchant=name)
+    The total is read from ticket 4's _summary(), never re-added here, so it always equals
+    what the summary tools say for the same period (and carries their result_id).
+
+        _period_value(con, "category", "Coffee", october)
+            -> PeriodValue(status="full", total_cents=1200, evidence_ids=("T1", "T2"), ...)
+        _period_value(con, "all", None, september)
+            -> PeriodValue(status="missing", total_cents=None, source_result_id=None, ...)
+    """
+    coverage = coverage_for(con, period)
+    status = period_status(coverage.covered_start, coverage.complete, _has_rows(con, period))
+    if status == "missing":
+        return PeriodValue(period=period, status=status, total_cents=None, source_result_id=None,
+                           evidence_ids=(), excluded=(), coverage=coverage)
+        # Nothing is imported for these dates: no summary is run, no number is invented.
+    if scope == "merchant":
+        summary = _summary(con, MerchantSummaryArgs(period=period, merchant=name),
+                           "merchant_summary", "merchant")
+    else:
+        summary = _summary(con, CategorySummaryArgs(period=period, category=name),
+                           "category_summary", "category")
+        # name is None for scope "all" -> every category.
+    has_receipts = bool(summary.evidence_ids or summary.excluded)
+    # A covered period with no matching rows (Shopping in November) is a KNOWN $0, but it has
+    # no receipts: ticket 3's save_evidence writes nothing for an empty result, so its
+    # result_id would fail in explain_total with evidence_not_found. Rather than hand ticket 7
+    # a link that can't open, source_result_id is None there ("nothing to explain").
+    return PeriodValue(
+        period=period,
+        status=status,
+        total_cents=known_total(status, summary.total_spending_cents),
+        source_result_id=summary.result_id if has_receipts else None,
+        evidence_ids=summary.evidence_ids,
+        excluded=summary.excluded,
+        coverage=coverage,
+    )
+
+
+def _compare_periods(con: sqlite3.Connection, args: ComparePeriodsArgs) -> CompareResult:
+    """Ticket 6. Spending in period a vs period b, with delta, percent and warnings.
+
+    Coffee, Oct vs Nov -> a 1200 (full), b 600 (partial): delta -600, "-50.0", partial_period
+    All, Sep vs Oct    -> a None (missing), b 3700: delta None, pct None, missing_period
+    The evidence saved under this result is a's rows then b's, so explain_total on it lists
+    every transaction behind both totals.
+    """
+    a = _period_value(con, args.scope, args.name, args.a)
+    b = _period_value(con, args.scope, args.name, args.b)
+    delta, pct, warnings = compare_totals(a.total_cents, b.total_cents, a.status, b.status)
+    evidence_ids = a.evidence_ids + b.evidence_ids
+    excluded = a.excluded + b.excluded
+    # Tuples join with +. The periods can't overlap (ComparePeriodsArgs refuses it), so no
+    # transaction ID can appear twice.
+    result_id = make_result_id("compare_periods", args, data_version(con))
+    save_evidence(con, result_id, evidence_ids, excluded)
+    return CompareResult(
+        result_id=result_id,
+        tool="compare_periods",
+        scope=args.scope,
+        name=args.name,
+        a=a,
+        b=b,
+        delta_cents=delta,
+        pct_change=pct,
+        warnings=warnings,
+        evidence_ids=evidence_ids,
+        excluded=excluded,
+    )
+
+
+def _category_trend(con: sqlite3.Connection, args: CategoryTrendArgs) -> TrendResult:
+    """Ticket 6. One category's spending per calendar month, oldest first.
+
+    Coffee, end_month 2026-11-01, 3 months:
+        2026-09 missing None | 2026-10 full 1200 (T1, T2) | 2026-11 partial 600 (T7)
+        warnings ("missing_period", "partial_period")
+    Each point is the same _period_value() compare_periods uses, so a trend point and a
+    comparison of the same month can never disagree.
+    """
+    series, excluded = [], []
+    for month in trend_months(args.end_month, args.months):
+        start, end = month_bounds(month)
+        value = _period_value(con, "category", args.category, DateRange(start=start, end=end))
+        excluded.extend(value.excluded)
+        series.append(TrendPoint(
+            month=month_key(month),
+            period=value.period,
+            status=value.status,
+            total_cents=value.total_cents,
+            source_result_id=value.source_result_id,
+            evidence_ids=value.evidence_ids,
+            coverage=value.coverage,
+        ))
+        # A point's own exclusions are one explain_total(source_result_id) away; the result
+        # also lists them all (oldest month first) so the trend discloses what it left out.
+    evidence_ids = tuple(tid for p in series for tid in p.evidence_ids)
+    excluded = tuple(excluded)
+    result_id = make_result_id("category_trend", args, data_version(con))
+    save_evidence(con, result_id, evidence_ids, excluded)
+    return TrendResult(
+        result_id=result_id,
+        tool="category_trend",
+        category=args.category,
+        series=tuple(series),
+        warnings=status_warnings([p.status for p in series]),
+        evidence_ids=evidence_ids,
+        excluded=excluded,
+    )
+
+
 def run_tool(con: sqlite3.Connection, args: ToolArgs) -> ToolResult:
     """Run an already-validated tool call. Dispatch is on the args' class, never on text.
 
@@ -483,6 +653,12 @@ def run_tool(con: sqlite3.Connection, args: ToolArgs) -> ToolResult:
     if isinstance(args, NetCashFlowArgs):
         return _net_cash_flow(con, args)
         # Ticket 4: the new tool.
+    if isinstance(args, ComparePeriodsArgs):
+        return _compare_periods(con, args)
+        # Ticket 6
+    if isinstance(args, CategoryTrendArgs):
+        return _category_trend(con, args)
+        # Ticket 6
     raise TypeError(f"not a tool args model: {type(args).__name__}")
     # Only reachable through a programming error, never through model input.
 

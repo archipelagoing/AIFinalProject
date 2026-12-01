@@ -1,0 +1,16 @@
+date,description,amount,account,transaction_id
+2026-10-06,Amazon,-175.55,Checking,JANE-BOA-2026-10-20-001
+2026-10-11,Uber,-20.02,Checking,JANE-BOA-2026-10-20-002
+2026-10-16,Target,-65.42,Checking,JANE-BOA-2026-10-20-003
+2026-10-21,Blue Bottle Coffee,-15.40,Checking,JANE-BOA-2026-10-20-004
+2026-10-26,Northstar Design Payroll,4154.28,Checking,JANE-BOA-2026-10-20-005
+2026-10-01,Transfer to Savings,-500.00,Checking,JANE-BOA-2026-10-20-006
+2026-10-06,BANK OF AMERICA ATM #001,-54.65,Checking,JANE-BOA-2026-10-20-007
+2026-10-11,Whole Foods Market,-93.53,Checking,JANE-BOA-2026-10-20-008
+2026-10-16,Starbucks,-8.37,Checking,JANE-BOA-2026-10-20-009
+2026-10-21,Amazon,-162.11,Checking,JANE-BOA-2026-10-20-010
+2026-10-26,Uber,-20.25,Checking,JANE-BOA-2026-10-20-011
+2026-10-01,Target,-55.12,Checking,JANE-BOA-2026-10-20-012
+2026-10-06,Blue Bottle Coffee,-6.75,Checking,JANE-BOA-2026-10-20-013
+2026-10-11,Northstar Design Payroll,3785.55,Checking,JANE-BOA-2026-10-20-014
+2026-10-16,Transfer to Savings,-500.00,Checking,JANE-BOA-2026-10-20-015

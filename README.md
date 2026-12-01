@@ -1416,5 +1416,6 @@ Extended synthetic statement sets:
 - `scripts/synthetic_data/` — monthly statement fixtures used for broader synthetic coverage.
 - `scripts/synthetic_data_dev2/synthetic_bank_statements_dev2/` — Dev 2’s extended bank-statement fixtures.
 - `scripts/synthetic_data_dev4/` — Dev 4’s extended statement fixtures.
+- `scripts/synthetic_data_dev3_jane_doe_boa_oct2026/` — 20 fictional October 2026 Bank of America-style statements for fictional user Jane Doe; generated locally and not an official bank export.
 
 The repository also includes `scripts/twenty_bank_statements.py`, which generates synthetic statements for development. These files are test data, not connected bank exports.

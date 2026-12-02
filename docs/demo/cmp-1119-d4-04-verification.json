@@ -29,6 +29,9 @@
     "pre_existing_findings": 44,
     "finding_scope": "Generated synthetic CSVs under scripts/synthetic_data_dev2 and scripts/synthetic_data_dev4 are not in the auditor's approved fixture allowlist."
   },
-  "screenshot": "Not captured; verification is provided as JSON.",
+  "browser_artifact": {
+    "status": "End-to-end smoke passed; screenshot and JSON are attached to the workflow run.",
+    "url": "https://github.com/archipelagoing/AIFinalProject/actions/runs/46994736964/artifacts/15666277323"
+  },
   "reviewer_signoff": "Pending cross-owner review."
 }

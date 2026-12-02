@@ -182,6 +182,7 @@ test('seven-card story navigation persists per month and rejects invalid state',
   assert.deepEqual(loadWrappedStory(storage, '2026-05'), second);
   assert.equal(loadWrappedStory(storage, '2026-04').active, 0);
   assert.throws(() => saveWrappedStory(storage, '2026-05', { ...second, active: 7 }));
+  assert.throws(() => saveWrappedStory(storage, '2026-05', { ...second, completed: true }));
   data.set(WRAPPED_STORY_KEY, '{broken');
   assert.equal(loadWrappedStory(storage, '2026-05').active, 0);
   saveWrappedProgress(storage, '2026-05', 2);

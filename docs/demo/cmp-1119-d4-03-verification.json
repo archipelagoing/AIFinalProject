@@ -1,0 +1,30 @@
+{
+  "ticket": "CMP-1119-D4-03",
+  "feature": "Wrapped seven-card flow",
+  "verified_at": "2026-12-02",
+  "data_source": "Selected-month imported transactions summarized locally by docs/engine.js; no generated or mock totals",
+  "cards": [
+    "Month at a glance",
+    "Income sources",
+    "Spending and refunds",
+    "Category spotlight",
+    "Largest expense",
+    "Daily activity pattern",
+    "Coverage and exclusions"
+  ],
+  "navigation": ["previous", "skip", "continue", "direct revisit", "restart"],
+  "evidence": "Each card exposes source transaction rows through an inspectable drilldown.",
+  "safeguards": [
+    "Surplus is not an account balance or available cash.",
+    "Statement coverage remains unverified.",
+    "Transfers and unresolved rows remain excluded and visible.",
+    "No financial recommendation is presented."
+  ],
+  "test_command": "npm test",
+  "test_result": {
+    "passed": 27,
+    "failed": 0
+  },
+  "screenshot": "Not captured: no browser provider was available in this session.",
+  "reviewer_signoff": "Pending cross-owner review."
+}

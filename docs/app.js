@@ -1,5 +1,5 @@
 import { TYPES, CATEGORIES, emptyState, importCSV, summarize, months, monthName, money, effective, correctTransaction, parseMoney, calculateScenario, rentCandidates, askQuestion } from './engine.js';
-import { loadState, saveState, clearState, loadWrappedProgress, saveWrappedProgress } from './storage.js';
+import { loadState, saveState, clearState, loadWrappedStory, saveWrappedStory, WRAPPED_CARD_COUNT } from './storage.js';
 import { describeToolError } from './tool-errors.js';
 import { PIG_MESSAGES, transitionPigState } from './pig.js';
 
@@ -105,19 +105,31 @@ function render() {
   renderAnswer();
 }
 function renderWrapped(summary) {
-  const progress = loadWrappedProgress(localStorage, selectedMonth);
+  const progress = loadWrappedStory(localStorage, selectedMonth);
+  const categories = Object.entries(summary.categories).sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0]));
+  const expenses = summary.expenseRows.filter(row => effective(row).type === 'expense');
+  const refunds = summary.expenseRows.filter(row => effective(row).type === 'refund');
+  const incomeSources = Object.entries(summary.incomeRows.reduce((all, row) => { const key = effective(row).description; all[key] = (all[key] || 0) + effective(row).amount_cents; return all; }, {})).sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0]));
+  const largest = [...expenses].sort((a,b)=>effective(a).amount_cents-effective(b).amount_cents || effective(a).date.localeCompare(effective(b).date))[0];
+  const days = Object.entries(summary.expenseRows.reduce((all,row)=>{ const t=effective(row); all[t.date]=(all[t.date] || 0)-t.amount_cents; return all; }, {})).sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0])).slice(0,7);
+  const selectedDays = new Set(days.map(([day])=>day));
   const stories = [
-    { title: `${monthName(selectedMonth)} at a glance`, body: `<p>Classified activity shows <strong>${money(summary.income)}</strong> income and <strong>${money(summary.expenses)}</strong> net expenses, for a <strong>${money(summary.surplus)}</strong> surplus.</p><p class="small muted">Surplus describes imported activity; it is not an account balance or available cash.</p>`, rows: [...summary.incomeRows, ...summary.expenseRows] },
-    { title: 'Where spending was classified', body: Object.keys(summary.categories).length ? `<ul class="wrapped-categories">${Object.entries(summary.categories).sort((a,b)=>b[1]-a[1]).map(([name, cents])=>`<li><span>${escape(name)}</span><strong>${money(cents)}</strong></li>`).join('')}</ul>` : '<p>No classified spending is available for this month.</p>', rows: summary.expenseRows },
-    { title: 'Coverage is part of the story', body: `<p>${summary.rows.length} imported transaction rows appear in this month. ${summary.unknown.length ? `${summary.unknown.length} unresolved row(s) are excluded from classified totals.` : 'No unresolved rows were found in this month.'}</p><p class="small muted">Statement coverage is not verified. Transfers and unresolved activity remain excluded as shown in the data quality details.</p>${warnings(summary)}`, rows: summary.rows }
+    { title: `${monthName(selectedMonth)} at a glance`, body: `<div class="wrapped-metrics"><p>Classified income <strong>${money(summary.income)}</strong></p><p>Net expenses <strong>${money(summary.expenses)}</strong></p><p>Classified surplus <strong>${money(summary.surplus)}</strong></p></div><p class="small muted">Surplus describes imported activity; it is not an account balance or available cash.</p>`, rows: [...summary.incomeRows, ...summary.expenseRows] },
+    { title: 'Income sources', body: incomeSources.length ? `<ul class="wrapped-categories">${incomeSources.map(([name,cents])=>`<li><span>${escape(name)}</span><strong>${money(cents)}</strong></li>`).join('')}</ul>` : '<p>No classified income is available for this month.</p>', rows: summary.incomeRows },
+    { title: 'Spending and refunds', body: `<div class="wrapped-metrics"><p>Expense outflows <strong>${money(expenses.reduce((n,r)=>n-effective(r).amount_cents,0))}</strong></p><p>Refunds <strong>${money(refunds.reduce((n,r)=>n+effective(r).amount_cents,0))}</strong></p><p>Net expenses <strong>${money(summary.expenses)}</strong></p></div><p class="small muted">Net expenses are classified outflows less classified refunds.</p>`, rows: summary.expenseRows },
+    { title: 'Category spotlight', body: categories.length ? `<p>Highest net classified spending: <strong>${escape(categories[0][0])}</strong>, ${money(categories[0][1])}.</p><ul class="wrapped-categories">${categories.map(([name,cents])=>`<li><span>${escape(name)}</span><strong>${money(cents)}</strong></li>`).join('')}</ul>` : '<p>No classified spending categories are available for this month.</p>', rows: summary.expenseRows.filter(row=>!categories.length || effective(row).category===categories[0][0]) },
+    { title: 'Largest expense', body: largest ? `<p><strong>${escape(effective(largest).description)}</strong> · ${money(-effective(largest).amount_cents)}</p><p class="small muted">Largest classified expense outflow; refunds are not ranked as purchases.</p>` : '<p>No classified expense outflows are available for this month.</p>', rows: largest ? [largest] : [] },
+    { title: 'Daily activity pattern', body: days.length ? `<ul class="wrapped-categories">${days.map(([day,cents])=>`<li><span>${escape(day)}</span><strong>${money(cents)}</strong></li>`).join('')}</ul><p class="small muted">Daily net classified expenses and refunds, from imported activity only.</p>` : '<p>No classified expense or refund activity is available for this month.</p>', rows: summary.expenseRows.filter(row=>selectedDays.has(effective(row).date)) },
+    { title: 'Coverage and exclusions', body: `<p>${summary.rows.length} imported transaction rows appear in this month. ${summary.unknown.length ? `${summary.unknown.length} unresolved row(s) are excluded from classified totals.` : 'No unresolved rows were found in this month.'}</p><p class="small muted">Statement coverage is unverified. Transfers and unresolved activity remain excluded. This is not a bank-balance reconciliation or financial recommendation.</p>${warnings(summary)}`, rows: summary.rows }
   ];
-  const completed = progress === stories.length;
-  const active = Math.min(progress, stories.length - 1);
-  const entryCopy = completed ? 'You’ve completed this month’s three story moments. Revisit any time.' : 'A short story built from the selected month and its source activity.';
+  const completed = progress.completed;
+  const active = progress.active;
+  const seenCount = progress.seen.filter(Boolean).length;
+  const entryCopy = completed ? 'You’ve completed this month’s seven cards. Revisit any time.' : 'A seven-card story built from this month’s imported activity and source rows.';
   if ($('#wrapped-entry-copy')) $('#wrapped-entry-copy').textContent = entryCopy;
-  if ($('#wrapped-entry-progress')) $('#wrapped-entry-progress').textContent = completed ? 'Complete · 3 of 3' : progress ? `Resume · ${progress} of 3` : 'Not started · 3 moments';
+  if ($('#wrapped-entry-progress')) $('#wrapped-entry-progress').textContent = completed ? 'Complete · 7 of 7' : seenCount > 1 ? `Resume · ${seenCount} of 7 visited` : 'Not started · 7 cards';
   const story = stories[active];
-  $('#wrapped-story').innerHTML = `<section class="card wrapped-card"><div class="wrapped-progress" role="progressbar" aria-label="Wrapped story progress" aria-valuemin="0" aria-valuemax="${stories.length}" aria-valuenow="${progress}" aria-valuetext="${progress} of ${stories.length} moments complete">${stories.map((_, i) => `<span aria-hidden="true" class="${i < progress ? 'done' : ''} ${i === active && !completed ? 'current' : ''}"></span>`).join('')}</div>${completed ? `<p class="eyebrow">STORY COMPLETE</p><h2>You’ve seen this month’s story.</h2><p>All three moments use the current local classifications for ${escape(monthName(selectedMonth))}.</p><button class="secondary" data-wrapped-action="restart">Start again</button>` : `<p class="eyebrow">MOMENT ${active + 1} OF ${stories.length}</p><h2>${story.title}</h2><div class="wrapped-story-copy">${story.body}</div>${evidence(summary, story.rows, 'Inspect source activity')}<div class="wrapped-actions"><a class="secondary" href="#overview">Back to overview</a><button class="primary" data-wrapped-action="continue">${progress ? 'Continue story' : 'Continue'} <span aria-hidden="true">→</span></button></div>`}</section>`;
+  $('#wrapped-story').innerHTML = `<section class="card wrapped-card"><div class="wrapped-progress" role="group" aria-label="Wrapped cards">${stories.map((item,i)=>`<button type="button" data-wrapped-card="${i}" class="${progress.seen[i]?'done':''} ${i===active?'current':''}" aria-label="${progress.seen[i]?'Revisit':'Open'} card ${i+1}: ${escape(item.title)}" aria-current="${i===active?'step':'false'}">${i+1}</button>`).join('')}</div>${completed ? `<p class="eyebrow">STORY COMPLETE</p><h2>You’ve seen this month’s story.</h2><p>All seven cards use current local classifications for ${escape(monthName(selectedMonth))}.</p><button class="secondary" data-wrapped-action="restart">Start again</button>` : `<p class="eyebrow">CARD ${active + 1} OF ${stories.length}</p><h2>${story.title}</h2><div class="wrapped-story-copy">${story.body}</div>${evidence(summary, story.rows, 'Inspect source activity')}<div class="wrapped-actions"><button class="secondary" data-wrapped-action="previous" ${active===0?'disabled':''}>Previous</button><button class="secondary" data-wrapped-action="skip">Skip card</button><button class="primary" data-wrapped-action="continue">${active===stories.length-1?'Finish story':'Continue'} <span aria-hidden="true">→</span></button></div>`}</section>`;
 }
 function renderSpending(summary) {
   $('#spending-period').textContent = monthName(selectedMonth);
@@ -218,11 +230,17 @@ $('#demo-button').onclick = loadDemo; $('#load-demo').onclick = loadDemo;
 $('#wrapped-empty-import').onclick = openImport;
 $('#wrapped-empty-demo').onclick = loadDemo;
 $('#wrapped-story').addEventListener('click', event => {
+  const card = event.target.closest('[data-wrapped-card]');
   const action = event.target.closest('[data-wrapped-action]')?.dataset.wrappedAction;
-  if (!action || !selectedMonth) return;
-  const current = loadWrappedProgress(localStorage, selectedMonth);
+  if ((!action && !card) || !selectedMonth) return;
+  const current = loadWrappedStory(localStorage, selectedMonth);
   try {
-    saveWrappedProgress(localStorage, selectedMonth, action === 'restart' ? 0 : Math.min(3, current + 1));
+    const next = { active: current.active, seen: [...current.seen], completed: current.completed };
+    if (card) { next.active = Number(card.dataset.wrappedCard); next.seen[next.active] = true; next.completed = false; }
+    else if (action === 'restart') { next.active = 0; next.seen = [true, false, false, false, false, false, false]; next.completed = false; }
+    else if (action === 'previous') { next.active = Math.max(0, next.active - 1); next.seen[next.active] = true; next.completed = false; }
+    else if (action === 'continue' || action === 'skip') { if (next.active === WRAPPED_CARD_COUNT - 1) next.completed = true; else { next.active++; next.seen[next.active] = true; } }
+    saveWrappedStory(localStorage, selectedMonth, next);
     render();
     // Keep keyboard and assistive-technology users at the updated story control.
     $('#wrapped-story [data-wrapped-action]')?.focus();

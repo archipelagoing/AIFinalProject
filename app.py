@@ -266,20 +266,29 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
         st.caption("Use exact categories from the table. Largest expenses defaults to 5, accepts 1–20, and ranks expense outflows without refunds.")
     with st.expander("Optional local Ollama routing"):
         enabled = st.checkbox("Use local Ollama intent routing", key="ollama_enabled")
+        narration_enabled = st.checkbox("Use local adapter for non-numeric chat wording", key="ollama_narration_enabled")
         model = st.text_input("Installed local model name", max_chars=120, key="ollama_model")
         confirmed = st.checkbox("I disabled cloud features in the local Ollama server", key="ollama_local_only")
-        st.caption("Set OLLAMA_NO_CLOUD=1 for the Ollama server and restart it before enabling. Requests use only 127.0.0.1:11434; remote models are rejected. Only the question and validated intent are sent. The model does no arithmetic. Unsupported questions still require clarification; failures fall back within a 4-second routing deadline.")
+        st.caption("Set OLLAMA_NO_CLOUD=1 for the Ollama server and restart it before enabling. Requests use only 127.0.0.1:11434; remote models are rejected. Routing sends the question and validated intent. Narration sends only the validated tool name and selects an approved non-numeric line. The model does no arithmetic. Unsupported questions still require clarification; failures fall back within a 4-second deadline.")
     with st.form("ask_compass"):
         question = st.text_input("Your question", max_chars=500, key="ask_input")
         submitted = st.form_submit_button("Ask Compass")
     if submitted:
         # Persist the question, never a cached monetary answer or a model result.
         st.session_state["asked_question"] = question
+        st.session_state.pop("adapter_narration", None)
         with st.status("Checking the local calculation route…", expanded=False) as progress:
             try:
                 _, status = ollama.route(question, transactions, selected_month, model=model,
                                          enabled=enabled, local_only_confirmed=confirmed)
                 st.session_state["routing_status"] = status
+                if narration_enabled:
+                    validated_request = questions.parse_question(question, transactions, selected_month)
+                    wording, narration_status = ollama.narrate(
+                        validated_request, model=model, enabled=True,
+                        local_only_confirmed=confirmed,
+                    )
+                    st.session_state["adapter_narration"] = (wording, narration_status)
                 progress.update(label="Local route checked", state="complete")
             except ValueError:
                 st.session_state["routing_status"] = "Clarification needed"
@@ -306,7 +315,10 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
             "Warm": "Here’s what the selected source rows show.",
             "Direct": "Source row calculation:",
         }
-        st.caption(introductions[tone] + " Exact values come from deterministic tools.")
+        narration, narration_status = st.session_state.get(
+            "adapter_narration", (None, "Local narration disabled")
+        )
+        st.caption((narration or introductions[tone]) + " Exact values come from deterministic tools. " + narration_status)
         st.metric("Ask Compass result", format_money(answer.amount_cents))
         if request.tool in {"get_expenses", "get_category_spending"}:
             guess = st.number_input("Your guess before reveal (dollars)", min_value=0.0, step=1.0,

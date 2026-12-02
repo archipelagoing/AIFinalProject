@@ -8,7 +8,8 @@ function validWrappedStory(value) {
   return value && Number.isInteger(value.active) && value.active >= 0 && value.active < WRAPPED_CARD_COUNT
     && Array.isArray(value.seen) && value.seen.length === WRAPPED_CARD_COUNT
     && value.seen.every(item => typeof item === 'boolean') && value.seen[value.active] === true
-    && typeof value.completed === 'boolean';
+    && typeof value.completed === 'boolean'
+    && (!value.completed || (value.active === WRAPPED_CARD_COUNT - 1 && value.seen.every(Boolean)));
 }
 export function loadWrappedStory(storage, month) {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return initialWrappedStory();

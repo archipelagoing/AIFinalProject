@@ -1,0 +1,35 @@
+{
+  "ticket": "CMP-1119-D4-01",
+  "verified_on": "2026-12-01",
+  "implementation": {
+    "adapter_runtime": "Optional local Ollama narration using a user-configured, version-tagged model identity.",
+    "prompt_boundary": "Narration receives only the deterministic tool name; it does not receive user text, categories, dates, transactions, evidence, or amounts.",
+    "output_boundary": "JSON schema permits only one of three approved non-numeric, non-factual lines.",
+    "identity_log": "Successful narration logs only the configured local model version string.",
+    "fallback": "Disabled, remote/unverifiable, unavailable, or invalid model responses use deterministic wording.",
+    "fixture_only": true,
+    "real_user_statements_used_for_training": false,
+    "fixture_test": "A synthetic May 2026 fixture request is resolved by the deterministic income tool; the adapter contract test verifies the local chat call selects approved wording without receiving fixture amounts.",
+    "fixture_answer_cents": 370000
+  },
+  "dependencies": {
+    "CMP-1112-D1-01": "Existing evidence indicates implementation in PR #2; formal backlog completion and reviewer sign-off remain unconfirmed.",
+    "CMP-1114-D4-03": "Integrated demo verification is recorded in docs/demo/cmp-1114-d4-03-verification.json; cross-owner review was requested there, with sign-off unconfirmed."
+  },
+  "verification": {
+    "requested_command": "python -m pytest -q",
+    "requested_command_result": "Queued on the pull request CI; local execution unavailable in this environment (python absent).",
+    "equivalent_command": "python3 -m pytest -q",
+    "equivalent_command_result": "Local run blocked: pytest absent in Python 3.11/3.14; package index unavailable. GitHub Actions will run the suite.",
+    "syntax_check": "python3 -m py_compile compass/ollama.py app.py tests/python/test_phase3.py",
+    "syntax_check_result": "passed",
+    "diff_check": "git diff --check",
+    "diff_check_result": "passed",
+    "automated_test_result": "Not established in this environment."
+  },
+  "review": {
+    "pull_request": "pending",
+    "risk_partner": "Dev 3",
+    "risk_partner_signoff": "pending"
+  }
+}

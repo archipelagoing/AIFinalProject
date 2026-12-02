@@ -21,6 +21,21 @@
     "result": "passed",
     "tests": 26,
     "failures": 0,
+    "python_suite": {
+      "command": "python -m pytest -q",
+      "result": "passed",
+      "tests": 360,
+      "duration_seconds": 26.86,
+      "workflow_run": "https://github.com/archipelagoing/AIFinalProject/actions/runs/46778918383"
+    },
+    "browser_smoke": {
+      "result": "passed",
+      "fictional_only": true,
+      "mobile_viewport": "390x844",
+      "browser_errors": [],
+      "defects": [],
+      "screenshot_json_bundle": "https://github.com/archipelagoing/AIFinalProject/actions/runs/46778918383/artifacts/15553964521"
+    },
     "node_check": "node --check docs/app.js && node --check docs/pig.js — passed",
     "python_syntax": "python3 -m py_compile app.py compass/pig.py tests/python/test_pig.py — passed",
     "python_transition_smoke": "passed",
@@ -30,6 +45,11 @@
     "CMP-1112-D1-01": "Implementation evidence in PR #2; formal completion and reviewer sign-off remain unconfirmed.",
     "CMP-1114-D4-03": "Integration evidence in PR #10; formal reviewer sign-off remains unconfirmed."
   },
-  "pull_request": null,
-  "reviewer_signoff": "pending"
+  "pull_request": "https://github.com/archipelagoing/AIFinalProject/pull/13",
+  "review": {
+    "status": "requested",
+    "reviewer": "omj21zenith-pixel",
+    "signoff": "pending"
+  },
+  "additional_ci_note": "The separate Python contracts workflow fails its fixture privacy audit on generated CSVs before running pytest. The end-to-end workflow ran the full suite directly and passed."
 }

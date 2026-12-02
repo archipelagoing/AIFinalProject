@@ -3,6 +3,7 @@
 from dataclasses import asdict
 import http.client
 import json
+import logging
 import re
 import time
 
@@ -24,6 +25,20 @@ VALIDATOR = Draft202012Validator(INTENT_SCHEMA)
 TIMEOUT_SECONDS = 4.0
 MAX_RESPONSE_BYTES = 65536
 MAX_MODEL_ATTEMPTS = 2
+LOGGER = logging.getLogger(__name__)
+
+# These are deliberately non-numeric, non-factual response choices. The model
+# may select tone, but it cannot author financial claims or expose user text.
+NARRATION_CHOICES = (
+    "Your result is ready, with the source details below.",
+    "Take a moment to review the calculation and its supporting rows.",
+    "The calculation is complete. You can inspect how it was derived.",
+)
+NARRATION_SCHEMA = {
+    "type": "object", "additionalProperties": False, "required": ["message"],
+    "properties": {"message": {"type": "string", "enum": list(NARRATION_CHOICES)}},
+}
+NARRATION_VALIDATOR = Draft202012Validator(NARRATION_SCHEMA)
 
 
 class InvalidModelOutput(ValueError):
@@ -150,3 +165,49 @@ def route(question: str, transactions, selected_month: str, *, model: str = "",
         raise InvalidModelOutput("Model did not produce a valid intent.")
     except (OSError, http.client.HTTPException, ValueError, TypeError, KeyError, AttributeError, RecursionError):
         return expected, "Deterministic fallback: local router unavailable or its response failed validation."
+
+
+def narrate(request: Request, *, model: str, enabled: bool = False,
+            local_only_confirmed: bool = False) -> tuple[str | None, str]:
+    """Optionally select a safe, non-numeric chat line using a local adapter.
+
+    Only the allowlisted tool name is sent. User questions, categories,
+    transactions, evidence and calculated amounts never enter the prompt.
+    Ollama model names are explicit version identities; only that identity is
+    written to the application log.
+    """
+    if not enabled:
+        return None, "Local narration disabled"
+    if (not local_only_confirmed or not re.fullmatch(r"[A-Za-z0-9_.:/-]{1,120}", model)
+            or "cloud" in model.casefold()):
+        return None, "Deterministic wording: select a named local adapter and confirm cloud is disabled."
+    if request.tool not in SUPPORTED_INTENTS:
+        return None, "Deterministic wording: unsupported request."
+    try:
+        deadline = time.monotonic() + TIMEOUT_SECONDS
+        details = _post("/api/show", {"model": model}, deadline)
+        if (details.get("remote_host") or details.get("remote_model")
+                or details.get("details", {}).get("format") != "gguf"):
+            raise ValueError("Local adapter metadata required.")
+        response = _post("/api/chat", {
+            "model": model, "stream": False, "format": NARRATION_SCHEMA,
+            "options": {"temperature": 0, "num_predict": 64, "num_ctx": 1024},
+            "messages": [
+                {"role": "system", "content": "Select one approved, non-numeric, non-factual response line. Return only the required JSON object."},
+                {"role": "user", "content": json.dumps({"tool": request.tool})},
+            ],
+        }, deadline)
+        if response.get("done") is not True:
+            raise ValueError("Incomplete local adapter response.")
+        message = response.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
+        candidate = json.loads(content, object_pairs_hook=_unique_object,
+                               parse_constant=_reject_constant)
+        NARRATION_VALIDATOR.validate(candidate)
+        if not isinstance(candidate, dict):
+            raise ValueError("Invalid local adapter response.")
+        LOGGER.info("Local narration model version: %s", model)
+        return candidate["message"], f"Local adapter · {model}"
+    except (OSError, http.client.HTTPException, ValueError, TypeError, KeyError,
+            AttributeError, RecursionError, json.JSONDecodeError, ValidationError):
+        return None, "Deterministic wording: local adapter unavailable or response failed validation."

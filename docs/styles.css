@@ -156,6 +156,26 @@ button:disabled { opacity: 1; cursor: progress; }
 /* Conversational shell: presentation never supplies or alters a calculation. */
 .chat-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:10px; }
 .chat-heading .eyebrow { margin-bottom:8px; }
+.pig-companion { display:flex; align-items:center; gap:13px; max-width:750px; margin:20px auto 10px; padding:12px 15px; border:1px solid var(--compass-border); border-radius:12px; background:var(--compass-surface-soft); text-align:left; }
+.pig-art { width:62px; height:54px; flex:0 0 auto; overflow:visible; }
+.pig-body { fill:#e8ad91; stroke:#855c4b; stroke-width:1.5; transform-box:fill-box; transform-origin:center; transition:transform .2s ease; }
+.pig-ear { fill:#e8ad91; stroke:#855c4b; stroke-width:1.5; stroke-linejoin:round; transition:transform .2s ease; transform-box:fill-box; transform-origin:bottom center; }
+.pig-snout { fill:#d58279; stroke:#855c4b; stroke-width:1.2; }
+.pig-nostril,.pig-eye { fill:#44332d; }
+.pig-cheek { fill:#d98980; opacity:.45; }
+.pig-mouth,.pig-tail { fill:none; stroke:#67483b; stroke-width:1.8; stroke-linecap:round; }
+.pig-sparkle { fill:none; stroke:#a88342; stroke-width:1.8; stroke-linecap:round; opacity:0; transition:opacity .2s ease; }
+.pig-copy { min-width:0; }
+.pig-state-name { margin:0 0 3px; color:var(--compass-brand); font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+.pig-message { margin:0; color:var(--compass-muted); font-size:11px; line-height:1.55; }
+#pig-companion[data-state="listening"] .pig-ear-right { transform:rotate(13deg); }
+#pig-companion[data-state="idle"] .pig-body { transform:none; }
+#pig-companion[data-state="thinking"] .pig-eye { transform:scaleY(.18); transform-origin:center; }
+#pig-companion[data-state="thinking"] .pig-body { transform:rotate(-3deg); }
+#pig-companion[data-state="reveal"] .pig-sparkle { opacity:1; }
+#pig-companion[data-state="reveal"] .pig-body { transform:translateY(-2px); }
+#pig-companion[data-state="supportive"] .pig-cheek { fill:#d96d72; opacity:.75; }
+#pig-companion[data-state="supportive"] .pig-ear-left { transform:rotate(-8deg); }
 .local-ai-badge { display:inline-flex; align-items:center; gap:5px; border:1px solid var(--compass-border); border-radius:999px; padding:7px 10px; color:var(--compass-brand); background:var(--compass-brand-soft); font-size:10px; font-weight:600; }
 .tone-control { display:flex; flex-direction:row; align-items:center; justify-content:flex-end; gap:10px; margin:16px 0; color:var(--compass-muted); font-size:11px; }
 .tone-control select { min-width:120px; }
@@ -180,6 +200,7 @@ button:disabled { opacity: 1; cursor: progress; }
   .chat-message { max-width:100%; width:100%; padding:14px; }
 }
 @media (prefers-reduced-motion:reduce) { .chat-loading::after { animation:none; } }
+@media (prefers-reduced-motion:reduce) { .pig-body,.pig-ear,.pig-sparkle { transition:none; } }
 
 @media (prefers-color-scheme: dark) {
   :root {

@@ -1,10 +1,12 @@
 import { TYPES, CATEGORIES, emptyState, importCSV, summarize, months, monthName, money, effective, correctTransaction, parseMoney, calculateScenario, rentCandidates, askQuestion } from './engine.js';
 import { loadState, saveState, clearState, loadWrappedProgress, saveWrappedProgress } from './storage.js';
 import { describeToolError } from './tool-errors.js';
+import { PIG_MESSAGES, transitionPigState } from './pig.js';
 
 const $ = selector => document.querySelector(selector);
 const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let state = emptyState(), selectedMonth = '', currentAnswer = null, scenarioInputs = null, storageProblem = '', answerState = 'idle';
+let pigState = 'idle';
 try { state = loadState(localStorage); } catch { storageProblem = 'Saved data could not be opened. Storage may be blocked or the saved format may be invalid. Clear saved data to reset it; no saved records were overwritten.'; }
 const colors = ['#315942', '#5f8f68', '#b86b45', '#c79a35', '#aeb7b2', '#c9d9bf'];
 const titles = {
@@ -19,6 +21,17 @@ function notice(message, error = false) {
   $('#notice').classList.toggle('error', error);
   $('#notice').setAttribute('role', error ? 'alert' : 'status');
   $('#notice').hidden = !message;
+}
+function drawPig(message = PIG_MESSAGES[pigState]) {
+  const companion = $('#pig-companion');
+  if (!companion) return;
+  companion.dataset.state = pigState;
+  $('#pig-state-name').textContent = pigState[0].toUpperCase() + pigState.slice(1);
+  $('#pig-message').textContent = message;
+}
+function movePig(event, message) {
+  pigState = transitionPigState(pigState, event);
+  drawPig(message);
 }
 function commit(next) {
   if (storageProblem) throw new Error('Saved storage could not be loaded. Clear Compass data before importing to avoid overwriting it.');
@@ -65,6 +78,9 @@ function render() {
       $('#chat-empty').hidden = false;
       $('#chat-empty').textContent = 'No statement data is loaded yet. Import a CSV or load the fictional demo to ask a question.';
       $('#answer').innerHTML = '';
+      answerState = 'idle';
+      currentAnswer = null;
+      movePig('reset', 'No statement data is loaded. Import a statement or load the fictional demo; no totals are invented.');
     }
     return;
   }
@@ -162,10 +178,16 @@ function renderAnswer() {
   }
   try {
     const result = askQuestion(state.transactions, currentAnswer.question, currentAnswer.month);
+    if (pigState === 'thinking') {
+      const partial = result.summary.warnings.length > 0;
+      movePig('success');
+      if (partial) movePig('partial', 'Activity coverage is unverified and this result may be incomplete. Review the warning and source rows below.');
+    }
     const intros = { clear: 'Calculated from the selected source rows.', warm: 'Here’s what the selected source rows show.', direct: 'Source row calculation:' };
     node.innerHTML = `${userBubble}<article class="chat-message assistant-message"><span class="message-label">Compass <span class="local-ai-badge">⌂ Local calculation</span></span><p>${intros[tone]}</p><div class="answer-value">${money(result.amount)}</div><p class="small muted">${escape(result.calculation)} = ${money(result.amount)}</p><p class="small muted">Filters: ${escape(result.month)}; classified transaction types only. Transfers and unknowns are excluded.</p><span class="evidence-chip-label">Coverage and evidence</span>${warnings(result.summary)}${evidence(result.summary, result.rows, `Source rows · ${result.rows.length}`)}</article>`;
     $('#chat-local-badge').textContent = '⌂ Local AI off · deterministic';
   } catch (error) {
+    if (pigState === 'thinking') movePig('failure', 'I could not verify an answer. No amount is estimated; try one of the supported questions above.');
     const failure = describeToolError(error);
     const fields = failure.locations.length
       ? `<p class="small error-fields">Check: ${failure.locations.map(escape).join(', ')}</p>` : '';
@@ -260,7 +282,7 @@ function openEdit(id) {
     } catch (error) { $('#edit-message').textContent = error.message; }
   }
 }
-$('#month').onchange = event => { selectedMonth = event.target.value; currentAnswer = null; answerState = 'idle'; $('#answer').innerHTML = ''; render(); };
+$('#month').onchange = event => { selectedMonth = event.target.value; currentAnswer = null; answerState = 'idle'; movePig('reset'); $('#answer').innerHTML = ''; render(); };
 $('#search').oninput = renderTransactions; $('#type-filter').onchange = renderTransactions;
 $('#scenario-form').onsubmit = event => { event.preventDefault(); scenarioInputs = { month: selectedMonth }; renderScenario(summarize(state.transactions, selectedMonth)); };
 $('#scenario-form').addEventListener('input', () => { if (scenarioInputs) renderScenario(summarize(state.transactions, selectedMonth)); });
@@ -268,9 +290,12 @@ $('#scenario-form').addEventListener('change', () => { if (scenarioInputs) rende
 const examples = ['How much did I earn?', 'What were my expenses?', 'How much did I spend on restaurants?', 'What were my five largest expenses?', 'What was my surplus?'];
 $('#examples').innerHTML = examples.map((q, i) => `<button type="button" data-question="${i}">${['Income', 'Expenses', 'Restaurants', 'Largest expenses', 'Surplus'][i]} ↗</button>`).join('');
 $('#examples').onclick = event => { const b = event.target.closest('[data-question]'); if (b) { $('#question').value = examples[Number(b.dataset.question)]; $('#ask-form').requestSubmit(); } };
+$('#question').addEventListener('focus', () => movePig('focus'));
+$('#question').addEventListener('blur', () => { if (!$('#question').value.trim()) movePig('blur'); });
 $('#ask-form').onsubmit = async event => {
   event.preventDefault();
   currentAnswer = { question: $('#question').value, month: selectedMonth };
+  movePig('submit');
   answerState = 'loading';
   const submit = $('#ask-submit'); submit.disabled = true; submit.setAttribute('aria-busy', 'true');
   renderAnswer();
@@ -288,7 +313,7 @@ function confirmClear() {
   showModal('Clear this browser workspace?', '<p>This removes Compass imports, original rows, and saved classification corrections from this browser. Bundled fictional demo files remain available. Other apps and browser data are unaffected.</p><form id="clear-form"><label class="check-label"><input type="checkbox" required>I understand my saved Compass data will be deleted.</label><button type="submit" class="primary danger">Delete Compass data</button><p id="clear-message" class="modal-message" role="alert"></p></form>');
   $('#clear-form').onsubmit = event => {
     event.preventDefault();
-    try { state = clearState(localStorage); storageProblem = ''; selectedMonth = ''; scenarioInputs = null; currentAnswer = null; $('#answer').innerHTML = ''; render(); $('#modal').close(); notice('Compass data deleted from this browser. You can start again with fictional demo data.'); }
+    try { state = clearState(localStorage); storageProblem = ''; selectedMonth = ''; scenarioInputs = null; currentAnswer = null; answerState = 'idle'; movePig('reset'); $('#answer').innerHTML = ''; render(); $('#modal').close(); notice('Compass data deleted from this browser. You can start again with fictional demo data.'); }
     catch { $('#clear-message').textContent = 'Browser storage is unavailable. Enable storage access before trying again.'; }
   };
 }

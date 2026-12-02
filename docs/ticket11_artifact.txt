@@ -1,0 +1,27 @@
+--- TICKET 3 ARTIFACT: Spending Calendar ---
+{
+  "chart_type": "daily_heatmap",
+  "data": [
+    {
+      "day": "2026-10-03",
+      "cents": 575
+    },
+    {
+      "day": "2026-10-10",
+      "cents": 625
+    },
+    {
+      "day": "2026-10-15",
+      "cents": 4000
+    },
+    {
+      "day": "2026-10-20",
+      "cents": -1500
+    }
+  ],
+  "exclusions": [
+    "1 transfer transaction(s) excluded"
+  ]
+}
+
+--- TICKET 3 ACCEPTANCE PASSED: Correct date cells and exclusions ---

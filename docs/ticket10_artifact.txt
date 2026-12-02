@@ -1,0 +1,19 @@
+--- BEFORE ALIAS CHANGE ---
+T1: Starbucks
+T2: Starbucks
+T3: Amazon
+T4: Amazon
+T5: Transfer to Savings
+T6: Paycheck
+T7: Starbucks
+
+--- AFTER ALIAS CHANGE ---
+T1: My Favorite Coffee
+T2: Starbucks
+T3: Amazon
+T4: Amazon
+T5: Transfer to Savings
+T6: Paycheck
+T7: My Favorite Coffee
+
+--- TICKET 2 ACCEPTANCE PASSED: Alias change updates story ---

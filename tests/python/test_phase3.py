@@ -272,9 +272,10 @@ def test_local_adapter_narration_uses_tool_only_and_logs_model_identity(connecti
     assert text == ollama.NARRATION_CHOICES[0]
     assert status == "Local adapter · compass-adapter:v3"
     assert calls[0][0] == "/api/show" and calls[1][0] == "/api/chat"
-    prompt = json.dumps(calls[1][1]["messages"])
-    assert '"tool": "get_income"' in prompt
-    assert "What was my income" not in prompt and "2026-05" not in prompt and "370000" not in prompt
+    prompt = calls[1][1]["messages"]
+    assert json.loads(prompt[1]["content"]) == {"tool": "get_income"}
+    assert "What was my income" not in json.dumps(prompt)
+    assert "2026-05" not in json.dumps(prompt) and "370000" not in json.dumps(prompt)
     assert "compass-adapter:v3" in caplog.text
     assert "What was my income" not in caplog.text and "370000" not in caplog.text
 

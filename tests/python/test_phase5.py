@@ -102,6 +102,10 @@ def test_ticket_matrix_is_validated_separately_from_financial_csv(tmp_path):
     assert not is_planning_matrix(invalid, plan)
 
 
+def test_privacy_audit_checks_opt_in_local_context_contract():
+    from scripts.audit_privacy import context_privacy_contract
+
+    assert context_privacy_contract(ROOT)
 def test_clean_ui_release_story_and_confirmed_delete(monkeypatch, tmp_path):
     from streamlit.testing.v1 import AppTest
 

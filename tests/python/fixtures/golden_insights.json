@@ -1,0 +1,35 @@
+{
+  "description": "Golden expected outputs for CMP-1119-D2-01 (ticket 9), worked by hand. Database: synthetic_oct.json + synthetic_sep.json. Run: wrapped_insights(con, date(2026, 10, 1)) -> September vs October.",
+  "_notes": {
+    "scores": "Eligible: Total, Coffee, Starbucks, Shopping, Amazon. |delta| 4850/650/650/500/500 (min 500, max 4850); |pct| 56.7/118.2/118.2/25.0/25.0 (min 25.0, max 118.2); evidence 7/3/3/3/3. Total = 0.5*1 + 0.3*(31.7/93.2) + 0.2*1 = 0.802. Coffee = 0.5*(150/4350) + 0.3*1 + 0 = 0.317. Shopping = 0.000.",
+    "ties": "Coffee (category_change) beats Starbucks (merchant_change) at 0.317; Shopping beats Amazon at 0.000.",
+    "dedup": "Starbucks and Amazon have the same 3 transactions as Coffee and Shopping (overlap 1.0). Coffee vs Total and Shopping vs Total overlap 3/7 = 0.43, under 0.5, so both are kept.",
+    "guide_difference": "The Week 2 guide's table lists 2 drops; the merchant candidates Amazon (duplicate) and Trader Joe's (< 3 rows) are also dropped, so there are 4."
+  },
+  "month": "2026-10-01",
+  "statuses": ["full", "full"],
+  "warnings": [],
+  "candidates": [
+    {"kind": "category_change", "entity": "Coffee",       "before_cents": 550,  "after_cents": 1200, "pct_change": "118.2",  "evidence_ids": ["S1", "T1", "T2"]},
+    {"kind": "category_change", "entity": "Groceries",    "before_cents": 6000, "after_cents": 0,    "pct_change": "-100.0", "evidence_ids": ["S3"]},
+    {"kind": "category_change", "entity": "Shopping",     "before_cents": 2000, "after_cents": 2500, "pct_change": "25.0",   "evidence_ids": ["S2", "T3", "T4"]},
+    {"kind": "merchant_change", "entity": "Amazon",       "before_cents": 2000, "after_cents": 2500, "pct_change": "25.0",   "evidence_ids": ["S2", "T3", "T4"]},
+    {"kind": "merchant_change", "entity": "Starbucks",    "before_cents": 550,  "after_cents": 1200, "pct_change": "118.2",  "evidence_ids": ["S1", "T1", "T2"]},
+    {"kind": "merchant_change", "entity": "Trader Joe's", "before_cents": 6000, "after_cents": 0,    "pct_change": "-100.0", "evidence_ids": ["S3"]},
+    {"kind": "total_change",    "entity": "All",          "before_cents": 8550, "after_cents": 3700, "pct_change": "-56.7",  "evidence_ids": ["S1", "S2", "S3", "T1", "T2", "T3", "T4"]}
+  ],
+  "scores": {"All": "0.802", "Coffee": "0.317", "Starbucks": "0.317", "Shopping": "0.000", "Amazon": "0.000"},
+  "order": ["All", "Coffee", "Starbucks", "Shopping", "Amazon"],
+  "cards": [
+    {"rank": 1, "kind": "total_change",    "entity": "All",      "score": "0.802", "text": "Total spending fell 56.7% to $37.00"},
+    {"rank": 2, "kind": "category_change", "entity": "Coffee",   "score": "0.317", "text": "Coffee spending rose 118.2% to $12.00"},
+    {"rank": 3, "kind": "category_change", "entity": "Shopping", "score": "0.000", "text": "Shopping spending rose 25.0% to $25.00"}
+  ],
+  "dropped": [
+    {"entity": "Groceries",    "reason": "fewer than 3 transactions"},
+    {"entity": "Trader Joe's", "reason": "fewer than 3 transactions"},
+    {"entity": "Starbucks",    "reason": "duplicate of a higher-ranked card"},
+    {"entity": "Amazon",       "reason": "duplicate of a higher-ranked card"}
+  ],
+  "saved": {"insights": 3, "evidence_rows": 13}
+}

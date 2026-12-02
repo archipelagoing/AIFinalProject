@@ -1,0 +1,35 @@
+{
+  "ticket": "CMP-1119-D4-02",
+  "verified_on": "2026-12-01",
+  "states": ["idle", "listening", "thinking", "reveal", "supportive"],
+  "chat_contract": {
+    "idle": "Initial and empty-workspace state; no sample totals are shown.",
+    "listening": "Entered when the question field receives focus / the user begins a request.",
+    "thinking": "Entered on submit while deterministic parsing and calculation run.",
+    "reveal": "Reached after a valid result is calculated locally.",
+    "supportive": "Used for unverified partial coverage and errors; the existing warning, evidence, or no-amount error state remains visible."
+  },
+  "safeguards": {
+    "state_transitions_validated": true,
+    "arbitrary_model_generated_code": false,
+    "calculations_changed": false,
+    "coverage_warnings_hidden": false,
+    "fixture_data": "Synthetic fixtures only"
+  },
+  "verification": {
+    "command": "npm test",
+    "result": "passed",
+    "tests": 26,
+    "failures": 0,
+    "node_check": "node --check docs/app.js && node --check docs/pig.js — passed",
+    "python_syntax": "python3 -m py_compile app.py compass/pig.py tests/python/test_pig.py — passed",
+    "python_transition_smoke": "passed",
+    "diff_check": "git diff --check — passed"
+  },
+  "dependencies": {
+    "CMP-1112-D1-01": "Implementation evidence in PR #2; formal completion and reviewer sign-off remain unconfirmed.",
+    "CMP-1114-D4-03": "Integration evidence in PR #10; formal reviewer sign-off remains unconfirmed."
+  },
+  "pull_request": null,
+  "reviewer_signoff": "pending"
+}

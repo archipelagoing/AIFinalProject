@@ -255,6 +255,57 @@ def test_disabled_unconfigured_and_ambiguous_router_never_contacts_service(conne
         ollama.route("income for Checking", rows, "2026-05", enabled=True, model="test:local", local_only_confirmed=True)
 
 
+def test_local_adapter_narration_uses_tool_only_and_logs_model_identity(connection, monkeypatch, caplog):
+    calls = []
+    def post(path, payload, deadline):
+        calls.append((path, payload))
+        if path == "/api/show":
+            return {"details": {"format": "gguf"}}
+        return {"done": True, "message": {"content": json.dumps({"message": ollama.NARRATION_CHOICES[0]})}}
+    monkeypatch.setattr(ollama, "_post", post)
+    rows = db.list_transactions(connection)
+    req = q.parse_question("What was my income in May 2026?", rows, "2026-06")
+    fixture_answer = q.execute(rows, req)
+    assert fixture_answer.amount_cents == 370000
+    with caplog.at_level("INFO", logger="compass.ollama"):
+        text, status = ollama.narrate(req, model="compass-adapter:v3", enabled=True, local_only_confirmed=True)
+    assert text == ollama.NARRATION_CHOICES[0]
+    assert status == "Local adapter · compass-adapter:v3"
+    assert calls[0][0] == "/api/show" and calls[1][0] == "/api/chat"
+    prompt = calls[1][1]["messages"]
+    assert json.loads(prompt[1]["content"]) == {"tool": "get_income"}
+    assert "What was my income" not in json.dumps(prompt)
+    assert "2026-05" not in json.dumps(prompt) and "370000" not in json.dumps(prompt)
+    assert "compass-adapter:v3" in caplog.text
+    assert "What was my income" not in caplog.text and "370000" not in caplog.text
+
+
+@pytest.mark.parametrize("content", [
+    '{"message":"You spent $12."}', '{"message":"Invented unsupported advice."}',
+    '{"message":"Your result is ready, with the source details below.","amount":2}',
+    '{"message":"Your result is ready, with the source details below.","message":"duplicate"}',
+])
+def test_adapter_narration_rejects_numeric_or_unapproved_output(connection, monkeypatch, content):
+    monkeypatch.setattr(ollama, "_post", lambda path, payload, deadline:
+                        {"details": {"format": "gguf"}} if path == "/api/show" else
+                        {"done": True, "message": {"content": content}})
+    text, status = ollama.narrate(q.Request("get_income", "2026-05"), model="fixture-adapter:v1",
+                                  enabled=True, local_only_confirmed=True)
+    assert text is None and "Deterministic wording" in status
+
+
+def test_adapter_narration_is_offline_by_default_and_rejects_unverified_identity(monkeypatch):
+    def forbidden(*args):
+        pytest.fail("Disabled narration must not contact Ollama")
+    monkeypatch.setattr(ollama, "_post", forbidden)
+    req = q.Request("get_income", "2026-05")
+    assert ollama.narrate(req, model="fixture-adapter:v1")[0] is None
+    assert ollama.narrate(req, model="fixture-adapter:v1", enabled=True, local_only_confirmed=False)[0] is None
+    monkeypatch.setattr(ollama, "_post", lambda *args: {"details": {"format": "gguf"}, "remote_model": "cloud"})
+    text, status = ollama.narrate(req, model="fixture-adapter:v1", enabled=True, local_only_confirmed=True)
+    assert text is None and "Deterministic wording" in status
+
+
 @pytest.mark.parametrize("status,body,valid", [(200, b'{"done":true}', True), (302, b'{}', False),
                                             (500, b'{}', False), (200, b'not json', False),
                                             (200, b'[]', False), (200, b'x' * 65537, False)])

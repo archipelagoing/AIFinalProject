@@ -641,7 +641,7 @@ def show_privacy_controls(connection: sqlite3.Connection) -> None:
         st.write("Imports and classification overrides are stored in the configured local SQLite database. Uploaded CSV copies are not saved to disk by Compass. Questions and scenario controls live in this browser session. Confessional explanations are session-only unless you explicitly consent to save them in a separate local context table.")
         st.caption("Default operation uses no model or external financial API. Optional Ollama uses a loopback endpoint and requires cloud disabled in its server. Dependency installation/model downloads and GitHub Pages hosting have separate network boundaries. This prototype has no app authentication or encryption at rest; use a trusted local machine.")
         st.warning("Clear all local data permanently removes all imported records, source rows, import metadata, classification overrides, and saved confessional context in this configured database. It resets this session's uploads, questions and scenarios. Bundled fictional fixtures and original files elsewhere on your computer are kept. Other open sessions should be closed/reloaded; OS backups, snapshots and memory are outside this deletion guarantee.")
-        confirmed = st.checkbox("I understand imported records and saved context will be deleted", key="delete_confirm")
+        confirmed = st.checkbox("I understand all imported Compass records will be deleted", key="delete_confirm")
         phrase = st.text_input("Type DELETE to confirm", key="delete_phrase", max_chars=6)
         if st.button("Clear all local data", key="clear_all_data", disabled=not confirmed or phrase != "DELETE"):
             try:

@@ -13,7 +13,7 @@ if sys.version_info < (3, 11):
 
 import streamlit as st
 
-from compass import analytics, classification, db, importer, ollama, questions, scenarios
+from compass import analytics, classification, db, importer, ollama, pig, questions, scenarios
 from compass.contracts import Transaction, TransactionType, format_money, parse_amount_cents
 from compass.charts import guess_actual_chart
 from compass.mapping import ColumnMapping
@@ -256,6 +256,8 @@ def show_quality(summary: analytics.MonthSummary) -> None:
 
 
 def show_questions(transactions, imports: dict, selected_month: str) -> None:
+    if st.session_state.get("pig_state") not in pig.STATES:
+        st.session_state["pig_state"] = "idle"
     st.divider()
     st.subheader("Ask Compass")
     st.caption("Ask one question for one imported month. Without a month, the selected snapshot month is used. All imported accounts are included. Answers recalculate from current classifications on every rerun.")
@@ -277,13 +279,21 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
         # Persist the question, never a cached monetary answer or a model result.
         st.session_state["asked_question"] = question
         st.session_state.pop("adapter_narration", None)
+        st.session_state["pig_state"] = pig.transition(st.session_state["pig_state"], "focus")
+        st.session_state["pig_state"] = pig.transition(st.session_state["pig_state"], "submit")
         with st.status("Checking the local calculation route…", expanded=False) as progress:
             try:
                 _, status = ollama.route(question, transactions, selected_month, model=model,
                                          enabled=enabled, local_only_confirmed=confirmed)
                 st.session_state["routing_status"] = status
+                validated_request = questions.parse_question(question, transactions, selected_month)
+                answer = questions.execute(transactions, validated_request)
+                summary = analytics.summarize_month(transactions, validated_request.month)
+                st.session_state["pig_state"] = pig.transition(st.session_state["pig_state"], "success")
+                # Imported activity has no verified full-statement coverage.
+                if summary.rows:
+                    st.session_state["pig_state"] = pig.transition(st.session_state["pig_state"], "partial")
                 if narration_enabled:
-                    validated_request = questions.parse_question(question, transactions, selected_month)
                     wording, narration_status = ollama.narrate(
                         validated_request, model=model, enabled=True,
                         local_only_confirmed=confirmed,
@@ -292,7 +302,11 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
                 progress.update(label="Local route checked", state="complete")
             except ValueError:
                 st.session_state["routing_status"] = "Clarification needed"
+                st.session_state["pig_state"] = pig.transition(st.session_state["pig_state"], "failure")
                 progress.update(label="Local route needs clarification", state="error")
+    state_name = st.session_state["pig_state"]
+    st.markdown(f"🐷 **Compass companion · {state_name.title()}**")
+    st.caption(pig.MESSAGES[state_name])
     if "asked_question" not in st.session_state:
         st.info("No question yet. Choose an example or ask about supported data.")
         return

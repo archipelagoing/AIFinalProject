@@ -35,8 +35,8 @@
     "test_command": "npm test",
     "test_result": { "passed": 31, "failed": 0 },
     "python_syntax": "python3 -m py_compile app.py passed",
-    "browser_smoke": "Passed in GitHub Actions.",
-    "browser_artifact": "https://github.com/archipelagoing/AIFinalProject/actions/runs/47107691798/artifacts/15718583464",
+    "browser_smoke": "Initial expanded run failed in its selector before the Wrapped walkthrough. Selector was corrected in the latest PR head; a fresh smoke run is not yet available.",
+    "browser_artifact": null,
     "python_workflow": "The pre-test privacy audit failed on 44 existing generated CSV allowlist findings under scripts/synthetic_data_dev2 and scripts/synthetic_data_dev4; pytest was skipped by that workflow."
   },
   "reviewer_signoff": "Pending cross-owner review."

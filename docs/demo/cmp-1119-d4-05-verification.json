@@ -35,9 +35,10 @@
     "test_command": "npm test",
     "test_result": { "passed": 31, "failed": 0 },
     "python_syntax": "python3 -m py_compile app.py passed",
-    "browser_smoke": "Passed in GitHub Actions.",
-    "browser_artifact": "https://github.com/archipelagoing/AIFinalProject/actions/runs/47107691798/artifacts/15718583464",
-    "python_workflow": "The pre-test privacy audit failed on 44 existing generated CSV allowlist findings under scripts/synthetic_data_dev2 and scripts/synthetic_data_dev4; pytest was skipped by that workflow."
+    "browser_smoke": "Passed end-to-end in GitHub Actions, including the browser seven-card story and Streamlit Wrapped route.",
+    "browser_artifact": "https://github.com/archipelagoing/AIFinalProject/actions/runs/47206769151/artifacts/15776227101",
+    "python_tests": "Passed in the end-to-end smoke workflow.",
+    "python_contract_workflow": "The separate contract workflow stopped at the pre-test privacy audit on 44 existing generated CSV allowlist findings under scripts/synthetic_data_dev2 and scripts/synthetic_data_dev4; its pytest step was skipped."
   },
   "reviewer_signoff": "Pending cross-owner review."
 }

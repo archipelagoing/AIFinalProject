@@ -1,0 +1,53 @@
+{
+  "_note": "Worked out from demo/*.csv without engine.js, using the rules in README 'How totals are calculated'. Excluded amounts are absolute values. change_cents and change_pct compare net spending with the previous month.",
+  "month": "2026-06",
+  "income_cents": 392500,
+  "expenses_cents": 221355,
+  "refunds_cents": 0,
+  "net_spending_cents": 221355,
+  "surplus_cents": 171145,
+  "excluded_transfers": {"count": 2, "cents": 60000},
+  "excluded_unknown": {"count": 1, "cents": 8000},
+  "previous_month": "2026-05",
+  "change_cents": -73939,
+  "change_pct": "-25.0",
+  "additional_months": [
+    {
+      "_note": "April has the demo's only refund (SHOPRITE RETURN +24.99).",
+      "month": "2026-04",
+      "income_cents": 370000,
+      "expenses_cents": 226411,
+      "refunds_cents": 2499,
+      "net_spending_cents": 223912,
+      "surplus_cents": 146088,
+      "excluded_transfers": {"count": 2, "cents": 60000},
+      "excluded_unknown": {"count": 0, "cents": 0},
+      "previous_month": "2026-03",
+      "change_cents": -1997,
+      "change_pct": "-0.9"
+    }
+  ],
+  "earliest_month": {"month": "2026-01", "previous_month": "2025-12", "comparison": "unavailable"},
+  "what_if": [
+    {
+      "name": "Rent +$200",
+      "month": "2026-06",
+      "inputs": {"mode": "replace", "new_rent_cents": 147500, "existing_rent_cents": 127500, "added_spending_cents": 0, "income_adjustment_cents": 0},
+      "baseline_surplus_cents": 171145,
+      "rent_delta_cents": 20000,
+      "projected_surplus_cents": 151145,
+      "change_cents": -20000,
+      "six_months_cents": 906870
+    },
+    {
+      "name": "Extra spending $50",
+      "month": "2026-06",
+      "inputs": {"mode": "replace", "new_rent_cents": 127500, "existing_rent_cents": 127500, "added_spending_cents": 5000, "income_adjustment_cents": 0},
+      "baseline_surplus_cents": 171145,
+      "rent_delta_cents": 0,
+      "projected_surplus_cents": 166145,
+      "change_cents": -5000,
+      "six_months_cents": 996870
+    }
+  ]
+}

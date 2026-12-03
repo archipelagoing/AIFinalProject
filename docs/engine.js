@@ -68,7 +68,7 @@ export function classify(description, amount) {
   if (amount < 0) for (const [pattern, category] of rules) {
     if (pattern.test(d)) return label('expense', category, `Description matches ${pattern.source}.`);
   }
-  return label('unknown', 'Uncategorized', 'No reliable rule matched. Review before including in verified totals.');
+  return label('unknown', 'Uncategorized', 'No reliable rule matched. Excluded from every total until reviewed.');
 }
 function validDate(date) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
@@ -135,13 +135,21 @@ export function summarize(transactions, month) {
   const unknown = rows.filter(t => t.type === 'unknown');
   const transfers = rows.filter(t => t.type === 'transfer');
   const income = sum(incomeRows.map(t => t.amount_cents));
+  // Rules in README "How totals are calculated": Net spending = Expenses − Refunds, all in integer cents.
+  const grossExpenses = sum(rows.filter(t => t.type === 'expense').map(t => -t.amount_cents));
+  const refunds = sum(rows.filter(t => t.type === 'refund').map(t => t.amount_cents));
+  const netSpending = exact(grossExpenses - refunds);
   const expenses = sum(expenseRows.map(t => -t.amount_cents));
+  if (expenses !== netSpending) throw new Error('Net spending does not reconcile with its expense and refund rows.');
+  const excludedTransfers = { count: transfers.length, cents: sum(transfers.map(t => Math.abs(t.amount_cents))) };
+  const excludedUnknown = { count: unknown.length, cents: sum(unknown.map(t => Math.abs(t.amount_cents))) };
   const categories = Object.create(null);
   for (const t of expenseRows) categories[t.category] = exact((categories[t.category] ?? 0) - t.amount_cents);
   const dates = rows.map(t => t.date).sort();
   const warnings = [];
   if (rows.length) warnings.push(`Activity dates ${dates[0]}–${dates.at(-1)}. Full statement coverage is unverified; this month may be incomplete.`);
-  if (unknown.length) warnings.push(`${unknown.length} unresolved transaction(s), ${money(sum(unknown.map(t => Math.abs(t.amount_cents))))} in absolute value, excluded from verified totals.`);
+  if (unknown.length) warnings.push(`${unknown.length} unresolved transaction(s), ${money(excludedUnknown.cents)} in absolute value, excluded from every total.`);
+  if (transfers.length) warnings.push(`${transfers.length} transfer(s) between your accounts, ${money(excludedTransfers.cents)} in absolute value, excluded from every total.`);
   const transferGroups = new Map();
   for (const t of transfers) {
     const k = `${t.date}:${Math.abs(t.amount_cents)}`;
@@ -150,7 +158,55 @@ export function summarize(transactions, month) {
   }
   const unmatched = [...transferGroups.values()].some(group => group.length !== 2 || group[0].account === group[1].account || sum(group.map(t => t.amount_cents)) !== 0);
   if (unmatched) warnings.push('Some transfers have no unique matching entry in another imported account. Transfer evidence is limited.');
-  return { month, rows, incomeRows, expenseRows, unknown, transfers, income, expenses, surplus: exact(income - expenses), categories, warnings, reviewed: rows.filter(t => t.reviewed).length };
+  return { month, rows, incomeRows, expenseRows, unknown, transfers, income, grossExpenses, refunds, netSpending, expenses, surplus: exact(income - netSpending), excludedTransfers, excludedUnknown, categories, warnings, reviewed: rows.filter(t => t.reviewed).length };
+}
+// Totals in the shape of tests/expected-totals.json.
+export function monthTotals(transactions, month) {
+  const s = summarize(transactions, month);
+  return { month, income_cents: s.income, expenses_cents: s.grossExpenses, refunds_cents: s.refunds, net_spending_cents: s.netSpending, surplus_cents: s.surplus, excluded_transfers: { ...s.excludedTransfers }, excluded_unknown: { ...s.excludedUnknown } };
+}
+export function previousMonth(month) {
+  const y = Number(month.slice(0, 4)), m = Number(month.slice(5, 7));
+  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
+}
+// Change ÷ |last month| × 100, rounded half-up (away from zero) to one decimal. null when last month is 0.
+export function pctChange(changeCents, previousCents) {
+  exact(changeCents); exact(previousCents);
+  if (previousCents === 0) return null;
+  const n = BigInt(Math.abs(changeCents)) * 1000n, d = BigInt(Math.abs(previousCents));
+  let tenths = n / d;
+  if ((n % d) * 2n >= d) tenths += 1n;
+  if (tenths === 0n) return '0.0';
+  return `${changeCents < 0 ? '-' : ''}${tenths / 10n}.${tenths % 10n}`;
+}
+const COMPARABLE = { income: 'income', netSpending: 'netSpending', surplus: 'surplus' };
+// Compare a month with the calendar month before it.
+// status 'unavailable': last month has no rows; change is null, never 0.
+// status 'no_baseline': last month has rows but the value is 0; change in cents, percentage null.
+export function compareMonths(transactions, month, metric = 'netSpending') {
+  if (!Object.hasOwn(COMPARABLE, metric)) throw new Error('Choose income, netSpending or surplus to compare.');
+  const previous = previousMonth(month);
+  const current = summarize(transactions, month)[metric];
+  if (!transactions.some(t => t.date.startsWith(`${previous}-`))) {
+    return { metric, month, previous_month: previous, status: 'unavailable', current_cents: current, previous_cents: null, change_cents: null, change_pct: null };
+  }
+  const before = summarize(transactions, previous)[metric];
+  const change = exact(current - before);
+  return { metric, month, previous_month: previous, status: before === 0 ? 'no_baseline' : 'ok', current_cents: current, previous_cents: before, change_cents: change, change_pct: pctChange(change, before) };
+}
+export const EXCLUSION_REASONS = { transfer: 'Transfer between your accounts', unknown: 'Unclassified' };
+// Included rows are shown in spending terms: expenses positive, refunds negative.
+export function reconcileXRay(totalCents, included) {
+  const includedSum = sum(included.map(r => r.display_cents));
+  return { ok: includedSum === totalCents, included_sum_cents: includedSum, total_cents: totalCents };
+}
+// Financial X-Ray for the Net spending total.
+export function buildXRay(transactions, month) {
+  const s = summarize(transactions, month);
+  const byDate = (a, b) => a.date.localeCompare(b.date) || a.description.localeCompare(b.description);
+  const included = [...s.expenseRows].sort(byDate).map(t => ({ id: t.id, date: t.date, description: t.description, category: t.category, type: t.type, display_cents: -t.amount_cents }));
+  const excluded = [...s.transfers, ...s.unknown].sort(byDate).map(t => ({ id: t.id, date: t.date, description: t.description, type: t.type, amount_cents: t.amount_cents, reason: EXCLUSION_REASONS[t.type] }));
+  return { month, total_cents: s.netSpending, included, excluded, ...reconcileXRay(s.netSpending, included) };
 }
 export function calculateScenario({ baseline, newRent, mode, existingRent, addedSpending = 0, incomeAdjustment = 0 }) {
   for (const value of [baseline, newRent, addedSpending, incomeAdjustment]) exact(value);

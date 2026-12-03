@@ -255,7 +255,7 @@ async def run(record: bool, output: Path):
                 story_page.set_default_timeout(15000)
                 await story_page.goto(docs_server.url)
                 await story_page.get_by_role("link", name="Wrapped", exact=True).click()
-                await story_page.get_by_role("button", name="Explore fictional demo", exact=True).click()
+                await story_page.locator("#wrapped-empty-demo").click()
                 await expect(story_page.get_by_role("heading", name="Make a quick estimate", exact=True)).to_be_visible()
                 await story_page.get_by_label("Your estimate ($)", exact=True).fill("1234.56")
                 await story_page.get_by_role("button", name="Save estimate", exact=True).click()

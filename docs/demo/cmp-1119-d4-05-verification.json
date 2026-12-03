@@ -35,7 +35,9 @@
     "test_command": "npm test",
     "test_result": { "passed": 31, "failed": 0 },
     "python_syntax": "python3 -m py_compile app.py passed",
-    "local_browser_screenshot": "Unavailable: sandbox denied binding the local HTTP server port; CI end-to-end smoke is configured to attach screenshot/JSON evidence."
+    "browser_smoke": "Passed in GitHub Actions.",
+    "browser_artifact": "https://github.com/archipelagoing/AIFinalProject/actions/runs/47107691798/artifacts/15718583464",
+    "python_workflow": "The pre-test privacy audit failed on 44 existing generated CSV allowlist findings under scripts/synthetic_data_dev2 and scripts/synthetic_data_dev4; pytest was skipped by that workflow."
   },
   "reviewer_signoff": "Pending cross-owner review."
 }

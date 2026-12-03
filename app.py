@@ -362,6 +362,103 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
             st.dataframe(evidence_rows(answer.excluded_rows, imports), hide_index=True)
 
 
+def show_confessional(connection: sqlite3.Connection) -> None:
+    """Collect optional user context separately from transaction facts and totals."""
+    st.subheader("Confessional")
+    st.caption("Add your own explanation if you want. It is personal context, not a verified transaction fact, and it never changes a calculation.")
+    transactions = db.list_transactions(connection)
+    months = sorted({row.posted_date[:7] for row in transactions})
+    period_options = ["Not tied to a month", *months]
+    period = st.selectbox("Related statement month (optional)", period_options,
+                          key="confessional_period")
+    with st.form("confessional_context_form"):
+        explanation = st.text_area("Your explanation (optional)", max_chars=2000,
+                                   help="For example, you can explain what mattered about a purchase. Compass will not treat this as transaction evidence.",
+                                   key="confessional_draft")
+        consent = st.checkbox("Save this context in local memory on this device",
+                              value=False, key="confessional_consent")
+        submitted = st.form_submit_button("Share context for this session", key="confessional_share")
+        declined = st.form_submit_button("Continue without sharing", key="confessional_decline")
+    if declined:
+        st.session_state.pop("confessional_session", None)
+        st.session_state["confessional_status"] = "You chose not to share an explanation. No context was saved."
+    elif submitted:
+        if not explanation.strip():
+            st.session_state["confessional_status"] = "No explanation was entered. You can continue without sharing."
+        else:
+            st.session_state["confessional_session"] = explanation.strip()
+            st.session_state["confessional_status"] = (
+                "Context saved on this device with your consent. It remains unverified and does not change transaction facts or calculations."
+                if consent else
+                "Context is available for this session only. It was not saved to SQLite."
+            )
+            if consent:
+                db.save_user_context(connection, explanation, None if period == "Not tied to a month" else period,
+                                     consent=True)
+    if "confessional_status" in st.session_state:
+        st.info(st.session_state["confessional_status"])
+    context = st.session_state.get("confessional_session")
+    if context:
+        st.markdown("**Your explanation · unverified user context**")
+        st.write(context)
+        st.caption("This is your interpretation. Imported rows and deterministic calculations remain the source for financial facts.")
+        if st.button("Forget session context", key="confessional_forget_session"):
+            st.session_state.pop("confessional_session", None)
+            st.session_state["confessional_status"] = "Session context forgotten. Saved memories, if any, are managed below."
+            st.rerun()
+
+    st.subheader("Follow-up")
+    st.caption("Ask a supported question about imported rows. User context is not supplied to the calculation and cannot alter its result.")
+    with st.form("confessional_followup_form"):
+        followup = st.text_input("Follow-up question", max_chars=500, key="confessional_followup")
+        followup_submitted = st.form_submit_button("Check against source rows", key="confessional_followup_submit")
+    if followup_submitted:
+        try:
+            if not transactions:
+                raise ValueError("Import a statement before asking a calculation follow-up.")
+            selected = period if period in months else (months[-1] if months else None)
+            request = questions.parse_question(followup, transactions, selected)
+            answer = questions.execute(transactions, request)
+            st.session_state["confessional_followup_result"] = (request, answer)
+            st.session_state.pop("confessional_followup_error", None)
+        except ValueError as error:
+            st.session_state.pop("confessional_followup_result", None)
+            st.session_state["confessional_followup_error"] = str(error)
+    if "confessional_followup_error" in st.session_state:
+        st.warning(st.session_state["confessional_followup_error"])
+    result = st.session_state.get("confessional_followup_result")
+    if result:
+        request, answer = result
+        st.metric("Source-row result", format_money(answer.amount_cents))
+        st.write(answer.formula + " = " + format_money(answer.amount_cents))
+        st.caption("Calculated from imported transaction rows. Your explanation is not part of this calculation.")
+        with st.expander("Inspect follow-up evidence"):
+            imports = {item["id"]: item for item in db.list_imports(connection)}
+            st.dataframe(evidence_rows(answer.included_rows, imports), hide_index=True)
+            if answer.excluded_rows:
+                st.caption("Excluded transfers and unresolved rows")
+                st.dataframe(evidence_rows(answer.excluded_rows, imports), hide_index=True)
+
+    st.subheader("Saved context on this device")
+    st.caption("Saved explanations are stored separately in the configured local SQLite database. They are not transaction records, are not sent to a model, and are removed by Clear all local data.")
+    saved = db.list_user_context(connection)
+    if not saved:
+        st.info("No saved context. You can decline memory or forget it at any time.")
+    for item in saved:
+        label = f"{item['period'] or 'No month'} · saved {item['created_at'][:10]} · unverified context"
+        with st.container(border=True):
+            st.caption(label)
+            st.write(item["content"])
+            if st.button("Forget saved context", key=f"forget_context_{item['id']}"):
+                db.delete_user_context(connection, item["id"])
+                st.session_state["confessional_status"] = "Saved context forgotten from this local database. This does not claim removal from backups or snapshots."
+                st.rerun()
+    if saved and st.button("Forget all saved context", key="forget_all_context"):
+        db.clear_user_context(connection)
+        st.session_state["confessional_status"] = "Saved context forgotten from this local database. This does not claim removal from backups or snapshots."
+        st.rerun()
+
+
 def show_review(connection: sqlite3.Connection, summary: analytics.MonthSummary) -> None:
     with st.expander("Review and correct classifications"):
         st.caption("Only type/category overrides are editable. Original source values and rule predictions remain unchanged. Review is not bank-balance reconciliation.")
@@ -455,7 +552,7 @@ def main() -> None:
     st.caption("CSV files are processed locally and stored in SQLite. No cloud model or API key is required. Use fictional data while evaluating this experimental app.")
     database_path = Path(os.environ.get("COMPASS_DB_PATH", str(ROOT / ".local" / "compass.db")))
     # Native radio navigation is keyboard operable and adapts to narrow screens.
-    page = st.radio("Workspace", ["Home", "Import", "Transactions"], horizontal=True,
+    page = st.radio("Workspace", ["Home", "Import", "Transactions", "Confessional"], horizontal=True,
                     label_visibility="collapsed", key="workspace_route")
     try:
         with closing(db.connect(database_path)) as connection:
@@ -507,6 +604,8 @@ def main() -> None:
             transactions = db.list_transactions(connection)
             if page == "Home":
                 show_snapshot(connection)
+            elif page == "Confessional":
+                show_confessional(connection)
             elif page == "Import" and not transactions:
                 st.info("No transactions yet. Load a fictional fixture or choose a supported CSV.")
             elif page == "Transactions":
@@ -539,9 +638,9 @@ def show_privacy_controls(connection: sqlite3.Connection) -> None:
     if "deletion_notice" in st.session_state:
         st.success(st.session_state.pop("deletion_notice"))
     with st.expander("Privacy and local data"):
-        st.write("Imports and classification overrides are stored in the configured local SQLite database. Uploaded CSV copies are not saved to disk by Compass. Questions and scenario controls live in this browser session.")
+        st.write("Imports and classification overrides are stored in the configured local SQLite database. Uploaded CSV copies are not saved to disk by Compass. Questions and scenario controls live in this browser session. Confessional explanations are session-only unless you explicitly consent to save them in a separate local context table.")
         st.caption("Default operation uses no model or external financial API. Optional Ollama uses a loopback endpoint and requires cloud disabled in its server. Dependency installation/model downloads and GitHub Pages hosting have separate network boundaries. This prototype has no app authentication or encryption at rest; use a trusted local machine.")
-        st.warning("Clear all local data permanently removes all imported records, source rows, import metadata and classification overrides in this configured database. It resets this session's uploads, questions and scenarios. Bundled fictional fixtures and original files elsewhere on your computer are kept. Other open sessions should be closed/reloaded; OS backups, snapshots and memory are outside this deletion guarantee.")
+        st.warning("Clear all local data permanently removes all imported records, source rows, import metadata, classification overrides, and saved confessional context in this configured database. It resets this session's uploads, questions and scenarios. Bundled fictional fixtures and original files elsewhere on your computer are kept. Other open sessions should be closed/reloaded; OS backups, snapshots and memory are outside this deletion guarantee.")
         confirmed = st.checkbox("I understand all imported Compass records will be deleted", key="delete_confirm")
         phrase = st.text_input("Type DELETE to confirm", key="delete_phrase", max_chars=6)
         if st.button("Clear all local data", key="clear_all_data", disabled=not confirmed or phrase != "DELETE"):

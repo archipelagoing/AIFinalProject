@@ -141,6 +141,14 @@ async def run(record: bool, output: Path):
         await option.click()
         await settle(page)
 
+    async def choose_radio(page, value):
+        await settle(page)
+        option = page.get_by_role("radio", name=value, exact=True)
+        await option.evaluate("el => el.scrollIntoView({block: 'center', behavior: 'instant'})")
+        await option.focus()
+        await option.press("Space")
+        await settle(page)
+
     async def settle(page):
         # Widget deltas arrive before the script-finished message. Let the rerun
         # start, then wait for Streamlit to release its running/stale UI state.
@@ -277,14 +285,14 @@ async def run(record: bool, output: Path):
                 checkpoints.append("Browser Wrapped estimate → reveal → income → award → expense → heatmap → coverage/narration")
 
                 # Exercise the same story in Streamlit and confirm source-backed card content.
-                await page.get_by_role("radio", name="Wrapped", exact=True).click()
+                await choose_radio(page, "Wrapped")
                 await settle(page)
                 await expect(page.get_by_text("Seven story cards use current local classifications", exact=False)).to_be_visible()
                 await expect(page.get_by_text("Story progression", exact=True)).to_be_visible()
-                await page.get_by_role("radio", name="Daily heatmap", exact=True).click()
+                await choose_radio(page, "Daily heatmap")
                 await settle(page)
                 await expect(page.get_by_text("Blank days mean no included source rows", exact=False)).to_be_visible()
-                await page.get_by_role("radio", name="Coverage and narration", exact=True).click()
+                await choose_radio(page, "Coverage and narration")
                 await settle(page)
                 await expect(page.get_by_text("Statement coverage is unverified.", exact=False)).to_be_visible()
                 await checkpoint(9, "Cross-dev Wrapped story renders with coverage and source evidence")

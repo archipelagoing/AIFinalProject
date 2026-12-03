@@ -64,6 +64,7 @@ test('chat shell exposes tone, local routing, empty/loading/error and evidence s
   const html = await readFile(new URL('../docs/index.html', import.meta.url), 'utf8');
   const js = await readFile(new URL('../docs/app.js', import.meta.url), 'utf8');
   const storage = await readFile(new URL('../docs/storage.js', import.meta.url), 'utf8');
+  const wrapped = await readFile(new URL('../docs/wrapped.js', import.meta.url), 'utf8');
   assert.match(html, /id="chat-tone"/);
   assert.match(html, /id="chat-local-badge"/);
   assert.match(html, /id="chat-empty"/);
@@ -81,6 +82,7 @@ test('Wrapped entry and story expose empty, progress, resume, and source evidenc
   const html = await readFile(new URL('../docs/index.html', import.meta.url), 'utf8');
   const js = await readFile(new URL('../docs/app.js', import.meta.url), 'utf8');
   const storage = await readFile(new URL('../docs/storage.js', import.meta.url), 'utf8');
+  const wrapped = await readFile(new URL('../docs/wrapped.js', import.meta.url), 'utf8');
   assert.match(html, /href="#wrapped" data-page="wrapped"/);
   assert.match(html, /id="wrapped-entry-progress"/);
   assert.match(html, /id="wrapped-empty"/);
@@ -90,7 +92,11 @@ test('Wrapped entry and story expose empty, progress, resume, and source evidenc
   assert.match(js, /data-wrapped-card/);
   assert.match(js, /data-wrapped-action="skip"/);
   assert.match(js, /Income sources/);
-  assert.match(js, /Daily activity pattern/);
+  assert.match(js, /Daily activity heatmap/);
+  assert.match(js, /Make a quick estimate/);
+  assert.match(wrapped, /Most active category/);
+  assert.match(js, /buildDailyHeatmap/);
+  assert.match(js, /blank calendar days mean no classified expense\/refund rows/i);
   assert.match(js, /Statement coverage is unverified/);
   assert.match(js, /evidence\(summary, story\.rows, 'Inspect source activity'\)/);
   assert.match(js, /Keep keyboard and assistive-technology users at the updated story control/);

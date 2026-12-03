@@ -143,6 +143,100 @@ def show_snapshot(connection: sqlite3.Connection) -> None:
     show_scenarios(transactions, imports, month)
 
 
+def show_wrapped(transactions, imports: dict, month: str) -> None:
+    """Render the cross-dev story from current deterministic summaries and source rows."""
+    summary = analytics.summarize_month(transactions, month)
+    if not summary.rows:
+        st.info("This month has no imported rows. No story totals are available.")
+        return
+    st.caption("Seven story cards use current local classifications. Coverage is unverified; totals are not reconciled to a bank balance or financial advice.")
+    cards = ["Estimate", "Reveal", "Income sources", "Category award", "Largest expense", "Daily heatmap", "Coverage and narration"]
+    card = st.radio("Story progression", cards, horizontal=True, key=f"wrapped_card_{month}")
+    if card == "Estimate":
+        with st.form(f"wrapped_guess_{month}"):
+            guess_text = st.text_input("Estimate classified net expenses ($)", key=f"wrapped_guess_input_{month}")
+            submitted = st.form_submit_button("Save estimate and reveal")
+        if submitted:
+            try:
+                st.session_state[f"wrapped_guess_cents_{month}"] = parse_amount_cents(guess_text)
+                st.success("Estimate saved in this local session. Open the Reveal card to compare it with the calculation.")
+            except ValueError as error:
+                st.error("Estimate: " + str(error))
+        st.caption("The estimate is held in this local Streamlit session and does not change the calculation. Use story navigation to skip it.")
+    elif card == "Reveal":
+        totals = summary.totals
+        estimate = st.session_state.get(f"wrapped_guess_cents_{month}")
+        st.metric("Classified income", format_money(totals.income_cents))
+        st.metric("Classified net expenses", format_money(totals.net_expenses_cents))
+        st.metric("Classified surplus", format_money(totals.surplus_cents))
+        if estimate is not None:
+            chart = guess_actual_chart(estimate, totals.net_expenses_cents)
+            st.bar_chart([{"Estimate vs actual": row.label, "Dollars": row.value_cents / 100} for row in chart.rows], x="Estimate vs actual", y="Dollars", y_label="Dollars; zero baseline")
+            st.dataframe([{"Value": row.label, "Amount": format_money(row.value_cents)} for row in chart.rows], hide_index=True)
+        st.caption("Surplus describes classified imported activity, not an account balance or available cash.")
+        with st.expander("Reveal source rows"):
+            st.dataframe(evidence_rows((*summary.income_rows, *summary.expense_rows), imports), hide_index=True)
+    elif card == "Income sources":
+        if not summary.income_rows:
+            st.info("No classified income is available for this month.")
+        else:
+            grouped = {}
+            for row in summary.income_rows:
+                grouped[row.description] = grouped.get(row.description, 0) + row.amount_cents
+            st.dataframe([{"Source description": name, "Classified income": format_money(value)} for name, value in sorted(grouped.items())], hide_index=True)
+        with st.expander("Income source rows"):
+            st.dataframe(evidence_rows(summary.income_rows, imports), hide_index=True)
+    elif card == "Category award":
+        grouped = {}
+        for row in summary.expense_rows:
+            if row.effective_type in {TransactionType.EXPENSE, TransactionType.REFUND}:
+                item = grouped.setdefault(row.effective_category, {"count": 0, "rows": []})
+                item["count"] += 1
+                item["rows"].append(row)
+        if not grouped:
+            st.info("No classified expense or refund rows are available for a category award.")
+        else:
+            winner = sorted(grouped.items(), key=lambda pair: (-pair[1]["count"], pair[0].casefold()))[0]
+            st.subheader("Most active category")
+            st.write(f"{winner[0]} · {winner[1]['count']} classified expense/refund rows")
+            st.caption("This award ranks row count only; it is not a financial recommendation.")
+            with st.expander("Award source rows"):
+                st.dataframe(evidence_rows(winner[1]["rows"], imports), hide_index=True)
+    elif card == "Largest expense":
+        expenses = sorted((row for row in summary.expense_rows if row.effective_type == TransactionType.EXPENSE), key=lambda row: (row.amount_cents, row.posted_date, row.id))
+        if expenses:
+            row = expenses[0]
+            st.metric("Largest classified expense outflow", format_money(-row.amount_cents), row.description)
+            st.dataframe(evidence_rows([row], imports), hide_index=True)
+        else:
+            st.info("No classified expense outflows are available for this month.")
+    elif card == "Daily heatmap":
+        chart = analytics.daily_heatmap(summary)
+        if chart:
+            st.caption(chart.description + " Blank days mean no included source rows; statement coverage remains unverified.")
+            st.dataframe([{"Activity date": row.label, "Daily net expenses": format_money(row.value_cents), "Source detail": row.detail} for row in chart.rows], hide_index=True)
+        else:
+            st.info("No classified expense or refund activity is available for this month.")
+    else:
+        st.write(f"{len(summary.rows)} imported rows in this month; {len(summary.excluded_rows)} excluded rows.")
+        show_quality(summary)
+        st.warning("Statement coverage is unverified. Transfers and unresolved rows remain excluded. This is not a bank-balance reconciliation or financial recommendation.")
+        st.markdown("**Compass narration**")
+        enabled = st.checkbox("Use local adapter for approved non-numeric wording", key=f"wrapped_narration_enabled_{month}")
+        model = st.text_input("Installed local model name", max_chars=120, key=f"wrapped_narration_model_{month}")
+        confirmed = st.checkbox("I disabled cloud features in the local Ollama server", key=f"wrapped_narration_local_{month}")
+        if st.button("Get narration", key=f"wrapped_narration_button_{month}"):
+            wording, status = ollama.narrate(questions.Request("get_expenses", month), model=model,
+                                             enabled=enabled, local_only_confirmed=confirmed)
+            st.session_state[f"wrapped_narration_{month}"] = wording
+            st.session_state[f"wrapped_narration_status_{month}"] = status
+        st.info(st.session_state.get(f"wrapped_narration_{month}", "This story reflects classified imported activity for the selected month."))
+        st.caption("The optional local model selects from approved non-numeric wording. It receives no statement rows, amounts, guess, or arbitrary tools.")
+        st.caption("Narration status: " + st.session_state.get(f"wrapped_narration_status_{month}", "deterministic local fallback"))
+        with st.expander("Inspect all source rows"):
+            st.dataframe(evidence_rows(summary.rows, imports), hide_index=True)
+
+
 def show_scenarios(transactions, imports: dict, selected_month: str) -> None:
     st.divider()
     st.subheader("What If?")
@@ -552,7 +646,7 @@ def main() -> None:
     st.caption("CSV files are processed locally and stored in SQLite. No cloud model or API key is required. Use fictional data while evaluating this experimental app.")
     database_path = Path(os.environ.get("COMPASS_DB_PATH", str(ROOT / ".local" / "compass.db")))
     # Native radio navigation is keyboard operable and adapts to narrow screens.
-    page = st.radio("Workspace", ["Home", "Import", "Transactions", "Confessional"], horizontal=True,
+    page = st.radio("Workspace", ["Home", "Import", "Transactions", "Wrapped", "Confessional"], horizontal=True,
                     label_visibility="collapsed", key="workspace_route")
     try:
         with closing(db.connect(database_path)) as connection:
@@ -604,6 +698,14 @@ def main() -> None:
             transactions = db.list_transactions(connection)
             if page == "Home":
                 show_snapshot(connection)
+            elif page == "Wrapped":
+                if not transactions:
+                    st.info("No imported activity is available yet. Load a fictional fixture or import a supported CSV to start the story.")
+                else:
+                    imports = {record["id"]: record for record in db.list_imports(connection)}
+                    months = sorted({row.posted_date[:7] for row in transactions})
+                    month = st.selectbox("Story month", months, index=months.index("2026-05") if "2026-05" in months else len(months) - 1)
+                    show_wrapped(transactions, imports, month)
             elif page == "Confessional":
                 show_confessional(connection)
             elif page == "Import" and not transactions:

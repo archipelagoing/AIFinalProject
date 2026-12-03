@@ -1,0 +1,9 @@
+--- WRAPPED CARD: BUSIEST DAY ---
+Date: 2026-10-15
+Spent: $40.00
+
+--- WRAPPED CARD: TOP MERCHANT ---
+Merchant: Amazon
+Total Spent: $40.00
+
+--- TICKET 5 ACCEPTANCE PASSED: Card values match source data ---

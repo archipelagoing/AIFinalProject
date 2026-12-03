@@ -290,3 +290,14 @@ def _store_override(connection: sqlite3.Connection, transaction: Transaction) ->
         connection.execute("ROLLBACK TO SAVEPOINT compass_classification")
         connection.execute("RELEASE SAVEPOINT compass_classification")
         raise
+        
+def set_merchant_alias(connection: sqlite3.Connection, pattern: str, merchant: str) -> None:
+    """Save a merchant alias override. Updates the clean name in all summaries."""
+    if not pattern.strip() or not merchant.strip():
+        raise ValueError("Pattern and merchant name must be nonempty.")
+    
+    connection.execute(
+        "INSERT INTO merchant_aliases(pattern, merchant) VALUES(?, ?) "
+        "ON CONFLICT(pattern) DO UPDATE SET merchant=excluded.merchant",
+        (pattern.strip(), merchant.strip())
+    )

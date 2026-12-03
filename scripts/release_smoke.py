@@ -264,7 +264,7 @@ async def run(record: bool, output: Path):
                 await story_page.get_by_role("button", name=re.compile("Continue")).click()
                 await expect(story_page.get_by_role("heading", name="Income sources", exact=True)).to_be_visible()
                 await story_page.get_by_role("button", name=re.compile("Continue")).click()
-                await expect(story_page.get_by_text("Most active category", exact=True)).to_be_visible()
+                await expect(story_page.get_by_text("MOST ACTIVE CATEGORY", exact=True)).to_be_visible()
                 await story_page.get_by_role("button", name=re.compile("Continue")).click()
                 await expect(story_page.get_by_role("heading", name="Largest expense", exact=True)).to_be_visible()
                 await story_page.get_by_role("button", name=re.compile("Continue")).click()

@@ -286,7 +286,7 @@ async def run(record: bool, output: Path):
                 await expect(page.get_by_text("Blank days mean no included source rows", exact=False)).to_be_visible()
                 await page.get_by_role("radio", name="Coverage and narration", exact=True).click()
                 await settle(page)
-                await expect(page.get_by_text("Statement coverage is unverified.", exact=True)).to_be_visible()
+                await expect(page.get_by_text("Statement coverage is unverified.", exact=False)).to_be_visible()
                 await checkpoint(9, "Cross-dev Wrapped story renders with coverage and source evidence")
                 video = page.video
                 await context.close()

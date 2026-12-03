@@ -1,4 +1,4 @@
-import { TYPES, CATEGORIES, emptyState, importCSV, summarize, months, monthName, money, effective, correctTransaction, parseMoney, calculateScenario, rentCandidates, askQuestion } from './engine.js';
+import { TYPES, CATEGORIES, emptyState, importCSV, summarize, months, monthName, money, effective, correctTransaction, parseMoney, calculateScenario, rentCandidates, askQuestion, compareMonths, buildXRay } from './engine.js';
 import { loadState, saveState, clearState, loadWrappedProgress, saveWrappedProgress } from './storage.js';
 import { describeToolError } from './tool-errors.js';
 
@@ -41,10 +41,30 @@ function table(rows, editable = false) {
   }).join('')}</tbody></table></div>`;
 }
 function warnings(summary) {
-  return `<details class="quality-warning"><summary>${summary.unknown.length ? `${summary.unknown.length} unresolved transaction(s), ${money(summary.unknown.reduce((n, t) => n + Math.abs(t.amount_cents), 0))} excluded · ` : ''}Coverage and exclusions — inspect before relying on totals</summary><ul>${summary.warnings.map(x => `<li>${escape(x)}</li>`).join('')}<li>Verified means classified by rules or your corrections, not reconciled to a bank balance.</li></ul></details>`;
+  return `<details class="quality-warning"><summary>${summary.unknown.length ? `${summary.unknown.length} unresolved transaction(s), ${money(summary.unknown.reduce((n, t) => n + Math.abs(t.amount_cents), 0))} excluded · ` : ''}Coverage and exclusions — inspect before relying on totals</summary><ul>${summary.warnings.map(x => `<li>${escape(x)}</li>`).join('')}<li>Totals use rows classified by rules or your corrections. They are recorded cash flow, not reconciled to a bank balance.</li></ul></details>`;
 }
 function evidence(summary, rows, label = 'Inspect source transactions') {
   return `<details class="evidence"><summary>${escape(label)} (${rows.length})</summary><p class="small muted">Period: ${escape(monthName(summary.month))}. Source amount, account, date, description, and ID are preserved from the statement.</p>${table(rows)}</details>`;
+}
+// One shared dollar formatter: money() from engine.js. These helpers only add a sign or a label.
+const signedMoney = cents => `${cents > 0 ? '+' : ''}${money(cents)}`;
+function comparisonText(c) {
+  if (c.status === 'unavailable') return `Unavailable — no data for ${monthName(c.previous_month)}`;
+  const pct = c.change_pct === null ? '—' : c.change_pct.startsWith('-') ? `−${c.change_pct.slice(1)}%` : `${c.change_pct === '0.0' ? '' : '+'}${c.change_pct}%`;
+  return `${signedMoney(c.change_cents)} (${pct}) vs ${monthName(c.previous_month)}`;
+}
+const comparisonLine = c => `<span class="metric-compare ${c.status === 'unavailable' ? 'unavailable' : ''}">${escape(comparisonText(c))}</span>`;
+function openXRay() {
+  const x = buildXRay(state.transactions, selectedMonth);
+  const period = monthName(selectedMonth);
+  if (!x.ok) {
+    console.error('Financial X-Ray mismatch', { month: selectedMonth, total_cents: x.total_cents, included_sum_cents: x.included_sum_cents });
+    showModal(`Net spending — ${period}`, '<p class="modal-message" role="alert">These numbers don\'t add up, so this total is hidden.</p>');
+    return;
+  }
+  const included = x.included.length ? `<div class="table-scroll"><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="amount">Amount</th></tr></thead><tbody>${x.included.map(r => `<tr><td>${escape(r.date)}</td><td class="description">${escape(r.description)}${r.type === 'refund' ? '<small>refund</small>' : ''}</td><td><span class="tag">${escape(r.category)}</span></td><td class="amount">${money(r.display_cents)}</td></tr>`).join('')}</tbody><tfoot><tr><th colspan="3">Included total</th><th class="amount">${money(x.included_sum_cents)}</th></tr></tfoot></table></div>` : '<p class="no-results">None</p>';
+  const excluded = x.excluded.length ? `<div class="table-scroll"><table><thead><tr><th>Date</th><th>Description</th><th class="amount">Amount</th><th>Reason</th></tr></thead><tbody>${x.excluded.map(r => `<tr><td>${escape(r.date)}</td><td class="description">${escape(r.description)}</td><td class="amount">${signedMoney(r.amount_cents)}</td><td>${escape(r.reason)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="no-results">None</p>';
+  showModal(`Net spending — ${period}: ${money(x.total_cents)}`, `<section class="xray"><h3>Included (${x.included.length})</h3><p class="small muted">Expenses are positive and refunds negative, so this column adds up to net spending.</p>${included}<h3>Excluded (${x.excluded.length})</h3>${excluded}<p class="xray-check">Included rows add up to ${money(x.included_sum_cents)} ✓</p></section>`);
 }
 function render() {
   const available = months(state.transactions);
@@ -76,10 +96,10 @@ function render() {
   $('#quality').innerHTML = warnings(summary);
   renderWrapped(summary);
   $('#metrics').innerHTML = [
-    ['Verified income', summary.income, 'Income transactions only', '↓', 'income'],
-    ['Net expenses', summary.expenses, 'Expenses, less refunds', '↑', 'expenses'],
-    ['Verified surplus', summary.surplus, 'Income minus net expenses', '↗', 'surplus']
-  ].map(([label, value, note, icon, key], i) => `<button class="metric ${i === 2 ? 'featured' : ''}" data-metric="${key}"><span class="metric-label">${label}</span><span class="metric-icon" aria-hidden="true">${icon}</span><span class="metric-value ${value < 0 ? 'negative-text' : ''}">${money(value)}</span><span class="metric-note">${note}<span aria-hidden="true"> ↗</span></span></button>`).join('');
+    ['Income', summary.income, 'Income transactions only', '↓', 'income', 'income'],
+    ['Net spending', summary.netSpending, `Expenses ${money(summary.grossExpenses)} − refunds ${money(summary.refunds)} · open the X-Ray`, '↑', 'netSpending', 'netSpending'],
+    ['Surplus (recorded cash flow)', summary.surplus, 'Income minus net spending from your imported transactions. This is not your bank balance.', '↗', 'surplus', 'surplus']
+  ].map(([label, value, note, icon, key, measure], i) => `<button class="metric ${i === 2 ? 'featured' : ''}" data-metric="${key}"${key === 'netSpending' ? ` aria-haspopup="dialog" aria-label="Net spending ${money(value)}. Open the Financial X-Ray."` : ''}><span class="metric-label">${label}</span><span class="metric-icon" aria-hidden="true">${icon}</span><span class="metric-value ${value < 0 ? 'negative-text' : ''}">${money(value)}</span><span class="metric-note">${escape(note)}<span aria-hidden="true"> ↗</span></span>${comparisonLine(compareMonths(state.transactions, selectedMonth, measure))}</button>`).join('');
   renderSpending(summary); renderHistory();
   $('#recent').innerHTML = table([...summary.rows].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5), true);
   $('#review-count').textContent = `${summary.reviewed} / ${summary.rows.length} reviewed`;
@@ -91,7 +111,7 @@ function render() {
 function renderWrapped(summary) {
   const progress = loadWrappedProgress(localStorage, selectedMonth);
   const stories = [
-    { title: `${monthName(selectedMonth)} at a glance`, body: `<p>Classified activity shows <strong>${money(summary.income)}</strong> income and <strong>${money(summary.expenses)}</strong> net expenses, for a <strong>${money(summary.surplus)}</strong> surplus.</p><p class="small muted">Surplus describes imported activity; it is not an account balance or available cash.</p>`, rows: [...summary.incomeRows, ...summary.expenseRows] },
+    { title: `${monthName(selectedMonth)} at a glance`, body: `<p>Classified activity shows <strong>${money(summary.income)}</strong> income and <strong>${money(summary.netSpending)}</strong> net spending, for a <strong>${money(summary.surplus)}</strong> surplus (recorded cash flow).</p><p class="small muted">Surplus describes imported activity; it is not an account balance or available cash.</p>`, rows: [...summary.incomeRows, ...summary.expenseRows] },
     { title: 'Where spending was classified', body: Object.keys(summary.categories).length ? `<ul class="wrapped-categories">${Object.entries(summary.categories).sort((a,b)=>b[1]-a[1]).map(([name, cents])=>`<li><span>${escape(name)}</span><strong>${money(cents)}</strong></li>`).join('')}</ul>` : '<p>No classified spending is available for this month.</p>', rows: summary.expenseRows },
     { title: 'Coverage is part of the story', body: `<p>${summary.rows.length} imported transaction rows appear in this month. ${summary.unknown.length ? `${summary.unknown.length} unresolved row(s) are excluded from classified totals.` : 'No unresolved rows were found in this month.'}</p><p class="small muted">Statement coverage is not verified. Transfers and unresolved activity remain excluded as shown in the data quality details.</p>${warnings(summary)}`, rows: summary.rows }
   ];
@@ -112,7 +132,7 @@ function renderSpending(summary) {
   const positiveTotal = top.reduce((s, [, n]) => s + Math.max(0, n), 0);
   let cursor = 0;
   const stops = top.map(([, amount], i) => { const start = cursor; cursor += positiveTotal ? Math.max(0, amount) / positiveTotal * 100 : 0; return `${colors[i]} ${start}% ${cursor}%`; });
-  $('#spending').innerHTML = `<div class="spend-layout"><div class="donut" role="img" aria-label="Net expenses ${money(summary.expenses)}. Category values listed alongside." style="background:conic-gradient(${positiveTotal ? stops.join(',') : '#e9eddf 0% 100%'})"><div><small>NET SPENDING</small><strong>${money(summary.expenses)}</strong></div></div><div class="spend-list">${top.map(([category, amount], i) => `<div class="spend-row"><i style="background:${colors[i]}"></i><span>${escape(category)}</span><strong>${money(amount)}</strong></div>`).join('')}</div></div>${categories.some(([, n]) => n < 0) ? '<p class="small muted">Net refund categories are listed but have no positive chart segment.</p>' : ''}`;
+  $('#spending').innerHTML = `<div class="spend-layout"><div class="donut" role="img" aria-label="Net spending ${money(summary.netSpending)}. Category values listed alongside." style="background:conic-gradient(${positiveTotal ? stops.join(',') : '#e9eddf 0% 100%'})"><div><small>NET SPENDING</small><strong>${money(summary.expenses)}</strong></div></div><div class="spend-list">${top.map(([category, amount], i) => `<div class="spend-row"><i style="background:${colors[i]}"></i><span>${escape(category)}</span><strong>${money(amount)}</strong></div>`).join('')}</div></div>${categories.some(([, n]) => n < 0) ? '<p class="small muted">Net refund categories are listed but have no positive chart segment.</p>' : ''}`;
 }
 function renderHistory() {
   const totals = months(state.transactions).map(month => summarize(state.transactions, month));
@@ -132,7 +152,7 @@ function renderRent(summary) {
   if ($('#existing-rent').dataset.signature === signature) return;
   $('#existing-rent').dataset.signature = signature;
   const detected = candidates.length === 1 ? -candidates[0].amount_cents : null;
-  const value = detected === null ? '' : `${Math.floor(detected / 100)}.${String(detected % 100).padStart(2, '0')}`;
+  const value = detected === null ? '' : money(detected).replace(/[$,]/g, '');
   $('#existing-rent').innerHTML = `<div class="rent-note">${candidates.length === 1 ? `Detected ${money(detected)} from ${escape(candidates[0].description)}. ${candidates[0].reviewed ? 'Classification reviewed.' : 'Rule-classified; please confirm below.'}` : candidates.length > 1 ? `Multiple possible rent charges: ${candidates.map(t => `${escape(t.description)} ${money(-t.amount_cents)}`).join('; ')}. Confirm the total rent already included.` : 'No unambiguous rent charge found. Confirm the rent already included in the selected baseline; do not substitute all Housing spending.'}<label>Existing rent included in baseline ($)<input id="confirmed-rent" inputmode="decimal" value="${value}" placeholder="Enter existing rent"></label><label class="check-label"><input id="confirm-rent" type="checkbox">I confirm this rent is already included in this month's expenses.</label></div>`;
 }
 function readScenario() {
@@ -147,7 +167,7 @@ function renderScenario(summary) {
   try {
     const inputs = readScenario();
     const result = calculateScenario({ baseline: summary.surplus, ...inputs });
-    node.innerHTML = `<section class="card"><p class="eyebrow">${escape(monthName(selectedMonth))} BASELINE · ILLUSTRATIVE</p><h2>Projected monthly surplus</h2><div class="result-amount ${result.projected < 0 ? 'negative-text' : ''}">${money(result.projected)}</div><p class="result-change">${money(result.change)} change from your historical baseline</p>${result.projected < 0 ? '<p class="quality-warning">This scenario has a monthly shortfall: expenses exceed income.</p>' : ''}${inputs.mode === 'additional' ? '<p class="quality-warning">Additional mode keeps existing rent and adds the full proposed payment. Both rents count.</p>' : ''}<div class="formula-row"><span>Verified income</span><strong>${money(summary.income)}</strong></div><div class="formula-row"><span>Net expenses</span><strong>${money(summary.expenses)}</strong></div><div class="formula-row"><span>Baseline surplus</span><strong>${money(summary.surplus)}</strong></div><div class="formula-row"><span>Income change</span><strong>${money(inputs.incomeAdjustment)}</strong></div><div class="formula-row"><span>Added spending (subtract)</span><strong>${money(inputs.addedSpending)}</strong></div><div class="formula-row"><span>Rent delta (subtract)</span><strong>${money(result.rentDelta)}</strong></div><p class="small muted">${inputs.mode === 'replace' ? `Replacement rent delta: ${money(inputs.newRent)} − ${money(inputs.existingRent)} confirmed existing rent.` : `Additional rent delta: ${money(inputs.newRent)}.`}<br>Projected = ${money(summary.surplus)} + (${money(inputs.incomeAdjustment)}) − (${money(inputs.addedSpending)}) − (${money(result.rentDelta)}).</p><div class="six-month"><p>SIX MONTHS · STATIC EXTRAPOLATION</p><strong>${money(result.sixMonths)}</strong><p class="small">6 × ${money(result.projected)}. Repeats this month; not a starting cash balance. Historical activity may be atypical.</p></div>${evidence(summary, [...summary.incomeRows, ...summary.expenseRows], 'Inspect baseline source rows')}</section>`;
+    node.innerHTML = `<section class="card"><p class="eyebrow">${escape(monthName(selectedMonth))} BASELINE · ILLUSTRATIVE</p><h2>Projected monthly surplus</h2><div class="result-amount ${result.projected < 0 ? 'negative-text' : ''}">${money(result.projected)}</div><p class="result-change">${money(result.change)} change from your historical baseline</p>${result.projected < 0 ? '<p class="quality-warning">This scenario has a monthly shortfall: expenses exceed income.</p>' : ''}${inputs.mode === 'additional' ? '<p class="quality-warning">Additional mode keeps existing rent and adds the full proposed payment. Both rents count.</p>' : ''}<div class="formula-row"><span>Income</span><strong>${money(summary.income)}</strong></div><div class="formula-row"><span>Net spending</span><strong>${money(summary.netSpending)}</strong></div><div class="formula-row"><span>Baseline surplus (recorded cash flow)</span><strong>${money(summary.surplus)}</strong></div><div class="formula-row"><span>Income change</span><strong>${money(inputs.incomeAdjustment)}</strong></div><div class="formula-row"><span>Added spending (subtract)</span><strong>${money(inputs.addedSpending)}</strong></div><div class="formula-row"><span>Rent delta (subtract)</span><strong>${money(result.rentDelta)}</strong></div><p class="small muted">${inputs.mode === 'replace' ? `Replacement rent delta: ${money(inputs.newRent)} − ${money(inputs.existingRent)} confirmed existing rent.` : `Additional rent delta: ${money(inputs.newRent)}.`}<br>Projected = ${money(summary.surplus)} + (${money(inputs.incomeAdjustment)}) − (${money(inputs.addedSpending)}) − (${money(result.rentDelta)}).</p><div class="six-month"><p>SIX MONTHS · STATIC EXTRAPOLATION</p><strong>${money(result.sixMonths)}</strong><p class="small">6 × ${money(result.projected)}. Repeats this month; not a starting cash balance. Historical activity may be atypical.</p></div>${evidence(summary, [...summary.incomeRows, ...summary.expenseRows], 'Inspect baseline source rows')}</section>`;
   } catch (error) { node.innerHTML = `<section class="card"><h2>Confirm your assumptions</h2><p class="modal-message" role="alert">${escape(error.message)}</p></section>`; }
 }
 function renderAnswer() {
@@ -237,10 +257,11 @@ document.addEventListener('click', event => {
   const edit = event.target.closest('[data-edit]');
   if (edit) openEdit(edit.dataset.edit);
   const metric = event.target.closest('[data-metric]');
-  if (metric) {
+  if (metric && metric.dataset.metric === 'netSpending') openXRay();
+  else if (metric) {
     const s = summarize(state.transactions, selectedMonth);
-    const rows = metric.dataset.metric === 'income' ? s.incomeRows : metric.dataset.metric === 'expenses' ? s.expenseRows : [...s.incomeRows, ...s.expenseRows];
-    showModal(`${monthName(selectedMonth)} · ${metric.dataset.metric}`, `<p>${money(s.income)} income − ${money(s.expenses)} net expenses = ${money(s.surplus)} verified surplus.</p>${warnings(s)}${table(rows)}`);
+    const isIncome = metric.dataset.metric === 'income';
+    showModal(`${monthName(selectedMonth)} · ${isIncome ? 'Income' : 'Surplus (recorded cash flow)'}`, `<p>${money(s.income)} income − ${money(s.netSpending)} net spending = ${money(s.surplus)} surplus (recorded cash flow). This is not your bank balance.</p>${warnings(s)}${table(isIncome ? s.incomeRows : [...s.incomeRows, ...s.expenseRows])}`);
   }
   const month = event.target.closest('[data-month]');
   if (month) { selectedMonth = month.dataset.month; currentAnswer = null; $('#answer').innerHTML = ''; render(); }

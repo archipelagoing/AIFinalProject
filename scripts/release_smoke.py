@@ -201,7 +201,9 @@ async def run(record: bool, output: Path):
                 await page.get_by_role("button", name="Load fictional checking statement").scroll_into_view_if_needed()
                 await checkpoint(1, "Start with an empty local workspace")
 
-                await page.get_by_role("button", name="Load fictional checking statement").click()
+                await page.locator('input[type="file"]').set_input_files(
+                    ROOT / "fixtures/synthetic_checking_2026_Jan-Jun.csv")
+                await page.get_by_role("button", name="Import CSV", exact=True).click()
                 await metric(page, "Verified surplus", "$747.06")
                 await checkpoint(2, "Import one checking fixture · May surplus $747.06")
 
@@ -236,6 +238,17 @@ async def run(record: bool, output: Path):
                     re.compile(r"Category expense outflows.*\$94\.52.*Included rows: 1"), exact=False)).to_be_visible()
                 await checkpoint(4, "Ask Compass · $94.52 with corrected source row in X-Ray", xray_heading)
 
+                await choose_radio(page, "Wrapped")
+                await choose_radio(page, "Reveal")
+                await expect(page.get_by_text("$2,952.94", exact=True).first).to_be_visible()
+                checkpoints.append("Wrapped reveal for the uploaded May statement")
+                await choose_radio(page, "Confessional")
+                await page.get_by_role("textbox", name="Your explanation (optional)").fill(
+                    "Fictional household hosted a dinner.")
+                await page.get_by_role("button", name="Share context for this session").click()
+                await expect(page.get_by_text("Context is available for this session only.", exact=False)).to_be_visible()
+                checkpoints.append("Confessional accepted session-only synthetic context")
+                await choose_radio(page, "Home")
                 await choose(page, "Rent mode", "replace")
                 await metric(page, "Projected monthly surplus", "$522.06")
                 await checkpoint(5, "Replace $1,275 rent with $1,500 · surplus $522.06")
@@ -358,6 +371,12 @@ async def run(record: bool, output: Path):
             (output / "smoke-report.json").write_text(json.dumps(report, indent=2) + "\n")
             assert report["ok"], "Browser/privacy smoke failed; inspect smoke-report.json"
             print(json.dumps(report), flush=True)
+        except Exception as error:
+            (output / "smoke-failure.json").write_text(json.dumps({
+                "completed_checkpoints": checkpoints, "error": str(error),
+                "triage_owner": "Dev 4", "severity": "P1", "fictional_only": True,
+            }, indent=2) + "\n")
+            raise
         finally:
             server.stop()
             docs_server.stop()

@@ -282,6 +282,11 @@ async def run(record: bool, output: Path):
                 await expect(story_page.get_by_role("heading", name="Coverage, exclusions, and narration", exact=True)).to_be_visible()
                 await expect(story_page.get_by_text("Statement coverage is unverified.", exact=False)).to_be_visible()
                 await story_page.screenshot(path=str(output / "wrapped-story-end-to-end.png"), full_page=True)
+                await story_page.get_by_role("button", name="Finish story").click()
+                await expect(story_page.get_by_text("STORY COMPLETE", exact=True)).to_be_visible()
+                await story_page.get_by_role("button", name="Ask about this month’s expenses").click()
+                await expect(story_page.locator(".answer-value")).to_be_visible()
+                await expect(story_page.locator(".user-message")).to_contain_text("2026-05")
                 checkpoints.append("Browser Wrapped estimate → reveal → income → award → expense → heatmap → coverage/narration")
 
                 # Exercise the same story in Streamlit and confirm source-backed card content.

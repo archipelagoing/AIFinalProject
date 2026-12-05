@@ -100,7 +100,7 @@ test('Wrapped entry and story expose empty, progress, resume, and source evidenc
   assert.match(js, /Statement coverage is unverified/);
   assert.match(js, /evidence\(summary, story\.rows, 'Inspect source activity'\)/);
   assert.match(js, /Keep keyboard and assistive-technology users at the updated story control/);
-  assert.match(js, /\$\('#wrapped-story \[data-wrapped-action\]'\)\?\.focus\(\)/);
+  assert.ok(js.includes('[data-wrapped-action="ask"]\')?.focus()'));
   assert.match(js, /Your statement data is unchanged/);
   assert.match(css, /@media\(max-width:600px\)[\s\S]*\.sidebar nav\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
 });

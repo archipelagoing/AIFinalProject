@@ -12,6 +12,7 @@ test('Wrapped exact comparison handles signed cents and rejects non-exact inputs
     differenceCents: '255', absoluteDifference: '$2.55', direction: 'under',
   });
   assert.equal(compareGuess(10000, 9745).direction, 'over');
+  assert.equal(compareGuess(10000, 9745).absoluteDifference, '$2.55');
   assert.equal(compareGuess(10000, 10000).direction, 'matched');
   assert.equal(formatGuessInput(-10005), '-100.05');
   assert.throws(() => compareGuess(1.5, 2), /integer cents/);

@@ -12,7 +12,7 @@ export function compareGuess(guessCents, actualCents) {
   const absolute = difference < 0n ? -difference : difference;
   const whole = absolute / 100n;
   const fraction = String(absolute % 100n).padStart(2, '0');
-  const formatted = `${difference < 0n ? '−' : ''}$${whole.toLocaleString('en-US')}.${fraction}`;
+  const formatted = `$${whole.toLocaleString('en-US')}.${fraction}`;
   return {
     differenceCents: difference.toString(),
     absoluteDifference: formatted,

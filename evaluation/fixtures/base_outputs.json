@@ -1,0 +1,8 @@
+{
+  "holdout-001": "{\"tool\":\"get_income\",\"month\":\"2026-05\",\"category\":null,\"limit\":5}",
+  "holdout-002": "{\"tool\":\"get_expenses\",\"month\":\"2026-05\",\"category\":null,\"limit\":5}",
+  "holdout-003": "{\"tool\":\"get_category_spending\",\"month\":\"2026-04\",\"category\":\"Groceries\",\"limit\":5}",
+  "holdout-004": "{\"tool\":\"get_largest_expenses\",\"month\":\"2026-05\",\"category\":null,\"limit\":5}",
+  "holdout-005": "{\"tool\":\"get_surplus\",\"month\":\"2026-06\",\"category\":null,\"limit\":5}",
+  "holdout-006": "{\"tool\":\"get_largest_expenses\",\"month\":\"2026-04\",\"category\":null,\"limit\":5,\"amount\":12345}"
+}

@@ -290,3 +290,14 @@ def _store_override(connection: sqlite3.Connection, transaction: Transaction) ->
         connection.execute("ROLLBACK TO SAVEPOINT compass_classification")
         connection.execute("RELEASE SAVEPOINT compass_classification")
         raise
+
+def export_all_data(connection: sqlite3.Connection) -> str:
+    """Export all local records as a JSON string for the user to download."""
+    transactions = list_transactions(connection)
+    imports = list_imports(connection)
+    
+    data = {
+        "transactions": [asdict(t) for t in transactions],
+        "imports": imports
+    }
+    return json.dumps(data, indent=2)

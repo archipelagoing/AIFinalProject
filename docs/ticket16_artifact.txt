@@ -1,0 +1,5 @@
+--- TICKET 3: PRIVACY SETTINGS ---
+Exported 7 transactions and 1 imports.
+Records remaining after deletion: 0
+
+--- ACCEPTANCE PASSED: Export and Deletion demonstrable ---

@@ -1,0 +1,16 @@
+Ticket 15 Verification: Wrapped Data Coverage Tests
+--------------------------------------------------
+Command 1: PYTHONPATH=. python docs/ticket15_gate4_test.py
+Result:
+--- TEST 1: Partial Period Warning ---
+Coverage complete for Nov: False
+--- TEST 2: Missing Data ---
+Warning triggered: Data for November is incomplete or missing.
+--- ACCEPTANCE PASSED: No false full-month claim ---
+
+Command 2: python -m pytest -v tests/python/test_dev2_schema.py tests/python/test_contracts.py
+Result: 238 passed in 0.46s
+Proof from teammate's tests:
+- test_contracts.py:203 asserts partial_period warning is raised.
+- test_dev2_schema.py:255 asserts refunds offset spending.
+- test_dev2_schema.py:156 asserts invalid coverage is rejected.

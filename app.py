@@ -151,6 +151,53 @@ def show_overview(connection: sqlite3.Connection) -> None:
     if data["transactions_truncated"]:
         st.caption("This month has more than 500 transactions; some excluded rows show n/a for their amount.")
     show_xray(connection, data)
+    show_what_if(connection, month)
+
+
+def show_what_if(connection: sqlite3.Connection, month: str) -> None:
+    """CMP-1119-D2-03 (ticket 10): "What if I bought k fewer a week?" for one merchant or category.
+
+    Uses the overview's month. Every number and sentence comes from compass.scenarios.what_if
+    (exact integer cents); this function only collects inputs and displays the result.
+    Inputs are hypothetical and are never saved. Separate from the rent "What If?" below
+    (its widgets use "scenario_*" keys; these use "whatif_*")."""
+    start, end = overview.month_period(month)
+    rows = analytics.ledger(connection, start, end)
+    label = overview.month_label(month)
+    st.subheader("What If? fewer purchases")
+    field = st.radio("Based on", list(scenarios.WHAT_IF_FIELDS), key="whatif_field",
+                     horizontal=True, format_func=str.capitalize)
+    options = scenarios.what_if_options(rows, field)
+    if not options:
+        st.info(f"No purchases in {label}, so there's nothing to base a what-if on.")
+        return
+    if st.session_state.get("whatif_entity") not in options:
+        st.session_state["whatif_entity"] = options[0]
+    entity = st.selectbox(field.capitalize(), options, key="whatif_entity")
+    columns = st.columns(2)
+    k = columns[0].number_input("Fewer purchases per week", min_value=scenarios.K_MIN, max_value=scenarios.K_MAX,
+                                value=2, step=1, key="whatif_k",
+                                help="A negative number means more purchases (extra spending).")
+    weeks = columns[1].number_input("For how many weeks", min_value=scenarios.WEEKS_MIN,
+                                    max_value=scenarios.WEEKS_MAX, value=4, step=1, key="whatif_weeks")
+    try:
+        result = scenarios.what_if(rows, entity_field=field, entity=entity, k=int(k), weeks=int(weeks))
+    except ValueError as error:
+        st.error(f"{error}. Nothing was calculated.")
+        return
+    if result["status"] == "no_data":
+        st.info(f"No {entity} purchases in {label}, so there's nothing to base this on.")
+        return
+    st.metric(scenarios.what_if_label(result), scenarios.what_if_amount_text(result),
+              help=f"{result['k']} × {overview.money_text(result['average_cents'])} × {result['weeks']} weeks, exact to the cent.")
+    st.caption(scenarios.what_if_basis_text(result) + f" Purchases from {label}.")
+    st.markdown("\n".join(f"- {line}" for line in result["assumptions"]))
+    st.caption(result["disclaimer"])
+    by_id = {row.id: row for row in rows}
+    with st.expander(f"Purchases used ({result['based_on']})"):
+        st.dataframe([{"Date": by_id[i].posted_date, "Merchant": by_id[i].merchant,
+                       "Category": by_id[i].category, "Amount": overview.money_text(-by_id[i].amount_cents),
+                       "ID": i} for i in result["evidence_ids"]], hide_index=True)
 
 
 def show_xray(connection: sqlite3.Connection, data: dict) -> None:

@@ -80,8 +80,7 @@ The smoke test uses a temporary database/profile and verifies import, correction
 - [Developer 3 planning hub](dev3/)
 - [Gate 1 & 2 integration rubric](dev3/g2Inttodo.md)
 - [Gate 2 Dev 3 rubric](dev3/g2d3todo.md)
-- [Gate 3 Dev 3 rubric](dev3/gate3_todo.md)
-- [Gate 4 Dev 3 rubric](dev3/gate4_todo.md)
+- [Gate 3–4 Dev 3 rubric](dev3/gate3-4_todo.md)
 - [Remaining work](dev3/WHAT_REMAINS.md)
 - [Expected final product by gate](dev3/FINAL_PRODUCTS_BY_GATE.md)
 - [96-ticket engineering plan](COMPASS_ENGINEERING_PLAN.md)
@@ -1299,7 +1298,7 @@ Implemented or integrated on `gate2all`:
 - Combined arm64 test environment and merged-branch verification: **941 Python tests passed** on `gate2all`.
 - Release browser smoke passed all eight checkpoints with no defects, including import, correction, chat, X-Ray, What If?, restart persistence, deletion persistence, and the 390×844 mobile viewport.
 
-The remaining Gate 2 work is primarily independent review and release evidence: Dev 2/cross-owner review, final screenshots and JSON traces, PR links, and formal sign-off must still be recorded. The implementation rubric is maintained in `g2Inttodo.md`; training evidence is documented in `docs/evidence/g2d3_training_report.md`.
+The remaining Gate 2 work is primarily independent review and release evidence: Dev 2/cross-owner review, final screenshots and JSON traces, PR links, and formal sign-off must still be recorded. The implementation rubric is maintained in `dev3/g2Inttodo.md`; training evidence is documented in `docs/evidence/g2d3_training_report.md`.
 
 ### Remaining gates
 

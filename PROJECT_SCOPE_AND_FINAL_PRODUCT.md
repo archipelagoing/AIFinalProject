@@ -118,7 +118,7 @@ Gate 2 connects the core system end to end:
 - Invalid-tool, unavailable-data, uncertainty, timeout, and abstention states.
 - Evidence-bearing conversation traces.
 
-The full Gate 2 Dev 3 scope is documented in [`g2d3todo.md`](g2d3todo.md). It contains three tickets:
+The full Gate 2 Dev 3 scope is documented in [`dev3/g2d3todo.md`](dev3/g2d3todo.md). It contains three tickets:
 
 1. `CMP-1114-D3-01` — End-to-end tool conversation.
 2. `CMP-1114-D3-02` — Training data pipeline.

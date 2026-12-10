@@ -1,0 +1,19 @@
+{
+  "run_id": "g3d3-01-qwen3-1.7b-qlora-v1",
+  "base_model": "Qwen/Qwen3-1.7B",
+  "base_model_revision": "PIN_REQUIRED_BEFORE_TRAINING",
+  "tokenizer_revision": "MATCH_BASE_MODEL_REVISION",
+  "dataset": "training/artifacts/g2d3_sft.jsonl",
+  "split_manifest": "training/artifacts/g2d3_sft_split_manifest.json",
+  "dataset_schema_version": "g2-d3-sft-1",
+  "seed": 314159,
+  "train_split": "train",
+  "validation_split": "validation",
+  "test_split": "test",
+  "output_dir": "training/artifacts/g3d3_qwen3_1_7b_qlora",
+  "quantization": "none-mps-lora",
+  "device": "auto",
+  "lora": {"r": 16, "alpha": 32, "dropout": 0.05, "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"]},
+  "training": {"epochs": 3, "learning_rate": 0.0002, "per_device_train_batch_size": 1, "gradient_accumulation_steps": 8, "max_seq_length": 512, "logging_steps": 10, "save_strategy": "epoch", "evaluation_strategy": "epoch", "bf16": false, "gradient_checkpointing": false},
+  "privacy": {"source_policy": "synthetic-template-only", "telemetry": "disabled-by-application-policy", "raw_financial_rows_to_model": false}
+}

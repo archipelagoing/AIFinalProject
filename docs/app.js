@@ -222,23 +222,44 @@ function renderAnswer() {
 }
 
 async function loadDemo() {
-  const buttons = [$('#demo-button'), $('#load-demo')]; buttons.forEach(b => b.disabled = true);
-  buttons.forEach(b => b.setAttribute('aria-busy', 'true'));
+  const buttons = [$('#demo-button'), $('#load-demo')].filter(Boolean);
+  const progress = $('#demo-progress');
+  const progressLabel = $('#demo-progress-label');
+  const progressBar = $('#demo-progress-bar');
+  const updateProgress = (step, message) => {
+    if (!progress || !progressLabel || !progressBar) return;
+    progress.hidden = step === null;
+    if (step !== null) {
+      progressLabel.textContent = message;
+      progressBar.value = step;
+      progressBar.setAttribute('aria-valuetext', message);
+    }
+  };
+  buttons.forEach(b => { b.disabled = true; b.setAttribute('aria-busy', 'true'); });
+  updateProgress(0, 'Preparing fictional statements…');
   notice('Loading fictional demo statements…');
   try {
     const original = state;
-    let next = state; let added = 0;
-    for (const name of ['synthetic_checking_2026_Jan-Jun.csv', 'synthetic_savings_2026_Jan-Jun.csv']) {
+    const names = ['synthetic_checking_2026_Jan-Jun.csv', 'synthetic_savings_2026_Jan-Jun.csv'];
+    // The two static fictional files are independent, so fetch them together
+    // and keep the deterministic import/validation order below.
+    const files = await Promise.all(names.map(async name => {
       const response = await fetch(new URL(`./demo/${name}`, import.meta.url));
       if (!response.ok) throw new Error('Demo files could not be loaded. Check your connection and try again.');
-      const result = await importCSV(next, await response.text(), name); next = result.state; added += result.added;
+      return { name, text: await response.text() };
+    }));
+    updateProgress(1, 'Statements loaded. Validating source rows locally…');
+    let next = state; let added = 0;
+    for (const { name, text } of files) {
+      const result = await importCSV(next, text, name); next = result.state; added += result.added;
       next = { ...next, imports: next.imports.map(i => i.filename === name ? { ...i, fictional_demo: true } : i) };
     }
     if (state !== original) throw new Error('Workspace changed while the demo was loading. Try loading it again; your latest changes were kept.');
+    updateProgress(2, 'Demo ready. Rendering your local snapshot…');
     commit(next); selectedMonth = '2026-05'; render();
     notice(added ? `Loaded ${added} fictional transactions. Select a month to explore; original data and corrections stay in this browser.` : 'The fictional statements are already loaded. Existing corrections were kept.');
   } catch (error) { notice(error.message, true); }
-  finally { buttons.forEach(b => { b.disabled = false; b.removeAttribute('aria-busy'); }); }
+  finally { buttons.forEach(b => { b.disabled = false; b.removeAttribute('aria-busy'); }); updateProgress(null); }
 }
 $('#demo-button').onclick = loadDemo; $('#load-demo').onclick = loadDemo;
 $('#wrapped-empty-import').onclick = openImport;
@@ -373,6 +394,6 @@ function confirmClear() {
 }
 $('#privacy-button').onclick = showPrivacy; $('#clear-button').onclick = confirmClear;
 $('#mobile-privacy').onclick = showPrivacy; $('#mobile-clear').onclick = confirmClear;
-window.addEventListener('hashchange', render);
+window.addEventListener('hashchange', () => { render(); $('#main').focus({ preventScroll: true }); });
 window.addEventListener('storage', event => { if (event.key === 'compass:alpha:1' || event.key === null) { try { state = loadState(localStorage); storageProblem = ''; render(); notice('Workspace refreshed from another tab.'); } catch { storageProblem = 'Saved data changed in another tab and could not be loaded. Reload or clear Compass data before continuing.'; notice(storageProblem, true); } } });
 render(); if (storageProblem) notice(storageProblem, true);

@@ -1,0 +1,22 @@
+{
+  "ticket": "CMP-1126-D4-05",
+  "status": "verified",
+  "onboarding": {
+    "empty_state": "Three-step first-run path explains local demo/import, source inspection, and supported questions.",
+    "demo_loading": "Fictional statements fetch in parallel, then import deterministically in fixed order.",
+    "progress": "Busy controls and an aria-live progress element expose preparation, validation, and render stages.",
+    "error_recovery": "Fetch/import failures remain visible through the existing notice error state and restore controls."
+  },
+  "performance": {
+    "network_scope": "Same-origin static assets only; no external asset or telemetry dependency added.",
+    "navigation": "Hash navigation remains native-link based and focuses the main landmark after route changes.",
+    "responsive": "Onboarding collapses to a single-column mobile layout and actions become full-width."
+  },
+  "demo": "docs/demo/cmp-1126-d4-05-demo-script.md",
+  "verification": {
+    "npm_test": "34 passed",
+    "source_data_changed": false,
+    "financial_claims_changed": false
+  },
+  "reviewer_sign_off": null
+}

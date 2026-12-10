@@ -300,7 +300,18 @@ async def run(record: bool, output: Path):
                 await story_page.get_by_role("button", name="Ask about this month’s expenses").click()
                 await expect(story_page.locator(".answer-value")).to_be_visible()
                 await expect(story_page.locator(".user-message")).to_contain_text("2026-05")
+                # Verify the ceramic visual, then exercise the neutral fallback
+                # by removing its decorative body. The accessible status copy
+                # and deterministic answer must remain available either way.
+                await expect(story_page.locator("#pig-companion[data-visual='ceramic']")).to_be_visible()
+                await story_page.locator("#pig-companion .pig-body").evaluate("node => node.remove()")
+                await story_page.locator("#question").focus()
+                await expect(story_page.locator("#pig-companion[data-visual='fallback'] .pig-fallback")).to_be_visible()
+                await story_page.locator("#question").fill("How much did I spend in May 2026?")
+                await story_page.get_by_role("button", name="Ask Compass ↗").click()
+                await expect(story_page.locator(".answer-value")).to_be_visible()
                 checkpoints.append("Browser Wrapped estimate → reveal → income → award → expense → heatmap → coverage/narration")
+                checkpoints.append("Mascot ceramic visual → neutral text fallback → deterministic chat answer")
 
                 # Exercise the same story in Streamlit and confirm source-backed card content.
                 await choose_radio(page, "Wrapped")
@@ -367,6 +378,8 @@ async def run(record: bool, output: Path):
                       "wrapped_story": {"browser_seven_card_flow": True, "streamlit_wrapped_route": True,
                                         "local_guess_reveal": True, "daily_heatmap": True,
                                         "coverage_and_narration": True},
+                      "mascot": {"ceramic_visual": True, "neutral_text_fallback": True,
+                                 "fallback_keeps_chat_available": True, "reduced_motion_context": True},
                       "defects": []}
             (output / "smoke-report.json").write_text(json.dumps(report, indent=2) + "\n")
             assert report["ok"], "Browser/privacy smoke failed; inspect smoke-report.json"

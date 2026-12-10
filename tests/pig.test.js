@@ -43,3 +43,13 @@ test('chat markup exposes the companion accessibly and styles all states', async
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.doesNotMatch(js, /eval\s*\(/);
 });
+
+test('release smoke rehearses desktop, mobile, reduced-motion, and mascot fallback paths', async () => {
+  const smoke = await readFile(new URL('../scripts/release_smoke.py', import.meta.url), 'utf8');
+  assert.match(smoke, /viewport\": \{\"width\": 1280/);
+  assert.match(smoke, /viewport=\{\"width\": 390, \"height\": 844\}/);
+  assert.match(smoke, /reduced_motion.*reduce/);
+  assert.match(smoke, /data-visual='ceramic'/);
+  assert.match(smoke, /data-visual='fallback'/);
+  assert.match(smoke, /fallback_keeps_chat_available/);
+});

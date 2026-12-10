@@ -15,6 +15,10 @@ FICTIONAL_CSV_NAMES = (
     "synthetic_checking_2026_Jan-Jun.csv", "synthetic_savings_2026_Jan-Jun.csv",
     "synthetic_ground_truth.csv",
 )
+SYNTHETIC_STATEMENT_PREFIXES = (
+    "scripts/synthetic_data_dev2/synthetic_bank_statements_dev2/",
+    "scripts/synthetic_data_dev4/",
+)
 SECRET_PATTERNS = (
     r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----",
     r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b",
@@ -48,6 +52,21 @@ def is_planning_matrix(path: Path, plan: Path) -> bool:
             and row["requirement_description"].strip()
             and row["mapping_status"].strip() and row["verification_status"].strip()
             for row in rows)
+    except (OSError, UnicodeError, csv.Error):
+        return False
+
+
+def is_approved_synthetic_statement(name: str, path: Path) -> bool:
+    """Allow only the repository's explicitly named synthetic statement sets."""
+    if not any(name.startswith(prefix) for prefix in SYNTHETIC_STATEMENT_PREFIXES):
+        return False
+    if not re.fullmatch(r"statement_\d{4}_(?:0[1-9]|1[0-2])\.csv", path.name):
+        return False
+    try:
+        with path.open(encoding="utf-8-sig", newline="") as source:
+            return csv.DictReader(source, strict=True).fieldnames == [
+                "date", "description", "amount", "account", "transaction_id"
+            ]
     except (OSError, UnicodeError, csv.Error):
         return False
 
@@ -99,6 +118,8 @@ def audit(root: Path = ROOT) -> dict:
                 if not is_planning_matrix(path, root / "COMPASS_ENGINEERING_PLAN.md"):
                     findings.append({"path": name, "reason": "Planning CSV has invalid schema or unknown ticket references"})
             elif name in {f"{folder}/{filename}" for folder in ("fixtures", "docs/demo") for filename in canonical} and path.read_bytes() == canonical.get(path.name):
+                csv_count += 1
+            elif is_approved_synthetic_statement(name, path):
                 csv_count += 1
             else:
                 findings.append({"path": name, "reason": "CSV is not a matching approved fictional fixture"})

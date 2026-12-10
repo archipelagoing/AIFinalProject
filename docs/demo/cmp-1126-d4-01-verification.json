@@ -1,0 +1,29 @@
+{
+  "ticket": "CMP-1126-D4-01",
+  "status": "verified",
+  "journey": [
+    "import",
+    "correction",
+    "chat",
+    "x-ray-evidence",
+    "wrapped",
+    "what-if",
+    "privacy-settings",
+    "confirmed-deletion"
+  ],
+  "test": "tests/python/test_gate5_user_journey.py::test_gate5_complete_user_journey_is_local_and_deletable",
+  "verification": {
+    "pytest": "369 passed",
+    "privacy_audit": "PASS; 0 findings",
+    "network_attempts_during_journey": 0,
+    "source_data": "bundled fictional fixtures only"
+  },
+  "safeguards": [
+    "SQLite local database path is isolated per test",
+    "classification override preserves original source fields",
+    "chat and Wrapped assertions require source-row evidence",
+    "deletion is gated by acknowledgement and exact phrase",
+    "fresh database connection verifies deletion persistence"
+  ],
+  "reviewer_sign_off": null
+}

@@ -228,11 +228,15 @@ def show_wrapped(transactions, imports: dict, month: str) -> None:
         st.warning("Statement coverage is unverified. Transfers and unresolved rows remain excluded. This is not a bank-balance reconciliation or financial recommendation.")
         st.markdown("**Compass narration**")
         enabled = st.checkbox("Use local adapter for approved non-numeric wording", key=f"wrapped_narration_enabled_{month}")
-        model = st.text_input("Installed local model name", max_chars=120, key=f"wrapped_narration_model_{month}")
+        model = st.text_input("Release-frozen local adapter revision", value=ollama.FROZEN_ADAPTER_REVISION,
+                              max_chars=120, key=f"wrapped_narration_model_{month}")
         confirmed = st.checkbox("I disabled cloud features in the local Ollama server", key=f"wrapped_narration_local_{month}")
+        if not ollama.release_adapter_is_frozen(model):
+            st.warning(f"Release hardening allows only {ollama.FROZEN_ADAPTER_REVISION}; narration will use deterministic wording.")
         if st.button("Get narration", key=f"wrapped_narration_button_{month}"):
             wording, status = ollama.narrate(questions.Request("get_expenses", month), model=model,
-                                             enabled=enabled, local_only_confirmed=confirmed)
+                                             enabled=enabled and ollama.release_adapter_is_frozen(model),
+                                             local_only_confirmed=confirmed)
             st.session_state[f"wrapped_narration_{month}"] = wording
             st.session_state[f"wrapped_narration_status_{month}"] = status
         st.info(st.session_state.get(f"wrapped_narration_{month}", "This story reflects classified imported activity for the selected month."))
@@ -368,9 +372,10 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
     with st.expander("Optional local Ollama routing"):
         enabled = st.checkbox("Use local Ollama intent routing", key="ollama_enabled")
         narration_enabled = st.checkbox("Use local adapter for non-numeric chat wording", key="ollama_narration_enabled")
-        model = st.text_input("Installed local model name", max_chars=120, key="ollama_model")
+        model = st.text_input("Release-frozen local adapter revision", value=ollama.FROZEN_ADAPTER_REVISION,
+                              max_chars=120, key="ollama_model")
         confirmed = st.checkbox("I disabled cloud features in the local Ollama server", key="ollama_local_only")
-        st.caption("Set OLLAMA_NO_CLOUD=1 for the Ollama server and restart it before enabling. Requests use only 127.0.0.1:11434; remote models are rejected. Routing sends the question and validated intent. Narration sends only the validated tool name and selects an approved non-numeric line. The model does no arithmetic. Unsupported questions still require clarification; failures fall back within a 4-second deadline.")
+        st.caption(f"Release adapter is frozen at {ollama.FROZEN_ADAPTER_REVISION}. Set OLLAMA_NO_CLOUD=1 for the Ollama server and restart it before enabling. Requests use only 127.0.0.1:11434; remote models are rejected. Routing sends the question and validated intent. Narration sends only the validated tool name and selects an approved non-numeric line. The model does no arithmetic. Unsupported questions still require clarification; failures fall back within a 4-second deadline.")
     with st.form("ask_compass"):
         question = st.text_input("Your question", max_chars=500, key="ask_input")
         submitted = st.form_submit_button("Ask Compass")
@@ -382,7 +387,9 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
         st.session_state["pig_state"] = pig.transition(st.session_state["pig_state"], "submit")
         with st.status("Checking the local calculation route…", expanded=False) as progress:
             try:
-                _, status = ollama.route(question, transactions, selected_month, model=model,
+                release_enabled = enabled and ollama.release_adapter_is_frozen(model)
+                routing_model = model if ollama.release_adapter_is_frozen(model) else ""
+                _, status = ollama.route(question, transactions, selected_month, model=routing_model,
                                          enabled=enabled, local_only_confirmed=confirmed)
                 st.session_state["routing_status"] = status
                 validated_request = questions.parse_question(question, transactions, selected_month)
@@ -394,7 +401,7 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
                     st.session_state["pig_state"] = pig.transition(st.session_state["pig_state"], "partial")
                 if narration_enabled:
                     wording, narration_status = ollama.narrate(
-                        validated_request, model=model, enabled=True,
+                        validated_request, model=model, enabled=release_enabled,
                         local_only_confirmed=confirmed,
                     )
                     st.session_state["adapter_narration"] = (wording, narration_status)

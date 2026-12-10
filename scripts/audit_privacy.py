@@ -102,6 +102,19 @@ def context_privacy_contract(root: Path = ROOT) -> bool:
     return consent_is_explicit and separate_and_deletable and ui_is_opt_in and model_calls_exclude_context
 
 
+def model_release_contract(root: Path = ROOT) -> bool:
+    """Check that the UI uses one source-controlled adapter revision."""
+    adapter = (root / "compass" / "ollama.py").read_text()
+    application = (root / "app.py").read_text()
+    return (
+        'FROZEN_ADAPTER_REVISION = "compass-adapter:v3"' in adapter
+        and "release_adapter_is_frozen" in adapter
+        and "FROZEN_ADAPTER_REVISION" in application
+        and "release_enabled = enabled and ollama.release_adapter_is_frozen(model)" in application
+        and 'routing_model = model if ollama.release_adapter_is_frozen(model) else ""' in application
+    )
+
+
 def audit(root: Path = ROOT) -> dict:
     tracked = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True).stdout.decode().split("\0")
     findings = []
@@ -150,9 +163,13 @@ def audit(root: Path = ROOT) -> dict:
     context_private = context_privacy_contract(root)
     if not context_private:
         findings.append({"path": "app.py / compass/db.py", "reason": "Confessional context must remain explicitly consented, local, separate from transaction facts, and deletable"})
+    release_contract = model_release_contract(root)
+    if not release_contract:
+        findings.append({"path": "app.py / compass/ollama.py", "reason": "Release model integration must use the frozen adapter revision"})
     return {"ok": not findings, "tracked_text_files_scanned": scanned,
             "approved_fictional_csv_copies": csv_count, "planning_csv_files": planning_csv_count, "findings": findings,
             "user_context_privacy_contract": context_private,
+            "model_release_contract": release_contract,
             "scope": "Current tracked files and production network imports; heuristic inspection, not a history scan or security certification.",
             "dependencies": dict(sorted((dist.metadata["Name"], dist.version) for dist in importlib.metadata.distributions()))}
 

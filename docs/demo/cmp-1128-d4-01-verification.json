@@ -1,0 +1,17 @@
+{
+  "ticket": "CMP-1128-D4-01",
+  "gate": "Gate 6 - Robustness Review",
+  "adapter_revision": "compass-adapter:v3",
+  "data_policy": {
+    "transaction_rows_sent_to_model": false,
+    "real_statements_sent_to_model": false,
+    "external_network_required": false
+  },
+  "checks": [
+    "UI enables only the source-controlled adapter revision.",
+    "Malformed, unavailable, or remote model responses fall back to deterministic routing or wording.",
+    "Local SQLite operations remain atomic and recoverable after a failed operation."
+  ],
+  "verification_command": "python -m pytest -q",
+  "review_status": "pending cross-owner Dev 3 sign-off"
+}

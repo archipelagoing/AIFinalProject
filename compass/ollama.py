@@ -25,6 +25,10 @@ VALIDATOR = Draft202012Validator(INTENT_SCHEMA)
 TIMEOUT_SECONDS = 4.0
 MAX_RESPONSE_BYTES = 65536
 MAX_MODEL_ATTEMPTS = 2
+# Release identity is intentionally a source-controlled constant. The app may
+# enable only this revision; tests can still inject other safe names directly
+# into route()/narrate() without changing the shipped release contract.
+FROZEN_ADAPTER_REVISION = "compass-adapter:v3"
 LOGGER = logging.getLogger(__name__)
 
 # These are deliberately non-numeric, non-factual response choices. The model
@@ -43,6 +47,11 @@ NARRATION_VALIDATOR = Draft202012Validator(NARRATION_SCHEMA)
 
 class InvalidModelOutput(ValueError):
     """The model response is ambiguous, malformed, or outside its allowlist."""
+
+
+def release_adapter_is_frozen(model: str) -> bool:
+    """Return whether *model* is the exact adapter identity shipped for release."""
+    return model == FROZEN_ADAPTER_REVISION
 
 
 def _unique_object(pairs: list[tuple[str, object]]) -> dict:

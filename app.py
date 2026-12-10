@@ -63,6 +63,11 @@ def evidence_rows(rows: tuple[Transaction, ...] | list[Transaction], imports: di
     } for row in rows]
 
 
+def accessible_chart_rows(chart) -> tuple[dict[str, str], ...]:
+    """Render exact-cent chart data as a screen-reader table fallback."""
+    return chart.accessible_rows
+
+
 def show_snapshot(connection: sqlite3.Connection) -> None:
     transactions = db.list_transactions(connection)
     if not transactions:
@@ -114,21 +119,21 @@ def show_snapshot(connection: sqlite3.Connection) -> None:
     if category_chart:
         st.bar_chart([{"Category": row.label, "Dollars": row.value_cents / 100} for row in category_chart.rows],
                      x="Category", y="Dollars", horizontal=True, y_label="Dollars; zero baseline")
-        st.caption(category_chart.description + (" Exclusions: " + "; ".join(category_chart.exclusions) + "." if category_chart.exclusions else ""))
-        st.dataframe([{"Category": row.label, "Net spending": format_money(row.value_cents)} for row in category_chart.rows], hide_index=True)
+        st.caption(category_chart.accessible_label + (" Exclusions: " + "; ".join(category_chart.exclusions) + "." if category_chart.exclusions else ""))
+        st.dataframe(accessible_chart_rows(category_chart), hide_index=True)
     daily_chart = analytics.daily_heatmap(summary)
     if daily_chart:
         st.subheader("Daily spending · accessible detail")
-        st.caption(daily_chart.description + (" Exclusions: " + "; ".join(daily_chart.exclusions) + "." if daily_chart.exclusions else ""))
-        st.dataframe([{"Activity date": row.label, "Net expenses": format_money(row.value_cents), "Detail": row.detail} for row in daily_chart.rows], hide_index=True)
+        st.caption(daily_chart.accessible_label + (" Exclusions: " + "; ".join(daily_chart.exclusions) + "." if daily_chart.exclusions else ""))
+        st.dataframe(accessible_chart_rows(daily_chart), hide_index=True)
     imported_months = sorted({row.posted_date[:7] for row in transactions})
     if len(imported_months) > 1:
         slope = analytics.monthly_surplus_slope(transactions, imported_months[-6:])
         st.subheader("Monthly surplus comparison")
         st.line_chart([{"Month": row.label, "Classified surplus": row.value_cents / 100} for row in slope.rows],
                       x="Month", y="Classified surplus", y_label="Dollars; zero baseline")
-        st.caption(slope.description + (" Exclusions: " + "; ".join(slope.exclusions) + "." if slope.exclusions else ""))
-        st.dataframe([{"Month": row.label, "Classified surplus": format_money(row.value_cents)} for row in slope.rows], hide_index=True)
+        st.caption(slope.accessible_label + (" Exclusions: " + "; ".join(slope.exclusions) + "." if slope.exclusions else ""))
+        st.dataframe(accessible_chart_rows(slope), hide_index=True)
     show_review(connection, summary)
     with st.expander("Inspect original row and classification rule"):
         by_id = {row.id: row for row in summary.rows}
@@ -172,7 +177,7 @@ def show_wrapped(transactions, imports: dict, month: str) -> None:
         if estimate is not None:
             chart = guess_actual_chart(estimate, totals.net_expenses_cents)
             st.bar_chart([{"Estimate vs actual": row.label, "Dollars": row.value_cents / 100} for row in chart.rows], x="Estimate vs actual", y="Dollars", y_label="Dollars; zero baseline")
-            st.dataframe([{"Value": row.label, "Amount": format_money(row.value_cents)} for row in chart.rows], hide_index=True)
+            st.dataframe(accessible_chart_rows(chart), hide_index=True)
         st.caption("Surplus describes classified imported activity, not an account balance or available cash.")
         with st.expander("Reveal source rows"):
             st.dataframe(evidence_rows((*summary.income_rows, *summary.expense_rows), imports), hide_index=True)
@@ -213,8 +218,8 @@ def show_wrapped(transactions, imports: dict, month: str) -> None:
     elif card == "Daily heatmap":
         chart = analytics.daily_heatmap(summary)
         if chart:
-            st.caption(chart.description + " Blank days mean no included source rows; statement coverage remains unverified.")
-            st.dataframe([{"Activity date": row.label, "Daily net expenses": format_money(row.value_cents), "Source detail": row.detail} for row in chart.rows], hide_index=True)
+            st.caption(chart.accessible_label + " Blank days mean no included source rows; statement coverage remains unverified.")
+            st.dataframe(accessible_chart_rows(chart), hide_index=True)
         else:
             st.info("No classified expense or refund activity is available for this month.")
     else:
@@ -435,8 +440,8 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
                                        exclusions=tuple(answer.formula.split("; ")[1:]))
             st.bar_chart([{"Comparison": row.label, "Dollars": row.value_cents / 100} for row in chart.rows],
                          x="Comparison", y="Dollars", horizontal=True, y_label="Dollars; zero baseline")
-            st.dataframe([{"Comparison": row.label, "Amount": format_money(row.value_cents)} for row in chart.rows], hide_index=True)
-            st.caption(chart.description + (" Exclusions: " + "; ".join(chart.exclusions) + "." if chart.exclusions else ""))
+            st.dataframe(accessible_chart_rows(chart), hide_index=True)
+            st.caption(chart.accessible_label + (" Exclusions: " + "; ".join(chart.exclusions) + "." if chart.exclusions else ""))
     filters = f"Tool: {request.tool}; month: {request.month}; accounts: all imported accounts"
     if request.category is not None:
         filters += f"; category: {request.category}"

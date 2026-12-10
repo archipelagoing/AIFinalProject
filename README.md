@@ -148,7 +148,7 @@ Your bank statement has receipts. Compass has commentary.
 
 ## Executive summary
 
-Compass is a privacy-first, nonjudgmental conversational financial companion powered by a specialized, fine-tuned small language model (SLM). It transforms locally processed bank statements into evidence-backed dialogue, interactive financial stories, and practical insights. The model is the core of the product, not an optional chatbot attached to a dashboard.
+Compass is a privacy-first, nonjudgmental conversational financial companion powered by a specialized, fine-tuned small language model (SLM). Basically, it transforms locally processed bank statements into evidence-backed dialogue, interactive financial stories, and practical insights. The model is the core of the product, not an optional chatbot attached to a dashboard.
 
 We're building it for students and young adults who want to be better with money but don't particularly enjoy budgeting, examining bank statements, or confronting their own spending habits.
 

@@ -1,0 +1,37 @@
+{
+  "ticket": "CMP-1126-D4-03",
+  "status": "blocked_pending_local_model",
+  "command": "python3 scripts/benchmark_local_quantization.py --model qwen3:1.7b-q4_K_M --warmups 3 --samples 20 --output docs/demo/cmp-1126-d4-03-benchmark.json",
+  "hardware": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "python": "3.14.7",
+    "ollama_binary": null,
+    "memory_bytes": null,
+    "memory_note": "sysctl memory query was restricted by the execution environment"
+  },
+  "configuration": {
+    "temperature": 0,
+    "stream": false,
+    "route_num_predict": 160,
+    "route_num_ctx": 2048,
+    "narration_num_predict": 64,
+    "narration_num_ctx": 1024,
+    "warmups": 3,
+    "samples": 20
+  },
+  "measurements": null,
+  "blocker": "Ollama is not installed or running at 127.0.0.1:11434 in this environment; no latency or RSS measurements are claimed.",
+  "data_policy": {
+    "transaction_rows_sent_to_model": false,
+    "real_statements_sent_to_model": false,
+    "network_scope": "127.0.0.1:11434 only"
+  },
+  "rerun_after_local_setup": [
+    "Install Ollama locally and ensure the selected model is a GGUF quantized model.",
+    "Disable Ollama cloud features before running.",
+    "Run the command above on the target consumer device.",
+    "Replace this artifact with the resulting complete JSON after Dev 3 reproduces the measurement."
+  ],
+  "reviewer_sign_off": null
+}

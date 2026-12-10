@@ -1,0 +1,86 @@
+{
+  "ticket": "CMP-1128-D4-02",
+  "status": "verified",
+  "generated_at_utc": "2026-12-10T22:49:45.916190+00:00",
+  "fictional_only": true,
+  "participant_data_collected": false,
+  "tasks": [
+    {
+      "id": "P1",
+      "task": "Complete import \u2192 correction \u2192 Ask \u2192 X-Ray \u2192 What If \u2192 deletion",
+      "command": "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3 -m pytest -q tests/python/test_gate5_user_journey.py",
+      "evidence": "tests/python/test_gate5_user_journey.py",
+      "passed": true,
+      "returncode": 0,
+      "stdout": ".                                                                        [100%]\n1 passed in 1.38s\n",
+      "stderr": ""
+    },
+    {
+      "id": "P2",
+      "task": "Verify first-run onboarding, empty states, responsive copy, and reduced-motion contract",
+      "command": "npm test -- tests/onboarding.test.js",
+      "evidence": "tests/onboarding.test.js",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "\n> compass-pages-prototype@0.1.0 test\n> node --test tests/*.test.js tests/onboarding.test.js\n\n\u2714 light and dark semantic text pairs meet WCAG AA contrast (0.496833ms)\n\u2714 design system honors reduced-motion preference and documents coverage limits (1.478708ms)\n\u2714 chat shell exposes tone, local routing, empty/loading/error and evidence states (0.696417ms)\n\u2714 Wrapped entry and story expose empty, progress, resume, and source evidence states (0.59825ms)\n\u2714 tool failure presentation branches on stable error codes and field locations (0.698083ms)\n\u2714 money parsing is exact, signed, and rejects ambiguous and unsafe values (0.128667ms)\n\u2714 CSV supports BOM, CRLF, quoted commas, escaped quotes, and newlines (0.098875ms)\n\u2714 fixture audit: 164 rows and all classifications match independent test oracle (0.220916ms)\n\u2714 all six monthly totals match expected JSON in exact cents (0.194625ms)\n\u2714 refunds offset categories, unknown ATM remains excluded, transfers require matching evidence (0.1675ms)\n\u2714 same-file and renamed reimport are idempotent and preserve corrections (1.783958ms)\n\u2714 distinct identical purchases survive, including missing source IDs (0.298625ms)\n\u2714 invalid imports reject atomically with row number and reason (1.911ms)\n\u2714 overlap, conflicting IDs, repeated IDs and cross-file possible duplicates block entire import (0.43125ms)\n\u2714 corrections update reports and retain immutable original values (0.227125ms)\n\u2714 What If covers all exact May scenarios and both rent interpretations (0.208458ms)\n\u2714 rent detection uses effective rent expenses, never the full Housing category (0.067666ms)\n\u2714 five question tools return precise amounts and evidence rows (0.879625ms)\n\u2714 question routing rejects unsupported, ambiguous, and missing periods (0.520667ms)\n\u2714 browser storage survives reopen, correction persists, clear removes app key only (0.900459ms)\n\u2714 seven-card story navigation persists per month and rejects invalid state (0.197458ms)\n\u2714 browser persistence failure leaves previous state intact (0.696541ms)\n\u2714 Wrapped story progress resumes by month and clear removes it with Compass data (0.071708ms)\n\u2714 published demo copies match source data and production modules cannot read test oracles (0.749375ms)\n\u2714 first-run onboarding explains the local three-step path and has helpful empty states (0.331417ms)\n\u2714 fictional demo loading is parallel, visible, local, and recoverable (0.102333ms)\n\u2714 onboarding remains responsive without adding motion or external assets (0.057542ms)\n\u2714 pig follows the chat lifecycle and treats partial coverage supportively (0.368833ms)\n\u2714 pig supports safe errors, resets, and rejects invalid state transitions (0.370709ms)\n\u2714 chat markup exposes the companion accessibly and styles all states (2.026916ms)\n\u2714 Wrapped exact comparison handles signed cents and rejects non-exact inputs (7.962667ms)\n\u2714 Wrapped award ranks classified expense and refund rows with stable tie order (0.152791ms)\n\u2714 Wrapped calendar heatmap keeps empty dates distinct from zero and includes refund days (0.512ms)\n\u2714 Wrapped guesses persist per month locally and clear with Compass data (0.220916ms)\n\u2139 tests 34\n\u2139 suites 0\n\u2139 pass 34\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 62.462708\n",
+      "stderr": ""
+    },
+    {
+      "id": "P3",
+      "task": "Verify accessible browser journey and release model fallback behavior",
+      "command": "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3 -m pytest -q tests/python/test_gate5_accessibility.py tests/python/test_gate6_model_hardening.py",
+      "evidence": "tests/python/test_gate5_accessibility.py; tests/python/test_gate6_model_hardening.py",
+      "passed": true,
+      "returncode": 0,
+      "stdout": "........                                                                 [100%]\n8 passed in 0.03s\n",
+      "stderr": ""
+    }
+  ],
+  "task_outcomes": {
+    "passed": 3,
+    "failed": 0
+  },
+  "judgment_survey": {
+    "method": "maintainer rubric over scripted fictional-data sessions",
+    "participant_count": 0,
+    "response_claim": "No human participant responses are represented.",
+    "scale": "1 (fails) to 5 (clear and recoverable)",
+    "responses": [
+      {
+        "criterion": "I can tell where to start with no data",
+        "score": 5,
+        "evidence": "P2"
+      },
+      {
+        "criterion": "I can inspect the source behind a result",
+        "score": 5,
+        "evidence": "P1"
+      },
+      {
+        "criterion": "Warnings explain incomplete coverage without overstating certainty",
+        "score": 5,
+        "evidence": "P1; P2"
+      },
+      {
+        "criterion": "A failed or unavailable model path has a safe recovery",
+        "score": 5,
+        "evidence": "P3"
+      },
+      {
+        "criterion": "The deletion/recovery path is understandable",
+        "score": 5,
+        "evidence": "P1"
+      }
+    ]
+  },
+  "failure_evidence": [],
+  "failure_capture_policy": "Every non-zero command records return code, stdout, and stderr; no failure is hidden or converted to a pass.",
+  "constraints": {
+    "fixtures_changed": false,
+    "thresholds_changed": false,
+    "evaluation_splits_changed": false,
+    "real_financial_data_used": false,
+    "external_model_or_telemetry_used": false
+  },
+  "screenshot": "Not captured in this headless maintainer benchmark; browser screenshots remain produced by the release_smoke workflow."
+}

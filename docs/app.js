@@ -3,6 +3,13 @@ import { loadState, saveState, clearState, loadWrappedProgress, saveWrappedProgr
 import { describeToolError } from './tool-errors.js';
 
 const $ = selector => document.querySelector(selector);
+const TONE_STORAGE_KEY = 'compass:chat-tone:1';
+const TONE_TEMPLATES = {
+  gentle: ['The menu made a strong case.', 'Your money had places to be.', 'Look at that little plot twist.', 'The fridge had a full agenda.', 'The receipts brought supporting documentation.', 'A small but memorable cameo.', 'The numbers came prepared.', 'Your budget had a busy little month.', 'The evidence is lined up and ready.', 'This category made an appearance.', 'The month has entered the chat.', 'Your spending left a paper trail.', 'The total has reported for duty.', 'A few purchases wanted the spotlight.', 'The receipts are telling the story.', 'Your money took the scenic route.', 'This number joined the group project.', 'The source rows brought receipts and opinions.', 'The month had a few surprises.', 'Everything is accounted for, receipts included.'],
+  roast: ['Cute. Your wallet may want a private moment.', 'As if your budget was invited.', 'Okay, financial glow-up. We see you.', 'Finally, someone brought something to the relationship.', 'They clearly thought they were the main event.', 'Apparently, the kitchen needed a little retail therapy.', 'That expense was very confident for something your budget clearly did not approve.', 'Your wallet saw the total and chose silence. Honestly, relatable.', 'The spending is giving “I’ll worry about it later.” Later has arrived.'],
+  dry: ['Noted.', 'That is a lot of leaving the house.', 'Nice. Keep that up.', 'They were not small.', 'The fridge should be thrilled.', 'Your budget was optimistic.', 'That was not a small purchase.', 'The money is gone. The receipt remains.']
+  ,brutal: ['Your kitchen is filing a missing-person report.', 'Your budget did not survive the month.', 'Stunning. A responsible decision finally appeared.', 'They saw your bank account and took that personally.', 'Please tell the fridge something made it inside.', 'At this point, your kitchen is decorative.', 'Your spending has a pattern. Unfortunately, it has a spending pattern.', 'The receipts are not judging you. They are simply presenting evidence.', 'Your wallet has requested a short leave of absence.', 'That purchase had confidence. The budget did not.', 'The money left quickly and made no attempt to say goodbye.', 'Your financial plan appears to be more of a creative writing exercise.', 'Somewhere, a savings goal just felt a disturbance.', 'The receipt is long enough to have its own character arc.']
+};
 const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let state = emptyState(), selectedMonth = '', currentAnswer = null, scenarioInputs = null, storageProblem = '', answerState = 'idle';
 try { state = loadState(localStorage); } catch { storageProblem = 'Saved data could not be opened. Storage may be blocked or the saved format may be invalid. Clear saved data to reset it; no saved records were overwritten.'; }
@@ -162,7 +169,13 @@ function renderAnswer() {
   }
   try {
     const result = askQuestion(state.transactions, currentAnswer.question, currentAnswer.month);
-    const intros = { clear: 'Calculated from the selected source rows.', warm: 'Here’s what the selected source rows show.', direct: 'Source row calculation:' };
+    const intros = {
+      gentle: `${TONE_TEMPLATES.gentle[0]} Here’s the verified calculation.`,
+      direct: 'Source row calculation:',
+      roast: `${TONE_TEMPLATES.roast[0]} The verified calculation is below.`,
+      dry: `${TONE_TEMPLATES.dry[0]} The verified calculation is below.`,
+      brutal: `${TONE_TEMPLATES.brutal[0]} The verified calculation is below.`
+    };
     node.innerHTML = `${userBubble}<article class="chat-message assistant-message"><span class="message-label">Compass <span class="local-ai-badge">⌂ Local calculation</span></span><p>${intros[tone]}</p><div class="answer-value">${money(result.amount)}</div><p class="small muted">${escape(result.calculation)} = ${money(result.amount)}</p><p class="small muted">Filters: ${escape(result.month)}; classified transaction types only. Transfers and unknowns are excluded.</p><span class="evidence-chip-label">Coverage and evidence</span>${warnings(result.summary)}${evidence(result.summary, result.rows, `Source rows · ${result.rows.length}`)}</article>`;
     $('#chat-local-badge').textContent = '⌂ Local AI off · deterministic';
   } catch (error) {
@@ -279,7 +292,8 @@ $('#ask-form').onsubmit = async event => {
   renderAnswer();
   submit.disabled = false; submit.removeAttribute('aria-busy');
 };
-$('#chat-tone').onchange = () => { if (answerState === 'complete' && currentAnswer) renderAnswer(); };
+try { const savedTone = localStorage.getItem(TONE_STORAGE_KEY); if (['gentle', 'direct', 'roast', 'dry', 'brutal'].includes(savedTone)) $('#chat-tone').value = savedTone; } catch { /* use Gentle default */ }
+$('#chat-tone').onchange = () => { try { localStorage.setItem(TONE_STORAGE_KEY, $('#chat-tone').value); } catch { /* preserve current session */ } if (answerState === 'complete' && currentAnswer) renderAnswer(); };
 function showPrivacy() {
   showModal('About your browser workspace', '<p>Compass Alpha is an experimental financial prototype. Use the bundled fictional data for demonstrations. It is not security-audited or a source of financial advice.</p><p>The app downloads static files and optional fictional CSVs from its host. Selected CSV contents, classifications, and calculations stay in browser localStorage. There are no cloud models, analytics, or statement uploads.</p><p>Browser storage is not encrypted by Compass, may be cleared by the browser, and is separate for each browser profile and site origin. Other scripts on the same origin may have access to it. Do not treat it as a secure financial vault.</p><p>There is no opening balance in the demo statements, so surplus is not available cash or an account balance. Month coverage cannot be established from transaction dates alone.</p><p>GitHub Pages replaces the planned Python server. SQLite, Ollama, PDF parsing, automatic bank sync, and arbitrary CSV column mapping are deferred.</p><button class="secondary" id="privacy-clear">Clear Compass data</button>');
   $('#privacy-clear').onclick = confirmClear;

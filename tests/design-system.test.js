@@ -64,6 +64,10 @@ test('chat shell exposes tone, local routing, empty/loading/error and evidence s
   const html = await readFile(new URL('../docs/index.html', import.meta.url), 'utf8');
   const js = await readFile(new URL('../docs/app.js', import.meta.url), 'utf8');
   assert.match(html, /id="chat-tone"/);
+  assert.match(html, /value="gentle"/);
+  assert.match(html, /value="roast"/);
+  assert.match(html, /value="dry"/);
+  assert.match(html, /value="brutal"/);
   assert.match(html, /id="chat-local-badge"/);
   assert.match(html, /id="chat-empty"/);
   assert.match(html, /id="answer" class="chat-thread" aria-live="polite"/);

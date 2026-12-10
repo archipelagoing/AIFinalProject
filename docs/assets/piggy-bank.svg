@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" role="img" aria-labelledby="title desc">
+  <title id="title">Side-profile flying ceramic piggy bank</title>
+  <desc id="desc">A side-profile pink ceramic piggy bank facing right, with a coin slot and broad feathered wing.</desc>
+  <g stroke="#B86B45" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- broad feathered wings behind the body -->
+    <path fill="#FFF9ED" d="M141 143C104 168 54 157 47 119c-5-29 12-62 43-78 1 28 14 48 37 57-4-28 4-51 22-69 17 32 15 59-2 82 26-6 47-23 62-52 20 25 21 55 6 79-16 24-42 38-74 42z"/>
+    <path fill="none" stroke="#315942" stroke-width="3" d="M97 75c20 19 31 41 33 66M73 90c26 14 43 32 53 56M119 58c10 20 13 40 10 59"/>
+    <!-- tail behind the ceramic body -->
+    <path fill="none" stroke="#C9758B" stroke-width="7" d="M72 123c-25-18-39 11-18 23 13 7 23-2 19-12"/>
+    <!-- side-profile ceramic body, facing right -->
+    <path fill="#EBA3B5" d="M81 92c0-29 23-50 54-50 35 0 64 23 72 55 7-11 18-18 30-17 17 1 27 14 27 28 0 14-11 25-29 27-8 29-32 48-70 48-52 0-84-29-84-91z"/>
+    <!-- one visible ear -->
+    <path fill="#EBA3B5" d="M112 49 102 21c-3-8 5-13 12-8l25 24z"/>
+    <!-- coin slot -->
+    <path fill="#20251F" stroke="none" d="M123 66h30c4 0 4 8 0 8h-30c-4 0-4-8 0-8z"/>
+    <!-- side-profile face -->
+    <circle fill="#20251F" stroke="none" cx="174" cy="89" r="4"/>
+    <path fill="#C9758B" d="M215 119c0-8 8-13 18-13s18 5 18 13-8 13-18 13-18-5-18-13z"/>
+    <circle fill="#20251F" stroke="none" cx="225" cy="119" r="3"/><circle fill="#20251F" stroke="none" cx="239" cy="119" r="3"/>
+    <!-- feet -->
+    <path fill="#C9758B" d="M125 170v18c0 8 14 8 16 0v-18zM190 170v18c0 8 14 8 16 0v-18z"/>
+  </g>
+</svg>

@@ -51,7 +51,7 @@
           <section class="card ask-card">
             <div class="chat-heading"><div><p class="eyebrow">LESS GUESSWORK. MORE UNDERSTANDING.</p><h2>Ask Compass</h2></div><span id="chat-local-badge" class="local-ai-badge" aria-label="Local AI status">⌂ Local AI off · deterministic</span></div>
             <p class="muted">Five supported question types. Every answer includes its calculation and inspectable source rows.</p>
-            <label class="tone-control" for="chat-tone">Response tone<select id="chat-tone"><option value="clear">Clear</option><option value="warm">Warm</option><option value="direct">Direct</option></select></label>
+            <label class="tone-control" for="chat-tone">Response tone<select id="chat-tone"><option value="gentle">Gentle</option><option value="direct">Direct</option><option value="roast">Roast</option><option value="dry">Dry Roast</option><option value="brutal">Brutal Roast</option></select></label>
             <div id="chat-empty" class="chat-empty" role="status">Ask about income, expenses, a category, largest expenses, or surplus. Your question and calculations stay in this browser.</div>
             <form id="ask-form"><label class="sr-only" for="question">Financial question</label><div class="question-input"><input id="question" placeholder="How much did I spend on restaurants?" required maxlength="300"><button class="primary" id="ask-submit" type="submit">Ask Compass ↗</button></div></form>
             <div class="examples" id="examples"></div>
@@ -65,6 +65,12 @@
       <footer class="main-footer"><span>compass <span class="muted">/ a clearer way forward</span></span><span>Experimental · Inspectable calculations · No financial advice</span><span class="mobile-controls"><button id="mobile-privacy" class="text-button">About / privacy</button> · <button id="mobile-clear" class="text-button">Clear saved data</button></span></footer>
     </main>
   </div>
+  <aside id="pig-companion" class="pig-companion" aria-label="Compass flying ceramic piggy bank companion" data-pig-state="idle">
+    <div class="pig-companion-art" aria-hidden="true">
+      <img src="./assets/piggy-bank.png" alt="">
+    </div>
+    <p class="pig-companion-label">Local companion</p>
+  </aside>
   <dialog id="modal" aria-labelledby="modal-title"><div class="modal-heading"><h2 id="modal-title"></h2><button id="close-modal" aria-label="Close dialog" class="icon-button">×</button></div><div id="modal-content"></div></dialog>
   <input id="file-input" type="file" accept=".csv,text/csv" hidden>
   <noscript>Compass needs JavaScript enabled to calculate and store data in your browser.</noscript>

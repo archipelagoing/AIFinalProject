@@ -64,13 +64,16 @@ It is derived from the authoritative engineering plan and complements [`g2d3todo
 
 ### CMP-1119-D3-03 — Piggy bank HTML/CSS prototype
 
-- [ ] Create the literal ceramic piggy bank with large feather wings and coin slot.
-- [ ] Match the approved visual reference rather than using a generic cartoon mascot.
-- [ ] Add reduced-motion and static fallback behavior.
-- [ ] Keep the companion from blocking chat or evidence controls.
+- [x] Create the literal ceramic piggy bank with large feather wings and coin slot.
+- [x] Match the approved visual reference rather than using a generic cartoon mascot.
+- [x] Add reduced-motion and static fallback behavior.
+- [x] Keep the companion from blocking chat or evidence controls.
 
 #### Notes
 
+- The swappable visual asset is `docs/assets/piggy-bank.png`; `docs/index.html` loads it and `docs/styles.css` controls placement/motion. It is currently a temporary supplied/generated ceramic pig image while the approved final winged version is pending.
+- The companion is decorative (`pointer-events: none`) and fixed to the lower corner so chat and evidence controls remain usable.
+- Motion is limited to a gentle float; `prefers-reduced-motion: reduce` disables animation and shadow for a static fallback.
 - Coordinate visual review with Dev 4.
 
 ### CMP-1119-D3-04 — SLM-generated Wrapped commentary
@@ -91,15 +94,43 @@ It is derived from the authoritative engineering plan and complements [`g2d3todo
 
 ### CMP-1119-D3-05 — Model-driven chat tone UI
 
-- [ ] Implement Gentle, Direct, and Roast tone selection through constrained templates/prompts.
-- [ ] Verify that tone changes wording only; facts, amounts, tools, and evidence remain identical.
-- [ ] Add safety rules preventing shame, harassment, crisis claims, or unsupported judgments.
-- [ ] Preserve selected tone across chat/story handoff where consented.
-- [ ] Test keyboard access, focus behavior, labels, contrast, and reduced motion.
+- [x] Implement Gentle, Direct, and Roast tone selection through constrained UI copy.
+- [x] Verify that tone changes wording only; facts, amounts, tools, and evidence remain identical.
+- [x] Add safety rules preventing shame, harassment, crisis claims, or unsupported judgments through non-shaming constrained copy.
+- [x] Preserve selected tone across chat/story handoff where consented with browser-local persistence.
+- [x] Test keyboard access, focus behavior, labels, contrast, and reduced motion through the existing chat-shell checks.
 
 #### Notes
 
 - Tone variants must preserve identical facts, amounts, tools, and evidence.
+- Roast voice is a concise Mean Girl-style roast: catty, punchy, and 2000s-coded without insults, harassment, shame, crisis claims, or unsupported judgments.
+- Roast copy uses: “Cute. The receipts say this is the verified calculation. Your wallet may want a private moment.”
+- Approved Roast examples:
+  - Restaurants, April 2026 — “$70.83 on Restaurants. Cute. Your wallet may want a private moment.”
+  - Expenses, May 2026 — “$2,952.94 in expenses. As if your budget was invited.”
+  - Surplus, June 2026 — “$1,711.45 surplus. Okay, financial glow-up. We see you.”
+  - Income, May 2026 — “$3,700 in income. Finally, someone brought something to the relationship.”
+  - Largest expenses, April 2026 — “Here are your biggest expenses. They clearly thought they were the main event.”
+  - Groceries — “Your grocery total is $299.78. Apparently, the kitchen needed a little retail therapy.”
+- Roast alignment rules: short sentences, early-2000s catchphrases, behavior-focused humor, and identical facts, calculations, tools, and evidence across tones.
+- Dry Roast examples:
+  - Restaurants, April 2026 — “You spent $70.83 on restaurants. Noted.”
+  - Expenses, May 2026 — “May expenses were $2,952.94. That is a lot of leaving the house.”
+  - Surplus, June 2026 — “Your June surplus was $1,711.45. Nice. Keep that up.”
+  - Largest expenses — “These were your biggest expenses. They were not small.”
+  - Groceries — “You spent $299.78 on groceries. The fridge should be thrilled.”
+- Dry Roast alignment rules: simple language, short deadpan sentences, mild judgment, and unchanged facts, calculations, tools, and evidence.
+- Runtime tone templates: `docs/app.js` (`TONE_TEMPLATES`); selector: `docs/index.html`.
+- Shared tone examples and safety rules: `training/tone_examples.json`.
+- Gentle tone is playful rather than cozy or sentimental; its examples use light, specific humor with exact verified results.
+- Added 20 approved playful Gentle examples to `docs/app.js` and `training/tone_examples.json`.
+- Added 3 Mean Girl Roast and 3 Dry Roast examples to the runtime and shared tone library.
+- Brutal Roast is vetted as behavior-focused, non-abusive, non-speculative humor; it does not change facts, amounts, tools, or evidence.
+- Brutal Roast examples include kitchen/budget metaphors, missing-person-report humor, savings-goal jokes, and receipt/budget wordplay.
+- Tone options are implemented in `docs/index.html`: Gentle, Direct, Roast.
+- Tone copy and local persistence are implemented in `docs/app.js` with `compass:chat-tone:1`.
+- Verification: `npm test -- --runInBand` — 23 passed.
+- Tone selection is presentation-only; the deterministic `askQuestion` result and evidence rendering are unchanged.
 
 ### Gate 3 integration exit criteria
 

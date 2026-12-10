@@ -26,13 +26,23 @@ function notice(message, error = false) {
 function drawPig(message = PIG_MESSAGES[pigState]) {
   const companion = $('#pig-companion');
   if (!companion) return;
+  const visualReady = Boolean(companion.querySelector('.pig-art .pig-body'));
+  companion.dataset.visual = visualReady ? 'ceramic' : 'fallback';
   companion.dataset.state = pigState;
-  $('#pig-state-name').textContent = pigState[0].toUpperCase() + pigState.slice(1);
-  $('#pig-message').textContent = message;
+  const stateName = $('#pig-state-name');
+  const stateMessage = $('#pig-message');
+  if (stateName) stateName.textContent = pigState[0].toUpperCase() + pigState.slice(1);
+  if (stateMessage) stateMessage.textContent = message;
 }
 function movePig(event, message) {
-  pigState = transitionPigState(pigState, event);
-  drawPig(message);
+  try {
+    pigState = transitionPigState(pigState, event);
+    drawPig(message);
+  } catch {
+    // A decorative companion must never prevent the deterministic chat path.
+    pigState = 'supportive';
+    drawPig('The companion is resting. Your calculation is still available below.');
+  }
 }
 function commit(next) {
   if (storageProblem) throw new Error('Saved storage could not be loaded. Clear Compass data before importing to avoid overwriting it.');

@@ -1,0 +1,28 @@
+{
+  "ticket": "CMP-1126-D4-04",
+  "status": "verified",
+  "appearance": {
+    "approved_style": "Glazed ceramic pig companion with radial pink glaze, highlight, snout glaze, and soft ground shadow.",
+    "neutral_fallback": "Text fallback is available when the ceramic SVG visual is unavailable.",
+    "states": ["idle", "listening", "thinking", "reveal", "supportive"],
+    "reduced_motion": "State transitions and loading animation are disabled or minimized under prefers-reduced-motion."
+  },
+  "safety": {
+    "chat_blocking": false,
+    "fallback_behavior": "Pig rendering failures move to supportive text and preserve the deterministic chat path.",
+    "financial_claims": "Pig copy does not provide totals, bank-balance claims, or financial recommendations.",
+    "partial_coverage": "Supportive state directs users to coverage and exclusions."
+  },
+  "verification": {
+    "npm_test": "31 passed",
+    "git_diff_check": "PASS",
+    "source_data_changed": false
+  },
+  "files": [
+    "docs/index.html",
+    "docs/app.js",
+    "docs/styles.css",
+    "tests/pig.test.js"
+  ],
+  "reviewer_sign_off": null
+}

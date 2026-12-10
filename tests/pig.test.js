@@ -30,8 +30,16 @@ test('chat markup exposes the companion accessibly and styles all states', async
   const css = await readFile(new URL('../docs/styles.css', import.meta.url), 'utf8');
   assert.match(html, /id="pig-companion" class="pig-companion" data-state="idle"/);
   assert.match(html, /id="pig-message"[^>]*role="status" aria-live="polite"/);
+  assert.match(html, /radialGradient id="pig-glaze"/);
+  assert.match(html, /id="pig-description"/);
+  assert.match(html, /class="pig-fallback"/);
   assert.match(js, /transitionPigState/);
+  assert.match(js, /dataset\.visual = visualReady \? 'ceramic' : 'fallback'/);
+  assert.match(js, /decorative companion must never prevent the deterministic chat path/);
   for (const state of PIG_STATES) assert.match(css, new RegExp(`#pig-companion\\[data-state="${state}"\\]`));
+  assert.match(css, /fill:url\(#pig-glaze\)/);
+  assert.match(css, /filter:drop-shadow/);
+  assert.match(css, /data-visual="fallback"/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.doesNotMatch(js, /eval\s*\(/);
 });

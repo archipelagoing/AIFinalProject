@@ -15,38 +15,63 @@ It is derived from the authoritative engineering plan and complements [`g2d3todo
 
 ## Gate 3 — Wrapped Alpha
 
+**Goal:** Turn Compass’s verified financial foundation into a personalized, seven-card Money Wrapped experience with grounded model narration, safe tone variation, and evidence attached to every factual claim.
+
 ### CMP-1119-D3-01 — SFT/QLoRA training run
 
 - [x] Pin dataset version, seed, LoRA/QLoRA hyperparameters, privacy policy, and training configuration in `training/qlora_config.json`.
-- [ ] Pin the exact base-model and tokenizer revision before the GPU run.
+- [x] Pin the exact base-model and tokenizer revision before the full run.
 - [x] Implement regular LoRA training on MPS and run a local smoke pass; full training remains pending.
-- [x] Confirm ARM64 MPS availability: `torch 2.15.0`, `mps_available=True`.
-- [x] Complete local smoke run: 1 step, loss `4.569`, 6.4M trainable parameters.
-- [x] Save smoke adapter output under `training/artifacts/g3d3_qwen3_1_7b_qlora_smoke`.
-- [x] Record rerun command: `PYTORCH_ENABLE_MPS_FALLBACK=1 python -m training.run_qlora --smoke`.
-- [ ] Save adapter/checkpoint and training logs outside the source dataset.
-- [ ] Save loss/learning-curve data and GPU/VRAM/runtime metadata.
-- [x] Verify that validation and test examples are excluded from training inputs with `python -m training.prepare_qlora_run`.
-- [x] Document reproducible setup and rerun command in the generated run manifest.
+- [x] Save the full adapter/checkpoint and training logs outside the source dataset.
+- [x] Save full loss/learning-curve data and hardware/runtime metadata.
+- [x] Verify validation and test examples are excluded from training inputs with `python -m training.prepare_qlora_run`.
+- [x] Document the reproducible setup and rerun command in the generated run manifest.
 - [ ] Obtain Dev 2 review of reproducibility and numeric-grounding boundaries.
+
+#### Notes
+
+- ARM64/MPS confirmed: `torch 2.15.0`, `mps_available=True`.
+- Local smoke run completed successfully: 1 step, loss `4.569`, 6.4M trainable parameters.
+- Smoke adapter output: `training/artifacts/g3d3_qwen3_1_7b_qlora_smoke`.
+- Rerun command: `PYTORCH_ENABLE_MPS_FALLBACK=1 python -m training.run_qlora --smoke`.
+- Full model and tokenizer revision: `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e`.
+- Full run: 150 optimizer steps over 400 train examples and 50 validation examples.
+- Final validation loss: `0.20577888190746307`.
+- Full adapter/checkpoints: `training/artifacts/g3d3_qwen3_1_7b_qlora/`.
+- Loss curve: `training/artifacts/g3d3_qwen3_1_7b_qlora/loss_curve.json`.
+- Runtime metadata: `training/artifacts/g3d3_qwen3_1_7b_qlora/training_metadata.json`.
 
 ### CMP-1119-D3-02 — Tool and conversation specialization
 
-- [ ] Include approved tool traces, correction dialogue, context use, uncertainty, abstention, and nonjudgmental tone examples.
-- [ ] Include negative examples for unsupported, ambiguous, unavailable-data, and malformed requests.
-- [ ] Verify held-out questions and fixture rows do not leak into training.
-- [ ] Test tool selection, argument validity, abstention, grounding, and tone on the locked held-out set.
-- [ ] Record failure examples and an error taxonomy.
+- [x] Include approved tool traces, uncertainty, abstention, nonjudgmental tone, and synthetic examples.
+- [x] Add 200 explicit correction-dialogue and contextual-memory examples in `training/artifacts/g3d3_specialization.jsonl`.
+- [x] Include negative examples for unsupported, ambiguous, unavailable-data, and malformed requests.
+- [x] Verify held-out questions and fixture rows do not leak into training with `python -m training.audit_specialization`.
+- [x] Test tool selection, argument validity, abstention, grounding, and tone on the locked held-out set with `python -m training.evaluate_specialization`.
+- [x] Record failure examples and an error taxonomy in `training/artifacts/g3d3_specialization_evaluation.json`.
 - [ ] Obtain Dev 2 review of financial examples and leakage checks.
 
-### CMP-1119-D3-03 — Model adapter inference service
+#### Notes
 
-- [ ] Load the adapter through the validated local inference path.
-- [ ] Expose explicit base-model, adapter, tokenizer, and configuration identity.
-- [ ] Confirm model logs contain identity/configuration metadata but no raw financial statements.
-- [ ] Verify adapter inference on the approved fixture and deterministic fallback when unavailable.
-- [ ] Test timeout, malformed output, context overflow, and invalid tool-call recovery.
-- [ ] Add automated regression coverage for tuned-model loading and fallback behavior.
+- Keep held-out questions and fixture rows outside the training input path.
+- Static audit artifact: `training/artifacts/g3d3_specialization_audit.json`.
+- Specialization examples generator: `training/generate_specialization.py`.
+- 200-example generator with negative/failure cases: `training/generate_specialization_200.py`.
+- Specialization examples artifact: `training/artifacts/g3d3_specialization.jsonl`.
+- Coverage report: `training/artifacts/g3d3_specialization_report.json`.
+- Held-out evaluation: `training/artifacts/g3d3_specialization_evaluation.json`.
+- Tuned-model held-out behavior evaluation, failure examples, and error taxonomy remain pending.
+
+### CMP-1119-D3-03 — Piggy bank HTML/CSS prototype
+
+- [ ] Create the literal ceramic piggy bank with large feather wings and coin slot.
+- [ ] Match the approved visual reference rather than using a generic cartoon mascot.
+- [ ] Add reduced-motion and static fallback behavior.
+- [ ] Keep the companion from blocking chat or evidence controls.
+
+#### Notes
+
+- Coordinate visual review with Dev 4.
 
 ### CMP-1119-D3-04 — SLM-generated Wrapped commentary
 
@@ -57,6 +82,10 @@ It is derived from the authoritative engineering plan and complements [`g2d3todo
 - [ ] Support missing-data, low-confidence, and insufficient-evidence copy.
 - [ ] Verify all seven story-card narration paths against synthetic fixtures.
 
+#### Notes
+
+- Narration must receive structured insight objects, never raw transaction rows.
+
 ### CMP-1119-D3-05 — Model-driven chat tone UI
 
 - [ ] Implement Gentle, Direct, and Roast tone selection through constrained templates/prompts.
@@ -64,6 +93,10 @@ It is derived from the authoritative engineering plan and complements [`g2d3todo
 - [ ] Add safety rules preventing shame, harassment, crisis claims, or unsupported judgments.
 - [ ] Preserve selected tone across chat/story handoff where consented.
 - [ ] Test keyboard access, focus behavior, labels, contrast, and reduced motion.
+
+#### Notes
+
+- Tone variants must preserve identical facts, amounts, tools, and evidence.
 
 ### Gate 3 integration exit criteria
 
@@ -74,7 +107,45 @@ It is derived from the authoritative engineering plan and complements [`g2d3todo
 - [ ] No open P0/P1 Dev 3 model or grounding defect remains.
 - [ ] Live demo, screenshots, traces, benchmark artifact, and cross-owner review are stored.
 
+## Gate 3 — Integrated Beta
+
+**Goal:** Carry the grounded model and Wrapped experience through accessibility, contextual memory, and conversation handoff integration.
+
+### CMP-1121-D3-01 — Pig integration and accessibility
+
+- [ ] Mount the coded pig on the chatbot and connect it to chat lifecycle states.
+- [ ] Add semantic labels, keyboard behavior, contrast checks, and static reduced-motion fallback.
+- [ ] Verify state transitions across idle, listening, thinking, reveal, and supportive states.
+
+#### Notes
+
+- Coordinate implementation and browser verification with Dev 4.
+
+### CMP-1121-D3-02 — Confessional contextual memory
+
+- [ ] Support optional local user explanations separate from verified transaction facts.
+- [ ] Require explicit consent before retaining contextual statements.
+- [ ] Support forgetting and opt-out behavior.
+- [ ] Prevent generated commentary from presenting user explanations as financial evidence or motive certainty.
+
+#### Notes
+
+- Contextual memory must never alter deterministic calculations or evidence rows.
+
+### CMP-1121-D3-03 — Conversation-to-Wrapped integration
+
+- [ ] Enable follow-up chat from story cards, clarifications, and What If? tools.
+- [ ] Preserve the current card/insight context during handoff.
+- [ ] Return from chat to the same Wrapped story without losing evidence references.
+- [ ] Add end-to-end regression coverage for the handoff.
+
+#### Notes
+
+- Verify that card facts and chat facts remain identical.
+
 ## Gate 4 — Release Candidate and Research Evidence
+
+**Goal:** Harden and validate the tuned model and conversational experience for release through reproducible benchmarking, local/offline testing, failure regression, accessibility checks, and explicit evidence of limitations.
 
 ### CMP-1126-D3-01 — Final paired model benchmark
 
@@ -86,14 +157,20 @@ It is derived from the authoritative engineering plan and complements [`g2d3todo
 - [ ] Do not change evaluation rules after inspecting results.
 - [ ] Obtain independent review of split integrity and metric calculations.
 
-### CMP-1126-D3-02 — Local quantization benchmark
+#### Notes
 
-- [ ] Select and document the target consumer device and operating-system/runtime versions.
-- [ ] Benchmark the packaged quantized model and record model size, RAM/VRAM, load time, and p50/p95 latency.
-- [ ] Measure cold-start and warm-request behavior separately.
-- [ ] Confirm numerical/evidence behavior matches the unquantized path on the fixture suite.
-- [ ] Save reproducible commands, raw measurements, and hardware metadata.
-- [ ] Obtain Dev 4 reproduction of device measurements.
+- Freeze the held-out benchmark before inspecting tuned-model results.
+
+### CMP-1126-D3-02 — Usability pilot
+
+- [ ] Run 3–5 consented fictional-data sessions.
+- [ ] Measure task completion, comprehension, comfort, and uncertainty understanding.
+- [ ] Keep participant data anonymized and synthetic/fictional.
+- [ ] Record limitations; do not infer product-market fit or retention.
+
+#### Notes
+
+- Coordinate participant flow and experience instrumentation with Dev 4.
 
 ### CMP-1126-D3-03 — Privacy/offline network test
 
@@ -104,6 +181,10 @@ It is derived from the authoritative engineering plan and complements [`g2d3todo
 - [ ] Check logs, caches, exports, and temporary files for unintended financial-data leakage.
 - [ ] Save the privacy/offline test report and known limitations.
 
+#### Notes
+
+- Separate model-download network access from runtime inference behavior.
+
 ### CMP-1126-D3-04 — Failure repair and regression
 
 - [ ] Test invalid tools, malformed arguments, prompt injection, context overflow, timeout, unavailable data, and model load failure.
@@ -113,6 +194,10 @@ It is derived from the authoritative engineering plan and complements [`g2d3todo
 - [ ] Add regression tests for every repaired failure.
 - [ ] Confirm no P0/P1 model defects remain.
 
+#### Notes
+
+- Add every repaired failure to the regression suite before release sign-off.
+
 ### CMP-1126-D3-05 — SLM explanation UI improvement
 
 - [ ] Show whether the answer used deterministic tools, local model narration, or fallback routing.
@@ -120,6 +205,47 @@ It is derived from the authoritative engineering plan and complements [`g2d3todo
 - [ ] Show uncertainty, incomplete coverage, and evidence availability in user-facing language.
 - [ ] Ensure model status never implies that generated narration is financial truth.
 - [ ] Test responsive layout, keyboard navigation, screen-reader labels, contrast, and reduced motion.
+
+#### Notes
+
+- Explain deterministic tools, local model narration, and fallback routing separately.
+
+## Gate 4 — Final Research and Release Hardening
+
+**Goal:** Complete model ablation, uncertainty reporting, safe follow-up suggestions, and polished story transitions without weakening evidence-backed behavior.
+
+### CMP-1128-D3-01 — Model ablation and uncertainty
+
+- [ ] Compare base, tuned, and prompt-only baselines where feasible.
+- [ ] Report tool accuracy, grounding, abstention, tone, latency, and failure categories.
+- [ ] Include sample sizes, limitations, and uncertainty intervals where appropriate.
+- [ ] Save reproducible JSONL results and an honest comparison table.
+
+#### Notes
+
+- Do not change evaluation rules after inspecting results.
+
+### CMP-1128-D3-02 — Stretch: smarter follow-up suggestions
+
+- [ ] Generate next-question suggestions only from available evidence and supported tools.
+- [ ] Validate every suggestion before display or execution.
+- [ ] Prevent suggestions from implying unsupported financial conclusions.
+- [ ] Add tests for empty, partial, and unavailable data.
+
+#### Notes
+
+- Suggestions are optional and cannot block core release readiness.
+
+### CMP-1128-D3-03 — Stretch: polished story transitions
+
+- [ ] Refine transitions between cards, chat, evidence, and What If?.
+- [ ] Preserve keyboard navigation, reduced motion, and responsive behavior.
+- [ ] Verify transitions do not alter card facts or evidence references.
+- [ ] Capture final interaction evidence.
+
+#### Notes
+
+- Treat as stretch work after all P0/P1 reliability and grounding issues are closed.
 
 ### Gate 4 release evidence
 

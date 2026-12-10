@@ -1,8 +1,8 @@
 {
   "run_id": "g3d3-01-qwen3-1.7b-qlora-v1",
   "base_model": "Qwen/Qwen3-1.7B",
-  "base_model_revision": "PIN_REQUIRED_BEFORE_TRAINING",
-  "tokenizer_revision": "MATCH_BASE_MODEL_REVISION",
+  "base_model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "tokenizer_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
   "dataset": "training/artifacts/g2d3_sft.jsonl",
   "split_manifest": "training/artifacts/g2d3_sft_split_manifest.json",
   "dataset_schema_version": "g2-d3-sft-1",

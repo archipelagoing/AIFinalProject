@@ -1,0 +1,96 @@
+{
+  "ticket": "CMP-1121-D4-01",
+  "evaluation": "interim paired held-out routing",
+  "generated_at": "2026-12-05",
+  "data_policy": {
+    "synthetic_only": true,
+    "held_out_by_case": true,
+    "user_statements_used": false,
+    "transaction_rows_sent_to_model": false,
+    "arithmetic_source_of_truth": "deterministic Compass tools"
+  },
+  "protocol": {
+    "same_cases": true,
+    "case_count": 6,
+    "base_capture_sha256": "b681ec627d1b49ba8b6cc77a397f3006570af997f198a46e720b842eff1f2931",
+    "tuned_capture_sha256": "3e0373b633f8a73c6250749d85479861a01459c5d20379dca3cc6ab13ad98bb1",
+    "validator": "compass.ollama.parse_model_output",
+    "metric_definition": "valid_schema and exact_request require production parser acceptance"
+  },
+  "models": {
+    "base": {
+      "identity": "fixture/base-routing-v0",
+      "outputs": "recorded synthetic capture"
+    },
+    "tuned": {
+      "identity": "fixture/tuned-routing-v0",
+      "outputs": "recorded synthetic capture"
+    }
+  },
+  "metrics": {
+    "base": {
+      "cases": 6,
+      "valid_schema": 4,
+      "exact_request": 4,
+      "valid_schema_rate": 0.6667,
+      "exact_request_rate": 0.6667
+    },
+    "tuned": {
+      "cases": 6,
+      "valid_schema": 6,
+      "exact_request": 6,
+      "valid_schema_rate": 1.0,
+      "exact_request_rate": 1.0
+    }
+  },
+  "paired_failure_examples": [
+    {
+      "case_id": "holdout-004",
+      "question": "Show my top 3 expenses in May 2026",
+      "expected": {
+        "tool": "get_largest_expenses",
+        "month": "2026-05",
+        "category": null,
+        "limit": 3
+      },
+      "base": {
+        "case_id": "holdout-004",
+        "valid": false,
+        "exact_request": false,
+        "failure": "Model changed the deterministic request."
+      },
+      "tuned": {
+        "case_id": "holdout-004",
+        "valid": true,
+        "exact_request": true,
+        "failure": null
+      }
+    },
+    {
+      "case_id": "holdout-006",
+      "question": "Show my largest expenses in April 2026",
+      "expected": {
+        "tool": "get_largest_expenses",
+        "month": "2026-04",
+        "category": null,
+        "limit": 5
+      },
+      "base": {
+        "case_id": "holdout-006",
+        "valid": false,
+        "exact_request": false,
+        "failure": "Model output did not match the intent schema."
+      },
+      "tuned": {
+        "case_id": "holdout-006",
+        "valid": true,
+        "exact_request": true,
+        "failure": null
+      }
+    }
+  ],
+  "limitations": [
+    "This is an interim routing evaluation over recorded synthetic outputs, not a claim of live Ollama quality.",
+    "Latency, memory, narration quality, and human ratings are not measured here."
+  ]
+}

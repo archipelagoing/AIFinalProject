@@ -1,0 +1,20 @@
+{
+  "ticket": "CMP-1121-D4-02",
+  "verified_on": "2026-12-05",
+  "dependencies": {
+    "CMP-1112-D1-01": "Existing signed-cent transaction contract and effective classifications",
+    "CMP-1119-D4-05": "Existing seven-card integration documented in cmp-1119-d4-05-verification.json"
+  },
+  "first_run": {
+    "method": "Automated fresh Chrome session with the bundled fictional demo",
+    "month": "2026-05",
+    "guess_cents": 123456,
+    "reveal_net_expenses_cents": 295294,
+    "award_receipt_rows_visible": true,
+    "daily_receipt_rows_visible": true,
+    "completed_seven_cards": true,
+    "chat_net_expenses_cents": 295294
+  },
+  "tests": {"python3 -m pytest -q": "368 passed", "npm test": "31 passed"},
+  "cross_owner_review": "Pending"
+}

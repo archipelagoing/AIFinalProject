@@ -1,1 +1,2 @@
-"""Reproducible evaluation artifacts for Compass."""
+"""Reproducible Compass model evaluation helpers."""
+

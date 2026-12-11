@@ -1,0 +1,53 @@
+{
+  "ticket": "CMP-1119-D4-01",
+  "verified_on": "2026-12-01",
+  "fixture": "fixtures/synthetic_checking_2026_Jan-Jun.csv",
+  "fixture_case": {
+    "question": "What was my income in May 2026?",
+    "deterministic_answer_cents": 370000,
+    "adapter_request": "Tool name only; no question, date, category, amount, source rows, or evidence.",
+    "adapter_output": "Approved non-numeric line from mocked local Ollama API response.",
+    "model_version_logged": "compass-adapter:v3",
+    "fixture_contract_test": "passed"
+  },
+  "implementation": {
+    "adapter_runtime": "Optional local Ollama narration using an explicitly configured version-tagged model identity.",
+    "output_boundary": "JSON schema permits only one of three approved non-numeric, non-factual lines.",
+    "fallback": "Disabled, remote/unverifiable, unavailable, or invalid responses use deterministic wording.",
+    "real_user_statements_used_for_training": false,
+    "live_model_validation": "Pending: no Ollama runtime or tuned adapter is installed in the local environment; fixture test mocks the local API."
+  },
+  "verification": {
+    "requested_command": "python -m pytest -q",
+    "result": "passed",
+    "tests": 358,
+    "duration_seconds": 28.02,
+    "environment": "GitHub Actions Python 3.11.18",
+    "workflow_run": "https://github.com/archipelagoing/AIFinalProject/actions/runs/46776712376",
+    "syntax_check": "python3 -m py_compile compass/ollama.py app.py tests/python/test_phase3.py — passed",
+    "diff_check": "git diff --check — passed",
+    "additional_python_ci": "The Python contracts workflow's fixture privacy audit fails before pytest on unrelated generated CSV files under scripts/synthetic_data_dev2 and scripts/synthetic_data_dev4. The end-to-end workflow directly ran the full suite successfully."
+  },
+  "browser_smoke": {
+    "result": "passed",
+    "fictional_only": true,
+    "temporary_database": true,
+    "server_restart": true,
+    "mobile_viewport": "390x844",
+    "confirmed_deletion_survived_reload": true,
+    "external_backend_attempts": false,
+    "browser_errors": [],
+    "defects": [],
+    "workflow_artifact": "https://github.com/archipelagoing/AIFinalProject/actions/runs/46776712376/artifacts/15555012072",
+    "artifact_expires": "2026-12-16"
+  },
+  "dependencies": {
+    "CMP-1112-D1-01": "Implementation evidence in PR #2; formal completion and reviewer sign-off remain unconfirmed.",
+    "CMP-1114-D4-03": "Integrated demo evidence in PR #10; formal reviewer sign-off remains unconfirmed."
+  },
+  "review": {
+    "pull_request": "https://github.com/archipelagoing/AIFinalProject/pull/12",
+    "risk_partner": "Dev 3 (requested as @omj21zenith-pixel)",
+    "risk_partner_signoff": "pending"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "ticket": "CMP-1119-D4-05",
+  "feature": "Cross-dev Wrapped integration",
+  "verified_at": "2026-12-03",
+  "acceptance": {
+    "single_story": true,
+    "story_cards": [
+      "User estimate",
+      "Deterministic reveal and comparison",
+      "Income sources",
+      "Spending/refund totals and category award",
+      "Largest expense",
+      "Daily activity heatmap with exact-value table",
+      "Coverage, exclusions, and approved narration"
+    ],
+    "all_story_values_use_imported_or_corrected_rows": true,
+    "guess_is_local_and_does_not_change_calculation": true,
+    "narration_is_allowlisted_non_numeric_wording": true,
+    "loading_empty_error_and_partial_coverage_are_represented": true,
+    "bank_balance_reconciliation_or_financial_recommendation_claimed": false
+  },
+  "integration": {
+    "browser_seven_card_flow": true,
+    "streamlit_wrapped_route": true,
+    "dev1_daily_heatmap": "Integrated with exact table; empty days remain distinct from zero activity.",
+    "dev2_awards_and_guess": "Deterministic category row-count award and exact-cent user estimate comparison.",
+    "dev3_narration": "Optional local adapter uses existing allowlisted non-numeric wording; deterministic fallback remains available.",
+    "dev4_flow": "Seven-card progression, skip, revisit, resume, and completion state retained."
+  },
+  "dependencies": {
+    "CMP-1112-D1-01": "The shared transaction contract is used. Existing Gate 1 implementation evidence is present, while formal reviewer sign-off/backlog closure remains unconfirmed in the prior Dev4 evidence.",
+    "CMP-1114-D4-03": "The previous Dev4 integration evidence records a passing import/correct/chat/X-Ray smoke; the current story builds on its fixture-backed source-row flow."
+  },
+  "verification": {
+    "test_command": "npm test",
+    "test_result": { "passed": 31, "failed": 0 },
+    "python_syntax": "python3 -m py_compile app.py passed",
+    "browser_smoke": "Passed end-to-end in GitHub Actions, including the browser seven-card story and Streamlit Wrapped route.",
+    "browser_artifact": "https://github.com/archipelagoing/AIFinalProject/actions/runs/47206769151/artifacts/15776227101",
+    "python_tests": "Passed in the end-to-end smoke workflow.",
+    "python_contract_workflow": "The separate contract workflow stopped at the pre-test privacy audit on 44 existing generated CSV allowlist findings under scripts/synthetic_data_dev2 and scripts/synthetic_data_dev4; its pytest step was skipped."
+  },
+  "reviewer_signoff": "Pending cross-owner review."
+}

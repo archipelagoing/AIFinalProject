@@ -1,0 +1,57 @@
+{
+  "ticket": "CMP-1121-D4-03",
+  "verified_on": "2026-12-05",
+  "dependencies": {
+    "CMP-1112-D1-01": "Shared transaction contract exercised by upload, correction and chat evidence",
+    "CMP-1119-D4-05": "Wrapped integration present at 06c8340 and exercised on uploaded records"
+  },
+  "commands": [
+    "python -m pip install -r requirements-dev.txt",
+    "PLAYWRIGHT_BROWSERS_PATH=.local/playwright python -m playwright install chromium",
+    "python -m pytest -q && npm test",
+    "python scripts/release_smoke.py --output artifacts/cmp-1121-d4-03"
+  ],
+  "tests": {
+    "python_passed": 368,
+    "javascript_passed": 31
+  },
+  "review": "Pending cross-owner approval",
+  "ok": true,
+  "fictional_only": true,
+  "temporary_database": true,
+  "actual_server_restart": true,
+  "mobile_viewport": "390x844",
+  "confirmed_deletion_survived_reload": true,
+  "external_browser_hosts_attempted": [],
+  "external_backend_attempts": false,
+  "browser_errors": [],
+  "checkpoints": [
+    "Start with an empty local workspace",
+    "Import one checking fixture · May surplus $747.06",
+    "Correct ALDI to Food at home · source fields stay intact",
+    "Ask Compass · $94.52 with corrected source row in X-Ray",
+    "Wrapped reveal for the uploaded May statement",
+    "Confessional accepted session-only synthetic context",
+    "Replace $1,275 rent with $1,500 · surplus $522.06",
+    "Additional $1,500 rent · surplus −$752.94",
+    "Restart the actual server · imported records persist",
+    "Saved correction survives restart · fictional-data demo complete",
+    "Browser Wrapped estimate → reveal → income → award → expense → heatmap → coverage/narration",
+    "Cross-dev Wrapped story renders with coverage and source evidence"
+  ],
+  "recorded": false,
+  "gate2_flows": {
+    "import": true,
+    "correct": true,
+    "chat": true,
+    "xray": true
+  },
+  "wrapped_story": {
+    "browser_seven_card_flow": true,
+    "streamlit_wrapped_route": true,
+    "local_guess_reveal": true,
+    "daily_heatmap": true,
+    "coverage_and_narration": true
+  },
+  "defects": []
+}

@@ -95,7 +95,7 @@ date,description,amount,account,transaction_id
 - “What were my five largest expenses?”
 - “What was my surplus?”
 
-Questions use the selected month. Add `in May 2026` or `in 2026-05` to select another imported month. A month name without a year is accepted only when exactly one imported month matches. Unrecognized or ambiguous questions are rejected with supported examples; there is no unrestricted chat model.
+Questions use the selected month. Add `in May 2026` or `in 2026-05` to select another imported month. A month name without a year is accepted only when exactly one imported month matches. Unrecognized or ambiguous questions are rejected with supported examples; there is no unrestricted chat model. The Python app can optionally use a named local Ollama adapter to select one of three approved, non-numeric narration lines. It receives only the already validated tool name; the user's question, category, dates, transaction rows, evidence, and calculated amount are not sent to narration. The deterministic calculation and evidence remain authoritative. Remote/unverifiable models and invalid responses fall back to deterministic wording. Keep Ollama cloud disabled; model installation and configuration are separate from app inference.
 
 ## Privacy boundary and limitations
 
@@ -107,4 +107,4 @@ Clear-data removes only the Compass storage key; it does not remove other applic
 
 Activity dates are displayed, but full statement coverage is unverified. Transfer pairs need unique same-date/opposite-amount evidence across accounts; incomplete evidence is flagged. “Reviewed” describes classification review and never means bank reconciliation. No starting balances are available, so surplus and six-month results are not account balances. Projections are illustrative, with no statistical confidence claims.
 
-Deferred: Streamlit/SQLite, Ollama/SLM integration and evaluation, PDF/OCR, arbitrary column mapping, automatic bank sync, saved scenarios, savings targets, export/backup, recorded demo video, and production security review. This browser prototype does not claim completion of the original local-app alpha or the four-week AI research project.
+Deferred: Streamlit/SQLite browser parity, adapter training and comparative evaluation, PDF/OCR, arbitrary column mapping, automatic bank sync, saved scenarios, savings targets, export/backup, recorded demo video, and production security review. This browser prototype does not claim completion of the original local-app alpha or the four-week AI research project.

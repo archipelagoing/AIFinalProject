@@ -7,6 +7,8 @@ Install requirements-dev.txt and Playwright Chromium first. Outputs are ignored.
 import argparse
 import asyncio
 from contextlib import closing
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
@@ -16,6 +18,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from threading import Thread
 from urllib.parse import urlparse
 from urllib.request import urlopen
 
@@ -84,6 +87,22 @@ class Server:
             self.log = None
 
 
+class DocsServer:
+    """Serve the browser prototype locally for its end-to-end story smoke."""
+    def __init__(self):
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(ROOT / "docs")))
+        self.url = f"http://127.0.0.1:{self.httpd.server_port}"
+        self.thread = Thread(target=self.httpd.serve_forever, daemon=True)
+
+    def start(self):
+        self.thread.start()
+
+    def stop(self):
+        self.httpd.shutdown()
+        self.httpd.server_close()
+        self.thread.join(timeout=3)
+
+
 async def run(record: bool, output: Path):
     from playwright.async_api import async_playwright, expect
 
@@ -122,6 +141,14 @@ async def run(record: bool, output: Path):
         await option.click()
         await settle(page)
 
+    async def choose_radio(page, value):
+        await settle(page)
+        option = page.get_by_role("radio", name=value, exact=True)
+        await option.evaluate("el => el.scrollIntoView({block: 'center', behavior: 'instant'})")
+        await option.focus()
+        await option.press("Space")
+        await settle(page)
+
     async def settle(page):
         # Widget deltas arrive before the script-finished message. Let the rerun
         # start, then wait for Streamlit to release its running/stale UI state.
@@ -138,8 +165,10 @@ async def run(record: bool, output: Path):
 
     with tempfile.TemporaryDirectory(prefix="compass-release-") as temp:
         server = Server(Path(temp))
+        docs_server = DocsServer()
         try:
             await server.start()
+            docs_server.start()
             async with async_playwright() as playwright:
                 browser = await playwright.chromium.launch(headless=True, args=["--disable-background-networking", "--disable-component-update", "--disable-sync"])
                 options = {"viewport": {"width": 1280, "height": 900}, "reduced_motion": "reduce"}
@@ -172,7 +201,9 @@ async def run(record: bool, output: Path):
                 await page.get_by_role("button", name="Load fictional checking statement").scroll_into_view_if_needed()
                 await checkpoint(1, "Start with an empty local workspace")
 
-                await page.get_by_role("button", name="Load fictional checking statement").click()
+                await page.locator('input[type="file"]').set_input_files(
+                    ROOT / "fixtures/synthetic_checking_2026_Jan-Jun.csv")
+                await page.get_by_role("button", name="Import CSV", exact=True).click()
                 await metric(page, "Verified surplus", "$747.06")
                 await checkpoint(2, "Import one checking fixture · May surplus $747.06")
 
@@ -206,6 +237,17 @@ async def run(record: bool, output: Path):
                     re.compile(r"Category expense outflows.*\$94\.52.*Included rows: 1"), exact=False)).to_be_visible()
                 await checkpoint(4, "Ask Compass · $94.52 with corrected source row in X-Ray", xray_heading)
 
+                await choose_radio(page, "Wrapped")
+                await choose_radio(page, "Reveal")
+                await expect(page.get_by_text("$2,952.94", exact=True).first).to_be_visible()
+                checkpoints.append("Wrapped reveal for the uploaded May statement")
+                await choose_radio(page, "Confessional")
+                await page.get_by_role("textbox", name="Your explanation (optional)").fill(
+                    "Fictional household hosted a dinner.")
+                await page.get_by_role("button", name="Share context for this session").click()
+                await expect(page.get_by_text("Context is available for this session only.", exact=False)).to_be_visible()
+                checkpoints.append("Confessional accepted session-only synthetic context")
+                await choose_radio(page, "Home")
                 await choose(page, "Rent mode", "replace")
                 await metric(page, "Projected monthly surplus", "$522.06")
                 await checkpoint(5, "Replace $1,275 rent with $1,500 · surplus $522.06")
@@ -227,6 +269,50 @@ async def run(record: bool, output: Path):
                 await expect(page.get_by_role("textbox", name="Effective category", exact=True)).to_have_value("Food at home")
                 await page.get_by_role("textbox", name="Effective category", exact=True).scroll_into_view_if_needed()
                 await checkpoint(8, "Saved correction survives restart · fictional-data demo complete")
+
+                # Exercise the browser's local seven-card flow with its published fictional demo.
+                story_page = await context.new_page()
+                story_page.set_default_timeout(15000)
+                await story_page.goto(docs_server.url)
+                await story_page.get_by_role("link", name="Wrapped", exact=True).click()
+                await story_page.locator("#wrapped-empty-demo").click()
+                await expect(story_page.get_by_role("heading", name="Make a quick estimate", exact=True)).to_be_visible()
+                await story_page.get_by_label("Your estimate ($)", exact=True).fill("1234.56")
+                await story_page.get_by_role("button", name="Save estimate", exact=True).click()
+                await expect(story_page.get_by_role("heading", name="May 2026 at a glance", exact=True)).to_be_visible()
+                await expect(story_page.get_by_text("$1,234.56", exact=True)).to_be_visible()
+                await story_page.get_by_role("button", name=re.compile("Continue")).click()
+                await expect(story_page.get_by_role("heading", name="Income sources", exact=True)).to_be_visible()
+                await story_page.get_by_role("button", name=re.compile("Continue")).click()
+                await expect(story_page.get_by_text("MOST ACTIVE CATEGORY", exact=True)).to_be_visible()
+                await story_page.get_by_role("button", name=re.compile("Continue")).click()
+                await expect(story_page.get_by_role("heading", name="Largest expense", exact=True)).to_be_visible()
+                await story_page.get_by_role("button", name=re.compile("Continue")).click()
+                await expect(story_page.get_by_role("heading", name="Daily activity heatmap", exact=True)).to_be_visible()
+                await expect(story_page.get_by_role("columnheader", name="Daily net expenses", exact=True)).to_be_visible()
+                await story_page.get_by_role("button", name=re.compile("Continue")).click()
+                await expect(story_page.get_by_role("heading", name="Coverage, exclusions, and narration", exact=True)).to_be_visible()
+                await expect(story_page.get_by_text("Statement coverage is unverified.", exact=False)).to_be_visible()
+                await story_page.screenshot(path=str(output / "wrapped-story-end-to-end.png"), full_page=True)
+                await story_page.get_by_role("button", name="Finish story").click()
+                await expect(story_page.get_by_text("STORY COMPLETE", exact=True)).to_be_visible()
+                await story_page.get_by_role("button", name="Ask about this month’s expenses").click()
+                await expect(story_page.locator(".answer-value")).to_be_visible()
+                await expect(story_page.locator(".user-message")).to_contain_text("2026-05")
+                checkpoints.append("Browser Wrapped estimate → reveal → income → award → expense → heatmap → coverage/narration")
+
+                # Exercise the same story in Streamlit and confirm source-backed card content.
+                await choose_radio(page, "Wrapped")
+                await settle(page)
+                await expect(page.get_by_text("Seven story cards use current local classifications", exact=False)).to_be_visible()
+                await expect(page.get_by_text("Story progression", exact=True)).to_be_visible()
+                await choose_radio(page, "Daily heatmap")
+                await settle(page)
+                await expect(page.get_by_text("Blank days mean no included source rows", exact=False)).to_be_visible()
+                await choose_radio(page, "Coverage and narration")
+                await settle(page)
+                await expect(page.get_by_text("Statement coverage is unverified.", exact=False)).to_be_visible()
+                await checkpoint(9, "Cross-dev Wrapped story renders with coverage and source evidence")
                 video = page.video
                 await context.close()
                 if video:
@@ -277,12 +363,22 @@ async def run(record: bool, output: Path):
                       "external_backend_attempts": backend_egress, "browser_errors": errors,
                       "checkpoints": checkpoints, "recorded": record,
                       "gate2_flows": {"import": True, "correct": True, "chat": True, "xray": True},
+                      "wrapped_story": {"browser_seven_card_flow": True, "streamlit_wrapped_route": True,
+                                        "local_guess_reveal": True, "daily_heatmap": True,
+                                        "coverage_and_narration": True},
                       "defects": []}
             (output / "smoke-report.json").write_text(json.dumps(report, indent=2) + "\n")
             assert report["ok"], "Browser/privacy smoke failed; inspect smoke-report.json"
             print(json.dumps(report), flush=True)
+        except Exception as error:
+            (output / "smoke-failure.json").write_text(json.dumps({
+                "completed_checkpoints": checkpoints, "error": str(error),
+                "triage_owner": "Dev 4", "severity": "P1", "fictional_only": True,
+            }, indent=2) + "\n")
+            raise
         finally:
             server.stop()
+            docs_server.stop()
 
 
 if __name__ == "__main__":

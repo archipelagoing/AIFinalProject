@@ -63,6 +63,8 @@ test('design system honors reduced-motion preference and documents coverage limi
 test('chat shell exposes tone, local routing, empty/loading/error and evidence states', async () => {
   const html = await readFile(new URL('../docs/index.html', import.meta.url), 'utf8');
   const js = await readFile(new URL('../docs/app.js', import.meta.url), 'utf8');
+  const storage = await readFile(new URL('../docs/storage.js', import.meta.url), 'utf8');
+  const wrapped = await readFile(new URL('../docs/wrapped.js', import.meta.url), 'utf8');
   assert.match(html, /id="chat-tone"/);
   assert.match(html, /value="gentle"/);
   assert.match(html, /value="roast"/);
@@ -89,15 +91,26 @@ test('chat shell exposes tone, local routing, empty/loading/error and evidence s
 test('Wrapped entry and story expose empty, progress, resume, and source evidence states', async () => {
   const html = await readFile(new URL('../docs/index.html', import.meta.url), 'utf8');
   const js = await readFile(new URL('../docs/app.js', import.meta.url), 'utf8');
+  const storage = await readFile(new URL('../docs/storage.js', import.meta.url), 'utf8');
+  const wrapped = await readFile(new URL('../docs/wrapped.js', import.meta.url), 'utf8');
   assert.match(html, /href="#wrapped" data-page="wrapped"/);
   assert.match(html, /id="wrapped-entry-progress"/);
   assert.match(html, /id="wrapped-empty"/);
   assert.match(html, /id="view-wrapped"/);
-  assert.match(js, /loadWrappedProgress\(localStorage, selectedMonth\)/);
-  assert.match(js, /Statement coverage is not verified/);
+  assert.match(js, /loadWrappedStory\(localStorage, selectedMonth\)/);
+  assert.match(storage, /WRAPPED_CARD_COUNT = 7/);
+  assert.match(js, /data-wrapped-card/);
+  assert.match(js, /data-wrapped-action="skip"/);
+  assert.match(js, /Income sources/);
+  assert.match(js, /Daily activity heatmap/);
+  assert.match(js, /Make a quick estimate/);
+  assert.match(wrapped, /Most active category/);
+  assert.match(js, /buildDailyHeatmap/);
+  assert.match(js, /blank calendar days mean no classified expense\/refund rows/i);
+  assert.match(js, /Statement coverage is unverified/);
   assert.match(js, /evidence\(summary, story\.rows, 'Inspect source activity'\)/);
   assert.match(js, /Keep keyboard and assistive-technology users at the updated story control/);
-  assert.match(js, /\$\('#wrapped-story \[data-wrapped-action\]'\)\?\.focus\(\)/);
+  assert.ok(js.includes('[data-wrapped-action="ask"]\')?.focus()'));
   assert.match(js, /Your statement data is unchanged/);
   assert.match(js, /wrapped-chat-handoff/);
   assert.match(css, /@media\(max-width:600px\)[\s\S]*\.sidebar nav\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);

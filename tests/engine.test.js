@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { emptyState, parseMoney, parseCSV, importCSV, summarize, classify, effective, correctTransaction, calculateScenario, rentCandidates, askQuestion, getIncome, getExpenses, getCategorySpending, getLargestExpenses, getSurplus } from '../docs/engine.js';
-import { loadState, saveState, clearState, STORAGE_KEY, WRAPPED_PROGRESS_KEY, loadWrappedProgress, saveWrappedProgress } from '../docs/storage.js';
+import { loadState, saveState, clearState, STORAGE_KEY, WRAPPED_PROGRESS_KEY, WRAPPED_STORY_KEY, loadWrappedProgress, saveWrappedProgress, loadWrappedStory, saveWrappedStory } from '../docs/storage.js';
 import { describeToolError } from '../docs/tool-errors.js';
 const fixture = name => readFile(new URL(`../fixtures/${name}`, import.meta.url), 'utf8');
 const checking = await fixture('synthetic_checking_2026_Jan-Jun.csv');
@@ -171,6 +171,25 @@ test('browser storage survives reopen, correction persists, clear removes app ke
   assert.equal(data.has(STORAGE_KEY), false); assert.equal(data.get('other-app'), 'keep');
   storage.setItem(STORAGE_KEY, '{bad'); assert.throws(() => loadState(storage));
   storage.setItem(STORAGE_KEY, '{"version":999}'); assert.throws(() => loadState(storage));
+});
+test('seven-card story navigation persists per month and rejects invalid state', () => {
+  const data = new Map();
+  const storage = { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: k => data.delete(k) };
+  const initial = loadWrappedStory(storage, '2026-05');
+  assert.deepEqual(initial, { active: 0, seen: [true, false, false, false, false, false, false], completed: false });
+  const second = { ...initial, active: 1, seen: [true, true, false, false, false, false, false] };
+  saveWrappedStory(storage, '2026-05', second);
+  assert.deepEqual(loadWrappedStory(storage, '2026-05'), second);
+  assert.equal(loadWrappedStory(storage, '2026-04').active, 0);
+  assert.throws(() => saveWrappedStory(storage, '2026-05', { ...second, active: 7 }));
+  assert.throws(() => saveWrappedStory(storage, '2026-05', { ...second, completed: true }));
+  data.set(WRAPPED_STORY_KEY, '{broken');
+  assert.equal(loadWrappedStory(storage, '2026-05').active, 0);
+  saveWrappedProgress(storage, '2026-05', 2);
+  assert.equal(loadWrappedProgress(storage, '2026-05'), 2);
+  clearState(storage);
+  assert.equal(data.has(WRAPPED_STORY_KEY), false);
+  assert.equal(data.has(WRAPPED_PROGRESS_KEY), false);
 });
 test('browser persistence failure leaves previous state intact', () => {
   let saved = JSON.stringify(state);

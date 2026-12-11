@@ -156,6 +156,26 @@ button:disabled { opacity: 1; cursor: progress; }
 /* Conversational shell: presentation never supplies or alters a calculation. */
 .chat-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:10px; }
 .chat-heading .eyebrow { margin-bottom:8px; }
+.pig-companion { display:flex; align-items:center; gap:13px; max-width:750px; margin:20px auto 10px; padding:12px 15px; border:1px solid var(--compass-border); border-radius:12px; background:var(--compass-surface-soft); text-align:left; }
+.pig-art { width:62px; height:54px; flex:0 0 auto; overflow:visible; }
+.pig-body { fill:#e8ad91; stroke:#855c4b; stroke-width:1.5; transform-box:fill-box; transform-origin:center; transition:transform .2s ease; }
+.pig-ear { fill:#e8ad91; stroke:#855c4b; stroke-width:1.5; stroke-linejoin:round; transition:transform .2s ease; transform-box:fill-box; transform-origin:bottom center; }
+.pig-snout { fill:#d58279; stroke:#855c4b; stroke-width:1.2; }
+.pig-nostril,.pig-eye { fill:#44332d; }
+.pig-cheek { fill:#d98980; opacity:.45; }
+.pig-mouth,.pig-tail { fill:none; stroke:#67483b; stroke-width:1.8; stroke-linecap:round; }
+.pig-sparkle { fill:none; stroke:#a88342; stroke-width:1.8; stroke-linecap:round; opacity:0; transition:opacity .2s ease; }
+.pig-copy { min-width:0; }
+.pig-state-name { margin:0 0 3px; color:var(--compass-brand); font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+.pig-message { margin:0; color:var(--compass-muted); font-size:11px; line-height:1.55; }
+#pig-companion[data-state="listening"] .pig-ear-right { transform:rotate(13deg); }
+#pig-companion[data-state="idle"] .pig-body { transform:none; }
+#pig-companion[data-state="thinking"] .pig-eye { transform:scaleY(.18); transform-origin:center; }
+#pig-companion[data-state="thinking"] .pig-body { transform:rotate(-3deg); }
+#pig-companion[data-state="reveal"] .pig-sparkle { opacity:1; }
+#pig-companion[data-state="reveal"] .pig-body { transform:translateY(-2px); }
+#pig-companion[data-state="supportive"] .pig-cheek { fill:#d96d72; opacity:.75; }
+#pig-companion[data-state="supportive"] .pig-ear-left { transform:rotate(-8deg); }
 .local-ai-badge { display:inline-flex; align-items:center; gap:5px; border:1px solid var(--compass-border); border-radius:999px; padding:7px 10px; color:var(--compass-brand); background:var(--compass-brand-soft); font-size:10px; font-weight:600; }
 .tone-control { display:flex; flex-direction:row; align-items:center; justify-content:flex-end; gap:10px; margin:16px 0; color:var(--compass-muted); font-size:11px; }
 .tone-control select { min-width:120px; }
@@ -183,6 +203,7 @@ button:disabled { opacity: 1; cursor: progress; }
   .chat-message { max-width:100%; width:100%; padding:14px; }
 }
 @media (prefers-reduced-motion:reduce) { .chat-loading::after { animation:none; } }
+@media (prefers-reduced-motion:reduce) { .pig-body,.pig-ear,.pig-sparkle { transition:none; } }
 
 @media (prefers-color-scheme: dark) {
   :root {
@@ -235,8 +256,9 @@ button:disabled { opacity: 1; cursor: progress; }
 .wrapped-entry{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 0 23px}
 .wrapped-entry h2{font-size:20px}.wrapped-entry .eyebrow{margin-bottom:8px}.wrapped-entry p{margin:8px 0 0;font-size:11px;line-height:1.6}
 .wrapped-entry-action,.wrapped-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.wrapped-entry-action .primary{text-decoration:none}
-.wrapped-card{max-width:820px;margin:0 auto;padding:clamp(22px,5vw,48px)}.wrapped-card h2{font-family:var(--font-display);font-size:clamp(24px,4vw,36px);margin:12px 0 18px}.wrapped-card>p{line-height:1.75}.wrapped-progress{display:flex;gap:8px;margin-bottom:32px}.wrapped-progress span{height:6px;flex:1;border-radius:999px;background:var(--compass-surface-soft);border:1px solid var(--compass-border)}.wrapped-progress span.done,.wrapped-progress span.current{background:var(--compass-brand);border-color:var(--compass-brand)}
+.wrapped-card{max-width:820px;margin:0 auto;padding:clamp(22px,5vw,48px)}.wrapped-card h2{font-family:var(--font-display);font-size:clamp(24px,4vw,36px);margin:12px 0 18px}.wrapped-card>p{line-height:1.75}.wrapped-progress{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:32px}.wrapped-progress button{min-height:42px;border-radius:999px;background:var(--compass-surface-soft);border:1px solid var(--compass-border);color:var(--compass-ink);cursor:pointer}.wrapped-progress button.done,.wrapped-progress button.current{background:var(--compass-brand);border-color:var(--compass-brand);color:#fff}.wrapped-progress button:focus-visible{outline:3px solid var(--compass-focus);outline-offset:2px}.wrapped-progress button[aria-current="step"]{box-shadow:0 0 0 3px var(--compass-focus)}.wrapped-progress button:disabled{opacity:.55;cursor:not-allowed}.wrapped-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.wrapped-metrics p{display:grid;gap:8px;padding:14px;border:1px solid var(--compass-border);border-radius:12px}.wrapped-metrics strong{color:var(--compass-brand)}
 .wrapped-story-copy{font-size:15px;line-height:1.8;margin:16px 0}.wrapped-story-copy strong{font-size:1.1em;color:var(--compass-brand)}.wrapped-categories{list-style:none;padding:0;margin:18px 0}.wrapped-categories li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--compass-border)}.wrapped-actions{justify-content:space-between;margin-top:25px}.wrapped-actions a{text-decoration:none}
+.wrapped-guess-form{display:grid;gap:10px;padding:18px;border:1px solid var(--compass-border);border-radius:12px}.wrapped-guess-form>div{display:flex;gap:10px;flex-wrap:wrap}.wrapped-guess-form input{min-height:44px;padding:10px;border:1px solid var(--compass-border);border-radius:8px}.wrapped-reveal,.wrapped-award,.wrapped-narration{padding:16px;border-radius:12px;background:var(--compass-surface-soft)}.wrapped-award>strong{font-size:1.4rem;color:var(--compass-brand)}.wrapped-heatmap{display:grid;grid-template-columns:repeat(7,minmax(28px,1fr));gap:6px;margin:20px 0}.heat-day{aspect-ratio:1;display:grid;place-items:center;border-radius:6px;font-size:11px}.heat-day.inactive{background:var(--compass-surface-soft);color:var(--compass-muted)}.heat-day.expense-day{background:rgba(49,89,66,var(--heat));color:var(--compass-ink)}.heat-day.refund-day{background:rgba(184,107,69,var(--heat));color:var(--compass-ink)}
 @media(max-width:600px){.wrapped-entry{align-items:flex-start;flex-direction:column}.wrapped-entry-action{width:100%;justify-content:space-between}.wrapped-card{padding:22px 18px}.wrapped-actions>*{flex:1}.sidebar nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;overflow:visible}.sidebar nav a{font-size:9px;padding:8px 5px;gap:4px;min-height:44px;flex:initial}}
 
 /* Gate 3 companion: literal ceramic piggy bank, kept decorative and non-blocking. */

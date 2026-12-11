@@ -65,6 +65,37 @@ def is_planning_matrix(path: Path, plan: Path) -> bool:
         return False
 
 
+def context_privacy_contract(root: Path = ROOT) -> bool:
+    """Check the local memory path's consent, separation, deletion, and model boundaries."""
+    database = (root / "compass" / "db.py").read_text()
+    application = (root / "app.py").read_text()
+    tree = ast.parse(application)
+    save_start = database.find("def save_user_context(")
+    save_end = database.find("\ndef list_user_context(", save_start)
+    clear_start = database.find("def clear_all_data(")
+    clear_end = database.find("\ndef save_user_context(", clear_start)
+    save_source = database[save_start:save_end]
+    clear_source = database[clear_start:clear_end]
+    consent_is_explicit = "*, consent: bool" in save_source and "if consent is not True:" in save_source
+    separate_and_deletable = (
+        "CREATE TABLE IF NOT EXISTS user_context" in database
+        and 'DELETE FROM user_context' in clear_source
+        and "def delete_user_context(" in database
+        and "def clear_user_context(" in database
+    )
+    ui_is_opt_in = ('Save this context in local memory on this device' in application
+                    and 'value=False, key="confessional_consent"' in application)
+    model_calls_exclude_context = True
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
+            continue
+        if isinstance(node.func.value, ast.Name) and node.func.value.id == "ollama" and node.func.attr in {"route", "narrate"}:
+            args = [ast.unparse(value) for value in [*node.args, *(keyword.value for keyword in node.keywords)]]
+            if any("confessional" in value or "user_context" in value for value in args):
+                model_calls_exclude_context = False
+    return consent_is_explicit and separate_and_deletable and ui_is_opt_in and model_calls_exclude_context
+
+
 def audit(root: Path = ROOT) -> dict:
     tracked = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True).stdout.decode().split("\0")
     findings = []
@@ -113,8 +144,12 @@ def audit(root: Path = ROOT) -> dict:
                      else [node.module or ""] if isinstance(node, ast.ImportFrom) else [])
             if path.name != "ollama.py" and any(name.split(".")[0] in {"socket", "requests", "http", "urllib", "httpx", "boto3", "openai"} for name in names):
                 findings.append({"path": str(path.relative_to(root)), "line": node.lineno, "reason": "Review new network-capable production import"})
+    context_private = context_privacy_contract(root)
+    if not context_private:
+        findings.append({"path": "app.py / compass/db.py", "reason": "Confessional context must remain explicitly consented, local, separate from transaction facts, and deletable"})
     return {"ok": not findings, "tracked_text_files_scanned": scanned,
             "approved_fictional_csv_copies": csv_count, "planning_csv_files": planning_csv_count, "findings": findings,
+            "user_context_privacy_contract": context_private,
             "scope": "Current tracked files and production network imports; heuristic inspection, not a history scan or security certification.",
             "dependencies": dict(sorted((dist.metadata["Name"], dist.version) for dist in importlib.metadata.distributions()))}
 

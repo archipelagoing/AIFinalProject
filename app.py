@@ -6,6 +6,7 @@ from pathlib import Path
 import sqlite3
 import sys
 import hashlib
+import time
 from functools import lru_cache
 
 if sys.version_info < (3, 11):
@@ -152,6 +153,7 @@ def show_overview(connection: sqlite3.Connection) -> None:
         st.caption("This month has more than 500 transactions; some excluded rows show n/a for their amount.")
     show_xray(connection, data)
     show_what_if(connection, month)
+    show_guess(connection, month)
 
 
 def show_what_if(connection: sqlite3.Connection, month: str) -> None:
@@ -198,6 +200,88 @@ def show_what_if(connection: sqlite3.Connection, month: str) -> None:
         st.dataframe([{"Date": by_id[i].posted_date, "Merchant": by_id[i].merchant,
                        "Category": by_id[i].category, "Amount": overview.money_text(-by_id[i].amount_cents),
                        "ID": i} for i in result["evidence_ids"]], hide_index=True)
+
+
+REVEAL_DELAY_SECONDS = 0.03   # 20 frames x 0.03 s = 0.6 s; display timing only, never money
+
+
+def _reset_guess() -> None:
+    """'Play again': clear the reveal and the text box (allowed here because it runs as a callback)."""
+    st.session_state.pop("guess_result", None)
+    st.session_state["guess_text"] = ""
+
+
+def show_guess(connection: sqlite3.Connection, month: str) -> None:
+    """CMP-1119-D2-02 (ticket 11): Guess the Damage. The user guesses what the month (or one
+    category) cost, then an animated count-up reveals the exact amount and how far off they were.
+
+    Every number and sentence comes from compass.scenarios (exact integer cents); this function
+    only collects the guess and displays the result. Guesses are never saved to the database.
+    Only a FULL month is offered; missing, partial, no-coverage and net-refund months say why not.
+    Widgets use "guess_*" keys; st.session_state["no_animation"] = True skips the count-up (tests)."""
+    st.subheader("Guess the Damage")
+    scope = st.radio("Guess", list(scenarios.GUESS_SCOPES), key="guess_scope", horizontal=True,
+                     format_func={"month": "Whole month", "category": "One category"}.get)
+    category = None
+    start, end = overview.month_period(month)
+    rows = analytics.ledger(connection, start, end)
+    if scope == "category":
+        options = scenarios.guess_categories(rows)
+        if not options:
+            st.info(f"No spending categories in {overview.month_label(month)}, so there's nothing to guess.")
+            return
+        if st.session_state.get("guess_category") not in options:
+            st.session_state["guess_category"] = options[0]
+        category = st.selectbox("Category", options, key="guess_category")
+    target = scenarios.guess_target(connection, month, category)
+    if target["status"] != "ok":
+        st.info(scenarios.not_offered_text(target))
+        return
+
+    # A reveal belongs to one game: a new month/category, or changed data (a correction moved the
+    # actual), drops the old reveal instead of showing a stale number.
+    game = [month, category, target["actual_cents"]]
+    if st.session_state.get("guess_game") != game:
+        st.session_state["guess_game"] = game
+        st.session_state.pop("guess_result", None)
+
+    with st.form("guess_form"):
+        text = st.text_input(scenarios.guess_question(target), placeholder="$0.00", key="guess_text")
+        submitted = st.form_submit_button("Reveal")
+    animate = False
+    if submitted:
+        try:
+            result = scenarios.play_guess(target, text)
+        except ValueError as error:
+            st.session_state.pop("guess_result", None)
+            st.warning(str(error))
+            return
+        st.session_state["guess_result"] = result
+        animate = not st.session_state.get("no_animation", False)
+    else:
+        result = st.session_state.get("guess_result")
+        if result is None:
+            st.caption("The amount stays hidden until you reveal it.")
+            return
+
+    box = st.empty()
+    if animate:
+        for value in scenarios.reveal_steps(result["actual_cents"]):
+            box.metric("You spent", overview.money_text(value))
+            time.sleep(REVEAL_DELAY_SECONDS)
+    box.metric("You spent", overview.money_text(result["actual_cents"]))   # final frame: always exact
+    st.markdown(f"**{scenarios.guess_verdict_text(result)}**")
+    st.write(scenarios.guess_direction_text(result))
+    st.caption(scenarios.guess_basis_text(result))
+    by_id = {row.id: row for row in rows}
+    with st.expander(f"See the receipts ({len(result['evidence_ids'])})"):
+        st.dataframe([{"Date": by_id[i].posted_date, "Merchant": by_id[i].merchant,
+                       "Category": by_id[i].category, "Type": by_id[i].kind,
+                       "Spending effect": overview.money_text(-by_id[i].amount_cents), "ID": i}
+                      for i in result["evidence_ids"]], hide_index=True)
+        st.caption(f"These rows add up to {overview.money_text(result['actual_cents'])} "
+                   "(purchases minus refunds). Transfers, income and unknown rows are not spending.")
+    st.button("Play again", key="guess_reset", on_click=_reset_guess)
 
 
 def show_xray(connection: sqlite3.Connection, data: dict) -> None:

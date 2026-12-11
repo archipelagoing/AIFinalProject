@@ -46,17 +46,25 @@
 #              compass/evidence.py   -> coverage_for, _period_rows, _spending_row (tickets 3-6)
 #              compass/spending.py   -> spending_stats, cash_flow_stats (ticket 4)
 #              compass/overview.py   -> month labels, money_text, coverage text (ticket 5)
+#   Ticket 15 (CMP-1121-D2-01) adds explain() + one reconciliation rule per card type at the
+#   end of this file (Wrapped cards and awards); build_xray() above is unchanged.
 #   Used by:   app.py show_xray(), scripts/dump_xray_artifact.py,
 #              tests/python/test_xray.py, tests/python/test_xray_app.py
 
 from __future__ import annotations
 
+import json
+import logging
 import sqlite3
 from collections import Counter
 from datetime import date
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 from compass import evidence, overview, tools
+from compass.analytics import LedgerRow
+from compass.evidence import data_version
+from compass.money import format_cents, pct_change, spending_cents
 from compass.spending import SpendingRow, cash_flow_stats, spending_stats
 from compass.tool_contracts import DateRange, ToolError
 
@@ -367,3 +375,383 @@ def excluded_table(xray: dict) -> list[dict[str, Any]]:
     """Rows for st.dataframe: Date | Merchant | Amount (signed) | Why it's not counted."""
     return [{"Date": r["date"], "Merchant": r["merchant"], "Amount": r["amount_text"],
              "Why not counted": r["reason_text"], "Transaction": r["id"]} for r in xray["excluded"]]
+
+
+# ===========================================================================
+# Ticket CMP-1121-D2-01 (ticket 15, Gate 4): Financial X-Ray for every Wrapped card
+# ===========================================================================
+#
+# Acceptance: "Seven-card source inspection works." Scope: "Connect all cards and awards to
+# drilldown, not just overview."
+#
+#   explain(con, "insight", card_id)
+#       -> {"state": "ready", "title": "Top category", "headline_text": "Shopping - 67.6% ...",
+#           "groups": [{"reason": "numerator",   "label": "Shopping (part)", rows T3, T4 = $25.00},
+#                      {"reason": "denominator", "label": "All spending",    rows T1-T4 = $37.00}],
+#           "excluded": [T5 transfer, T6 income],
+#           "check": {"recomputed": "67.6", "shown": "67.6", "matches": True,
+#                     "text": "Check: $25.00 / $37.00 = 67.6% OK"}, ...}
+#
+# RULES (Week 2 guide, ticket 15, section 9)
+#   1. Rebuild from STORED evidence rows only (the guide's XRAY_SQL); never re-run the metric.
+#   2. One reconciliation rule per card TYPE, run every time a card is shown:
+#        money      spending of the included rows = headline cents (+ merchant/category scope)
+#        count      number of included expense rows = metric (Most Loyal, What If based_on)
+#        single     exactly 1 included expense row, and its amount = metric
+#        refund     included refund rows add up to the metric (Refund Hero; not in the guide's
+#                   table, added because the award exists)
+#        pct_mom    pct_change(previous_period rows, current_period rows) = shown %
+#        pct_share  numerator rows / denominator rows = shown %
+#        streak     included expense dates are consecutive days, and how many = metric
+#      Every rule also checks the rows' type, scope (merchant / category) and dates, so a
+#      re-categorised row (T3 Shopping -> Gifts) breaks the check even if the sum is unchanged.
+#   3. Fail closed: mismatch, stale data, missing evidence or an unknown rule -> state "hidden",
+#      no headline, the guide's text, one log line. The headline is never "fixed".
+#   4. Exclusions and corrections in plain words (REASON_TEXT, "(changed by you)").
+#   5. No arithmetic of its own: sums via money.spending_cents, percents via money.pct_change
+#      and the same Decimal share rule as wrapped.category_shares.
+#
+# BUILT WITHOUT WAITING (ccl_d2t15.txt, B3-B7)
+#   * The seven-card list is the guide's (pending Dev 4 / product). The rule lives in each
+#     card's payload, so swapping a card needs no change here.
+#   * The returned dict carries the fields Dev 4 asked for (period, coverage status, metric
+#     definition, displayed value, included ids, excluded rows + reasons, corrections).
+#   * ERROR_CARD_HIDDEN is a local code, like ERROR_RECONCILIATION, until Dev 1 approves a name.
+
+log = logging.getLogger("compass.xray")
+
+ERROR_CARD_HIDDEN = "xray_card_hidden"
+# PLACEHOLDER (Dev 1): local reason code in the log line; not in tool_contracts.ERROR_CODES.
+
+OWNER_TYPES = ("insight", "message", "tool_result")   # the evidence table's CHECK list
+
+HIDDEN_TEXT = "These sources don't add up, so this card is hidden."
+STALE_TEXT = ("Your data changed after this card was made, so it is hidden until the cards "
+              "are regenerated.")
+MISSING_TEXT = "This card has no saved sources, so it is hidden."
+# Guide wording for the mismatch case; the other two say WHY in the same plain style.
+
+RULE_DEFINITIONS = {
+    "money": "purchases minus refunds of the rows below",
+    "count": "number of purchases (expense rows) below",
+    "single": "one purchase: the row below",
+    "refund": "refunds below, added up",
+    "pct_mom": "change from the earlier month's spending to this month's",
+    "pct_share": "this category's spending divided by all spending",
+    "streak": "consecutive days with at least one purchase",
+}
+GROUP_ORDER = ("previous_period", "current_period", "numerator", "denominator", None)
+# The order the X-Ray lists a card's row groups: earlier month first, the part before the whole.
+REASON_LABELS = {"numerator": "{category} (part)", "denominator": "All spending",
+                 "previous_period": "{prev_label}", "current_period": "{label}", None: "Sources"}
+AWARD_METRIC_RULES = {"visit_count": "count", "largest_expense_cents": "single",
+                      "refund_cents": "refund", "net_spend_cents": "money"}
+# Ticket 12's award metrics -> card types. Award payloads don't store a rule, so it is derived.
+
+SHARE_PLACES = Decimal("0.1")     # same rounding as wrapped.category_shares ("67.6")
+
+XRAY_SQL = """
+SELECT e.role, e.reason, d.id, d.posted_date, d.effective_type AS kind,
+       d.effective_category AS category, m.merchant, d.amount_cents,
+       d.has_correction, d.description, d.effective_type, d.effective_category
+FROM evidence e
+JOIN transaction_details d ON d.id = e.transaction_id
+JOIN transaction_merchants m ON m.transaction_id = d.id
+WHERE e.owner_type = ? AND e.owner_id = ?
+ORDER BY d.posted_date, d.id
+"""
+# The guide's query. effective_type / effective_category are selected twice so ticket 7's
+# _row() / _excluded_row() formatters can be reused unchanged.
+
+
+def _ledger(r) -> LedgerRow:
+    return LedgerRow(r["id"], r["posted_date"], r["kind"], r["category"], r["merchant"],
+                     r["amount_cents"])
+
+
+# ---------------------------------------------------------------------------
+# Reconciliation rules: rows in, {"recomputed", "matches", "problems", "text"} out (pure)
+# ---------------------------------------------------------------------------
+
+def _result(recomputed, shown, problems: list[str], ok_text: str) -> dict:
+    matches = not problems and recomputed == shown
+    if not problems and recomputed != shown:
+        problems = ["recomputed value differs from the card"]
+    text = f"{ok_text} OK" if matches else "Check failed: these rows don't prove the card's number."
+    return {"recomputed": recomputed, "shown": shown, "matches": matches, "problems": problems,
+            "text": text}
+
+
+def _scope_problems(rows: list[LedgerRow], scope: dict) -> list[str]:
+    out = []
+    if scope.get("merchant") is not None:
+        out += [f"{r.id} is no longer at {scope['merchant']}" for r in rows if r.merchant != scope["merchant"]]
+    if scope.get("category") is not None:
+        out += [f"{r.id} is no longer in {scope['category']}" for r in rows if r.category != scope["category"]]
+    return out
+
+
+def _kind_problems(rows: list[LedgerRow], kinds: tuple[str, ...]) -> list[str]:
+    return [f"{r.id} is now '{r.kind}'" for r in rows if r.kind not in kinds]
+
+
+def _plural(n: int, word: str) -> str:
+    return f"{n} {word}" if n == 1 else f"{n} {word}s"
+
+
+def rule_money(rows: list[LedgerRow], shown: int, scope: dict | None = None) -> dict:
+    """Spending (expenses minus refunds) of the rows = headline cents. T1-T4 -> 3700."""
+    problems = _kind_problems(rows, SPENDING_KINDS) + _scope_problems(rows, scope or {})
+    if not rows:
+        problems.append("no included rows")
+    total = spending_cents(rows)
+    return _result(total, shown, problems, f"Check: these rows add up to {format_cents(total)}")
+
+
+def rule_count(rows: list[LedgerRow], shown: int, scope: dict | None = None,
+               unit: str = "purchase") -> dict:
+    """Number of included expense rows = metric. Most Loyal T1, T2 -> "Check: 2 visits OK"."""
+    problems = _kind_problems(rows, ("expense",)) + _scope_problems(rows, scope or {})
+    n = len(rows)
+    return _result(n, shown, problems, f"Check: {_plural(n, unit)}")
+
+
+def rule_single(rows: list[LedgerRow], shown: int, scope: dict | None = None) -> dict:
+    """Exactly one included expense row, and its amount = metric. T3 -> 4000."""
+    problems = _kind_problems(rows, ("expense",)) + _scope_problems(rows, scope or {})
+    if len(rows) != 1:
+        problems.append(f"{len(rows)} rows, expected exactly 1")
+        return _result(None, shown, problems, "")
+    cents = -rows[0].amount_cents
+    return _result(cents, shown, problems, f"Check: 1 purchase of {format_cents(cents)}")
+
+
+def rule_refund(rows: list[LedgerRow], shown: int, scope: dict | None = None) -> dict:
+    """Included refund rows add up to the metric. Refund Hero T4 -> 1500."""
+    problems = _kind_problems(rows, ("refund",)) + _scope_problems(rows, scope or {})
+    if not rows:
+        problems.append("no included rows")
+    total = sum(r.amount_cents for r in rows)
+    return _result(total, shown, problems, f"Check: refunds add up to {format_cents(total)}")
+
+
+def rule_pct_mom(prev: list[LedgerRow], curr: list[LedgerRow], shown: str) -> dict:
+    """pct_change(previous_period spending, current_period spending) = shown %.
+
+        S1-S3 (8550) -> T1-T4 (3700) -> "-56.7"   ("Check: ($37.00 - $85.50) / $85.50 = -56.7% OK")
+    """
+    problems = _kind_problems(prev + curr, SPENDING_KINDS)
+    if not prev or not curr:
+        problems.append("a period has no rows")
+    a, b = spending_cents(prev), spending_cents(curr)
+    pct = pct_change(a, b)
+    recomputed = None if pct is None else str(pct)
+    if recomputed is None:
+        problems.append("no baseline")
+    return _result(recomputed, shown, problems,
+                   f"Check: ({format_cents(b)} - {format_cents(a)}) / {format_cents(a)} = {recomputed}%")
+
+
+def rule_pct_share(num: list[LedgerRow], den: list[LedgerRow], shown: str, scope: dict | None = None) -> dict:
+    """numerator spending / denominator spending = shown share (half-up, 1 decimal).
+
+        Shopping T3, T4 (2500) / T1-T4 (3700) -> "67.6"  ("Check: $25.00 / $37.00 = 67.6% OK")
+    """
+    problems = _kind_problems(num + den, SPENDING_KINDS) + _scope_problems(num, scope or {})
+    den_ids = {r.id for r in den}
+    problems += [f"{r.id} is in the part but not in the whole" for r in num if r.id not in den_ids]
+    n, d = spending_cents(num), spending_cents(den)
+    recomputed = None
+    if d > 0:
+        recomputed = str((Decimal(n) * 100 / d).quantize(SHARE_PLACES, ROUND_HALF_UP))
+    else:
+        problems.append("the whole is not above $0")
+    return _result(recomputed, shown, problems,
+                   f"Check: {format_cents(n)} / {format_cents(d)} = {recomputed}%")
+
+
+def rule_streak(rows: list[LedgerRow], shown: int) -> dict:
+    """Included expense dates are consecutive days, and how many = metric. T1 -> 1 day."""
+    problems = _kind_problems(rows, ("expense",))
+    days = sorted({date.fromisoformat(r.posted_date) for r in rows})
+    gaps = [d for prev, d in zip(days, days[1:]) if (d - prev).days != 1]
+    if gaps:
+        problems.append("the days are not consecutive")
+    if not days:
+        problems.append("no included rows")
+    n = len(days)
+    return _result(n, shown, problems, f"Check: {_plural(n, 'day')} in a row")
+
+
+def reconcile(rule: str, groups: dict, shown, scope: dict | None = None,
+              unit: str = "purchase") -> dict:
+    """Run one card type's rule on rows grouped by reason. Unknown rule -> no match (fail closed)."""
+    every = [r for rows in groups.values() for r in rows]
+    if rule == "money":
+        return rule_money(every, shown, scope)
+    if rule == "count":
+        return rule_count(every, shown, scope, unit)
+    if rule == "single":
+        return rule_single(every, shown, scope)
+    if rule == "refund":
+        return rule_refund(every, shown, scope)
+    if rule == "streak":
+        return rule_streak(every, shown)
+    if rule == "pct_mom":
+        return rule_pct_mom(groups.get("previous_period", []), groups.get("current_period", []), shown)
+    if rule == "pct_share":
+        return rule_pct_share(groups.get("numerator", []), groups.get("denominator", []), shown, scope)
+    return {"recomputed": None, "shown": shown, "matches": False,
+            "problems": [f"unknown rule {rule!r}"], "text": "Check failed: no rule for this card."}
+
+
+# ---------------------------------------------------------------------------
+# explain(): one card's X-Ray from its stored evidence
+# ---------------------------------------------------------------------------
+
+def _card_payload(con: sqlite3.Connection, owner_type: str, owner_id: str) -> tuple[str | None, dict | None]:
+    if owner_type != "insight":
+        return None, None
+    found = con.execute("SELECT kind, payload_json FROM insights WHERE id = ?", (owner_id,)).fetchone()
+    if found is None:
+        return None, None
+    return found[0], json.loads(found[1])
+
+
+def card_rule(kind: str | None, payload: dict) -> tuple[str | None, object, dict]:
+    """(rule, shown value, scope) for a saved card or award payload."""
+    if "rule" in payload:                                   # ticket 15 metric cards
+        return payload["rule"], payload.get("headline"), payload.get("scope") or {}
+    if kind == "award" or "metric" in payload:              # ticket 12 awards
+        scope = {payload.get("winner_kind", "merchant"): payload.get("winner")}
+        return AWARD_METRIC_RULES.get(payload.get("metric")), payload.get("value"), scope
+    return None, None, {}
+
+
+def _period_problems(payload: dict, groups: dict) -> list[str]:
+    """Every included row is dated in its card's month (previous_period rows in the month before)."""
+    out = []
+    for reason, rows in groups.items():
+        month = payload.get("prev_month") if reason == "previous_period" else payload.get("month")
+        if not month:
+            continue
+        start, end = overview.month_period(month)
+        out += [f"{r.id} is dated outside {month}" for r in rows
+                if not start.isoformat() <= r.posted_date < end.isoformat()]
+    return out
+
+
+def _group_label(reason: str | None, payload: dict) -> str:
+    month = payload.get("month")
+    prev = payload.get("prev_month")
+    return REASON_LABELS.get(reason, str(reason)).format(
+        category=(payload.get("scope") or {}).get("category", ""),
+        label=overview.month_label(month) if month else "",
+        prev_label=overview.month_label(prev) if prev else "")
+
+
+def explain(con: sqlite3.Connection, owner_type: str, owner_id: str) -> dict:
+    """Everything a card's "Show sources" expander shows, rebuilt from stored evidence.
+
+    states:
+      "ready"   the rule's check passes and the data is unchanged: show the headline + rows
+      "hidden"  mismatch / stale / missing evidence / unknown rule: no headline, rows still
+                listed (so the user can see why), check text says it failed
+    Never raises for a bad card: a broken card is hidden and logged, the page carries on.
+    """
+    if owner_type not in OWNER_TYPES:
+        raise ValueError(f"unknown owner_type {owner_type!r}; expected one of {OWNER_TYPES}")
+    kind, payload = _card_payload(con, owner_type, owner_id)
+    payload = payload or {}
+    rows = con.execute(XRAY_SQL, (owner_type, owner_id)).fetchall()
+    included = [r for r in rows if r["role"] == "included"]
+    excluded = [r for r in rows if r["role"] == "excluded"]
+
+    groups: dict = {}
+    for r in included:
+        groups.setdefault(r["reason"], []).append(_ledger(r))
+    groups = dict(sorted(groups.items(), key=lambda kv: GROUP_ORDER.index(kv[0])
+                         if kv[0] in GROUP_ORDER else len(GROUP_ORDER)))
+    rule, shown, scope = card_rule(kind, payload)
+    unit = "visit" if payload.get("metric") == "visit_count" else "purchase"
+
+    out = {
+        "state": None, "reason": None, "hidden_text": None,
+        "owner_type": owner_type, "owner_id": owner_id, "kind": kind,
+        "title": payload.get("title", ""), "headline_text": payload.get("headline_text")
+        or payload.get("value_text", ""), "sentence": payload.get("sentence", ""),
+        "month": payload.get("month"), "period_label":
+            overview.month_label(payload["month"]) if payload.get("month") else "",
+        "coverage": "full" if payload else None,     # cards and awards are only made for full months
+        "metric": {"rule": rule, "definition": RULE_DEFINITIONS.get(rule, ""), "shown": shown},
+        "groups": [{"reason": reason, "label": _group_label(reason, payload),
+                    "rows": [_row("spending", r) for r in included if r["reason"] == reason],
+                    "total_cents": spending_cents(members),
+                    "total_text": overview.money_text(spending_cents(members))}
+                   for reason, members in groups.items()],
+        "included_ids": sorted({r["id"] for r in included}),
+        "excluded": [_plain(_excluded_row(r, r["reason"] or r["kind"])) for r in excluded],
+        "corrections": sorted({r["id"] for r in rows if r["has_correction"]}),
+        "check": None, "stale": False,
+    }
+    out["excluded_text"] = excluded_summary(out["excluded"])
+
+    if not payload:
+        out.update(state="hidden", reason="missing", hidden_text=MISSING_TEXT)
+    elif not included:
+        out.update(state="hidden", reason="missing", hidden_text=MISSING_TEXT)
+    else:
+        check = reconcile(rule, groups, shown, scope, unit)
+        dates = _period_problems(payload, groups)
+        if dates:
+            check = {**check, "matches": False, "problems": check["problems"] + dates,
+                     "text": "Check failed: these rows don't prove the card's number."}
+        out["check"] = check
+        stale = bool(payload.get("data_version")) and payload["data_version"] != data_version(con)
+        out["stale"] = stale
+        if not check["matches"]:
+            out.update(state="hidden", reason="mismatch", hidden_text=HIDDEN_TEXT)
+        elif stale:
+            out.update(state="hidden", reason="stale", hidden_text=STALE_TEXT)
+        else:
+            out["state"] = "ready"
+    if out["state"] == "hidden":
+        _log_hidden(out)
+    return out
+
+
+def _plain(row: dict) -> dict:
+    """Words, never codes: an unknown reason code becomes a generic sentence (and is logged)."""
+    if row["reason"] not in REASON_TEXT:
+        log.warning("xray_unknown_reason code=%s", row["reason"])
+        row = {**row, "reason_text": "not counted for this card"}
+    return row
+
+
+def _log_hidden(x: dict) -> None:
+    """One line per hidden card: ids, rule and totals only. Never merchants, descriptions or rows."""
+    check = x.get("check") or {}
+    log.warning("%s owner=%s rule=%s reason=%s recomputed=%s shown=%s", ERROR_CARD_HIDDEN,
+                x["owner_id"], x["metric"]["rule"], x["reason"], check.get("recomputed"),
+                x["metric"]["shown"])
+
+
+def check_rows(rule: str, rows: list[LedgerRow], shown, scope: dict | None = None) -> dict:
+    """The same rules for an in-memory result that isn't saved (What If, Guess the Damage).
+
+        check_rows("count", [T1, T2], 2)     -> "Check: 2 purchases OK"
+        check_rows("money", [T1..T4], 3700)  -> "Check: these rows add up to $37.00 OK"
+    """
+    return reconcile(rule, {None: list(rows)}, shown, scope)
+
+
+def card_table(group: dict) -> list[dict[str, Any]]:
+    """Rows for st.dataframe: Date | Merchant | Category | Amount (spending terms) | Note."""
+    return [{"Date": r["date"], "Merchant": r["merchant"], "Category": r["category_text"],
+             "Amount": r["display_text"], "Note": "refund" if r["type"] == "refund" else "",
+             "Transaction": r["id"]} for r in group["rows"]]
+
+
+def card_excluded_lines(x: dict) -> list[str]:
+    """Plain sentences for the left-out rows: 'Oct 25 Transfer to Savings: transfer between your accounts'."""
+    return [f"{r['date']} {r['merchant']} ({r['amount_text']}): {r['reason_text']}" for r in x["excluded"]]

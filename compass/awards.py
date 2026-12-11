@@ -14,6 +14,7 @@
 #              compass/evidence.py   -> coverage_for, data_version, canonical_json (ticket 3)
 #              compass/db.py         -> the insights and evidence tables (ticket 2)
 #   Used by:   app.py -> show_awards (award cards under the overview)
+#              ticket 15: award_from_payload(); app.py now shows SAVED awards with an X-Ray
 #   Unblocks:  ticket 13 (award golden tests in the Wrapped suite), ticket 15 (X-Ray on award
 #              cards), Gate 5 scenario/award bug fixes (CMP-1126-D2-04).
 #
@@ -377,6 +378,16 @@ def source_rows(award: Award, rows: Sequence[LedgerRow]) -> list[dict]:
         out.append({"Date": r.posted_date, "Merchant": r.merchant, "Category": r.category,
                     "Type": kind_of(r), "Amount": format_cents(r.amount_cents), "ID": r.id})
     return out
+
+
+def award_from_payload(payload: dict) -> Award:
+    """A saved award payload back into an Award (ticket 15: the X-Ray shows saved awards).
+
+        {"name": "Most Loyal", "winner": "Starbucks", ..., "evidence_ids": ["T1", "T2"]}
+            -> Award("Most Loyal", "Starbucks", "merchant", "visit_count", 2, ("T1", "T2"))
+    """
+    return Award(payload["name"], payload["winner"], payload["winner_kind"], payload["metric"],
+                 payload["value"], tuple(payload["evidence_ids"]))
 
 
 def card_payload(award: Award, run: AwardRun, position: int, version: str) -> dict:

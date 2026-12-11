@@ -14,7 +14,7 @@ if sys.version_info < (3, 11):
 
 import streamlit as st
 
-from compass import analytics, awards, chat_safety, classification, db, importer, ollama, overview, questions, scenarios, xray
+from compass import analytics, awards, chat_safety, classification, db, importer, ollama, overview, questions, scenarios, wrapped, xray
 from compass.contracts import Transaction, TransactionType, format_money, parse_amount_cents
 from compass.mapping import ColumnMapping
 
@@ -154,6 +154,7 @@ def show_overview(connection: sqlite3.Connection) -> None:
     show_xray(connection, data)
     show_what_if(connection, month)
     show_guess(connection, month)
+    show_wrapped_cards(connection, month)
     show_awards(connection, month)
 
 
@@ -201,6 +202,9 @@ def show_what_if(connection: sqlite3.Connection, month: str) -> None:
         st.dataframe([{"Date": by_id[i].posted_date, "Merchant": by_id[i].merchant,
                        "Category": by_id[i].category, "Amount": overview.money_text(-by_id[i].amount_cents),
                        "ID": i} for i in result["evidence_ids"]], hide_index=True)
+        # CMP-1121-D2-01 (ticket 15): the same count rule as the Wrapped cards' X-Ray.
+        st.caption(xray.check_rows("count", [by_id[i] for i in result["evidence_ids"]],
+                                   result["based_on"], {field: entity})["text"])
 
 
 REVEAL_DELAY_SECONDS = 0.03   # 20 frames x 0.03 s = 0.6 s; display timing only, never money
@@ -282,6 +286,10 @@ def show_guess(connection: sqlite3.Connection, month: str) -> None:
                       for i in result["evidence_ids"]], hide_index=True)
         st.caption(f"These rows add up to {overview.money_text(result['actual_cents'])} "
                    "(purchases minus refunds). Transfers, income and unknown rows are not spending.")
+        # CMP-1121-D2-01 (ticket 15): the same money rule as the Wrapped cards' X-Ray.
+        st.caption(xray.check_rows("money", [by_id[i] for i in result["evidence_ids"]],
+                                   result["actual_cents"],
+                                   {"category": category} if category else None)["text"])
     st.button("Play again", key="guess_reset", on_click=_reset_guess)
 
 
@@ -290,26 +298,108 @@ def show_awards(connection: sqlite3.Connection, month: str) -> None:
     by a fixed rule, backed by a named metric, and with its source transactions one click away.
 
     Every winner, number and sentence comes from compass.awards (deterministic, integer cents);
-    this function only displays them. Only a FULL month gets awards. The card is read-only: it
-    never writes to the database (compass.awards.save_awards stores awards when a caller asks).
+    this function only displays them. Only a FULL month gets awards.
+    CMP-1121-D2-01 (ticket 15): the cards are now shown from SAVED awards (saved on first view,
+    like the Wrapped cards), and each "Show sources" is the X-Ray rebuilt from the stored evidence
+    (compass.xray.explain). An award whose sources don't add up, or whose data changed, is hidden.
     Widgets and containers use "awards_*" keys."""
     st.subheader("Money Awards")
     run = awards.awards_for_month(connection, month)
     if run.status != awards.STATUS_OK:
         st.info(awards.not_offered_text(run))
         return
-    if not run.picked:
+    saved = awards.saved_awards(connection, month)
+    if not saved and run.picked:
+        awards.save_awards(connection, run)
+        saved = awards.saved_awards(connection, month)
+    if not saved:
         st.info(awards.no_awards_text(run))
         return
-    columns = st.columns(len(run.picked))
-    for column, award, card in zip(columns, run.picked, awards.cards(run)):
+    columns = st.columns(len(saved))
+    hidden = 0
+    for column, card in zip(columns, saved):
+        result = xray.explain(connection, "insight", card["id"])
         with column.container(border=True, key=f"awards_card_{card['position']}"):
             st.caption(card["title"])
-            st.markdown(f"**{card['winner']}**")
-            st.write(card["sentence"])
-            with st.expander(f"Show sources ({len(card['evidence_ids'])})"):
-                st.dataframe(awards.source_rows(award, run.rows), hide_index=True)
-                st.caption(awards.sources_text(award, run.rows))
+            if result["state"] == "ready":
+                st.markdown(f"**{card['winner']}**")
+                st.write(card["sentence"])
+            else:
+                hidden += 1
+                st.warning(result["hidden_text"])
+            with st.expander(f"Show sources ({len(card['evidence_ids'])})",
+                             key=f"awards_sources_{card['position']}"):
+                render_card_xray(result)
+                if result["state"] == "ready":
+                    st.caption(awards.sources_text(awards.award_from_payload(card),
+                                                   xray_ledger_rows(result)))
+    if hidden and st.button("Regenerate awards", key=f"awards_regenerate_{month}"):
+        awards.save_awards(connection, run)     # run was just built from the current data
+        st.rerun()
+
+
+def xray_ledger_rows(result: dict) -> list[analytics.LedgerRow]:
+    """The X-Ray's included rows as ledger rows (for ticket 12's sources sentence)."""
+    seen: dict[str, analytics.LedgerRow] = {}
+    for group in result["groups"]:
+        for r in group["rows"]:
+            seen.setdefault(r["id"], analytics.LedgerRow(r["id"], r["date"], r["type"], r["category"],
+                                                         r["merchant"], r["amount_cents"]))
+    return list(seen.values())
+
+
+def show_wrapped_cards(connection: sqlite3.Connection, month: str) -> None:
+    """CMP-1121-D2-01 (ticket 15): the six Wrapped metric cards (the Money Awards below are the
+    seventh), each with a "Show sources" X-Ray rebuilt from its STORED evidence.
+
+    Cards are saved the first time a full month is viewed (compass.wrapped.ensure_wrapped_cards);
+    after that they are only read. Every card runs its reconciliation rule on every render: a card
+    whose sources don't add up, or whose data changed since it was made, shows no headline
+    ("These sources don't add up, so this card is hidden") until the user regenerates the cards.
+    All numbers and words come from compass.wrapped / compass.xray; this function only displays.
+    Containers use "wrapped_card_<key>" keys and expanders "wrapped_sources_<key>"."""
+    st.subheader("Wrapped cards")
+    run = wrapped.cards_for_month(connection, month)
+    if run["status"] != "ok":
+        st.info(run["text"])
+        return
+    saved = wrapped.ensure_wrapped_cards(connection, month)
+    hidden = 0
+    for card in saved:
+        result = xray.explain(connection, "insight", card["id"])
+        with st.container(border=True, key=f"wrapped_card_{card['key']}"):
+            st.caption(card["title"])
+            if result["state"] == "ready":
+                st.markdown(f"**{card['headline_text']}**")
+                st.write(card["sentence"])
+            else:
+                hidden += 1
+                st.warning(result["hidden_text"])
+            with st.expander("Show sources", key=f"wrapped_sources_{card['key']}"):
+                render_card_xray(result)
+    for item in run["not_offered"]:
+        st.caption(f"{wrapped.CARD_TITLES[item['key']]}: not shown - "
+                   f"{wrapped.NOT_OFFERED_REASONS[item['reason']]}.")
+    st.session_state["wrapped_hidden_count"] = hidden
+    if hidden and st.button("Regenerate cards", key=f"wrapped_regenerate_{month}"):
+        wrapped.save_wrapped_cards(connection, month)
+        st.rerun()
+
+
+def render_card_xray(result: dict) -> None:
+    """One card's X-Ray: labelled row groups, what was left out (in words), corrections, the check."""
+    st.caption(f"How it's worked out: {result['metric']['definition']}.")
+    for group in result["groups"]:
+        if len(result["groups"]) > 1:
+            st.markdown(f"**{group['label']}** = {group['total_text']}")
+        st.dataframe(xray.card_table(group), hide_index=True)
+    lines = xray.card_excluded_lines(result)
+    st.caption("Left out: " + ("; ".join(lines) if lines else "None"))
+    if result["corrections"]:
+        st.caption("Changed by you: " + ", ".join(result["corrections"]))
+    if result["check"] is not None:
+        st.caption(result["check"]["text"])
+
 
 def show_xray(connection: sqlite3.Connection, data: dict) -> None:
     """CMP-1114-D2-02: Financial X-Ray. Pick any amount on the card and see exactly which

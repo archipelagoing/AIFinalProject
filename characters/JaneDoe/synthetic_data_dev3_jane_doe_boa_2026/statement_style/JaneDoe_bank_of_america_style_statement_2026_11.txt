@@ -1,0 +1,49 @@
+BANK OF AMERICA — FICTIONAL TEST STATEMENT
+Synthetic document; not an official Bank of America statement.
+==============================================================================
+Your checking account
+Account holder: Jane Doe
+Account type: Advantage Banking Checking (fictional label)
+Account number: XXXXXXXX4821 (fictional)
+Statement period: November 1, 2026 – November 30, 2026
+==============================================================================
+ACCOUNT SUMMARY
+Deposits and other additions:  $8,100.00
+ATM/debit card and other debits: -$2,862.58
+Net activity:                  $5,237.42
+Beginning/ending balance:      Not represented in this synthetic fixture
+==============================================================================
+DEPOSITS AND OTHER ADDITIONS
+DATE         DESCRIPTION                                  AMOUNT
+------------------------------------------------------------------------------
+2026-11-01   Northstar Design Payroll                    4050.00
+2026-11-15   Northstar Design Payroll                    4050.00
+==============================================================================
+WITHDRAWALS AND OTHER SUBTRACTIONS
+DATE         DESCRIPTION                                  AMOUNT
+------------------------------------------------------------------------------
+2026-11-03   Oakview Apartments RENT                    -1500.00
+2026-11-04   Circle K Fuel — Hyundai Elantra              -54.56
+2026-11-05   Taco Bell                                    -16.52
+2026-11-07   Circle K Fuel — Hyundai Elantra              -54.56
+2026-11-08   Taco Bell                                     -9.98
+2026-11-10   Uber                                         -20.17
+2026-11-11   Taco Bell                                    -18.10
+2026-11-13   Blue Bottle Coffee                           -12.70
+2026-11-14   Taco Bell                                    -13.20
+2026-11-15   Whole Foods Market                           -83.56
+2026-11-16   Bank of America ATM #001                     -28.14
+2026-11-17   Taco Bell                                    -18.46
+2026-11-18   Target                                       -48.22
+2026-11-19   Duke Energy                                 -131.82
+2026-11-20   Taco Bell                                    -15.02
+2026-11-21   Amazon                                       -94.93
+2026-11-22   Spectrum Internet                            -85.00
+2026-11-23   Taco Bell                                    -12.66
+2026-11-24   Taco Bell                                     -9.19
+2026-11-25   T-Mobile                                     -92.00
+2026-11-26   Circle K Fuel — Hyundai Elantra              -54.56
+2026-11-27   Amazon                                       -39.23
+2026-11-28   Transfer to Savings                         -450.00
+==============================================================================
+Fictional Compass test data. No real bank, customer, account, or routing information.

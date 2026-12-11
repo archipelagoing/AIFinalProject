@@ -1,0 +1,33 @@
+{
+  "benchmark": "model/benchmark_test.jsonl",
+  "conditions": ["base", "prompt_only", "tuned"],
+  "metrics": ["tool_match_rate", "valid_argument_rate", "groundedness_rate", "abstention_rate", "tone", "latency_seconds", "memory", "failure_categories"],
+  "results": {
+    "base": {
+      "tool_match_rate": 0.6,
+      "valid_argument_rate": 0.375,
+      "groundedness_rate": 1.0,
+      "abstention_rate": 0.7375,
+      "mean_latency_seconds": 1.681805
+    },
+    "prompt_only": {
+      "tool_match_rate": 0.4375,
+      "valid_argument_rate": 0.4,
+      "groundedness_rate": 1.0,
+      "abstention_rate": 0.5125,
+      "mean_latency_seconds": 1.507725
+    },
+    "tuned": {
+      "tool_match_rate": 0.6,
+      "valid_argument_rate": 0.375,
+      "groundedness_rate": 1.0,
+      "abstention_rate": 0.7375,
+      "mean_latency_seconds": 1.68741625
+    }
+  },
+  "conclusion": "Prompt-only improved valid-argument rate slightly but reduced tool match and abstention. Tuned matched base on the measured metrics in this run.",
+  "limitations": [
+    "Tone and memory require a separate presentation/context evaluation slice.",
+    "All conditions must use the locked benchmark and identical generation settings."
+  ]
+}

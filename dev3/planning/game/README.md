@@ -1,6 +1,6 @@
 # Compass game planning
 
-This folder presents the Compass delivery plan as a cooperative systems game. It is planning material only. Product requirements remain in [`PRODUCT_SPEC.md`](../../PRODUCT_SPEC.md); the team split and delivery decisions remain in [`TEAM_SPLIT_DRAFT.md`](../TEAM_SPLIT_DRAFT.md).
+This folder presents the Compass delivery plan as a cooperative systems game. It is planning material only. Product requirements remain in [`PRODUCT_SPEC.md`](../../../PRODUCT_SPEC.md); the team split and delivery decisions remain in [`TEAM_SPLIT_DRAFT.md`](../../../planning/TEAM_SPLIT_DRAFT.md).
 
 ## Play it
 

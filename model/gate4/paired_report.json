@@ -1,0 +1,58 @@
+{
+  "benchmark": "model/benchmark_test.jsonl",
+  "cases": 80,
+  "synthetic_data_only": true,
+  "exclusions": 0,
+  "confidence_interval": "95% Wilson interval",
+  "confidence_intervals": {
+    "tool_match_rate_n80": [0.4905, 0.7004],
+    "valid_argument_rate_n40": [0.2422, 0.5297],
+    "groundedness_rate_n80": [0.9542, 1.0],
+    "abstention_rate_n80": [0.6318, 0.8214]
+  },
+  "metric_scope": {
+    "tone": "not measured by this tool-selection benchmark",
+    "memory": "not measured by this tool-selection benchmark",
+    "latency": "reported as mean; no interval saved"
+  },
+  "base": {
+    "tool_match_rate": 0.6,
+    "valid_argument_rate": 0.375,
+    "argument_cases": 40,
+    "groundedness_rate": 1.0,
+    "abstention_rate": 0.7375,
+    "mean_latency_seconds": 1.681805,
+    "possible_numeric_invention_count": 0,
+    "parse_failures": 8,
+    "tool_mismatches": 32,
+    "argument_failures": 25,
+    "clarification_failures": 21
+  },
+  "tuned": {
+    "tool_match_rate": 0.6,
+    "valid_argument_rate": 0.375,
+    "argument_cases": 40,
+    "groundedness_rate": 1.0,
+    "abstention_rate": 0.7375,
+    "mean_latency_seconds": 1.68741625,
+    "possible_numeric_invention_count": 0,
+    "parse_failures": 8,
+    "tool_mismatches": 32,
+    "argument_failures": 25,
+    "clarification_failures": 21
+  },
+  "comparison": {
+    "tool_match_delta": 0.0,
+    "valid_argument_delta": 0.0,
+    "groundedness_delta": 0.0,
+    "abstention_delta": 0.0,
+    "latency_delta_seconds": 0.00561125,
+    "numeric_invention_delta": 0,
+    "conclusion": "No measurable base-versus-tuned improvement on this run; both models require follow-up repair."
+  },
+  "limitations": [
+    "Tone and memory are not represented in this benchmark's aggregate metrics.",
+    "Independent review of split integrity and metric calculations remains pending.",
+    "Malformed JSON is counted as a parse failure rather than repaired or silently discarded."
+  ]
+}

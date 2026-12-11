@@ -45,7 +45,7 @@ Latest Python result:
 - [x] Read `compass/ollama.py`.
 - [x] Read `compass/questions.py`.
 - [x] Read `compass/contracts.py`.
-- [x] Read `planning/developers/1.Dev3_README.md`.
+- [x] Read `dev3/planning/1.Dev3_README.md`.
 - [x] Review the relevant sections of `PRODUCT_SPEC.md`.
 
 ## 2. Make the hardware and model decision

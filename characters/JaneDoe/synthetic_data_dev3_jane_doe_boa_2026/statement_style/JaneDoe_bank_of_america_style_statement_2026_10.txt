@@ -1,0 +1,50 @@
+BANK OF AMERICA — FICTIONAL TEST STATEMENT
+Synthetic document; not an official Bank of America statement.
+==============================================================================
+Your checking account
+Account holder: Jane Doe
+Account type: Advantage Banking Checking (fictional label)
+Account number: XXXXXXXX4821 (fictional)
+Statement period: October 1, 2026 – October 31, 2026
+==============================================================================
+ACCOUNT SUMMARY
+Deposits and other additions:  $8,100.00
+ATM/debit card and other debits: -$3,040.33
+Net activity:                  $5,059.67
+Beginning/ending balance:      Not represented in this synthetic fixture
+==============================================================================
+DEPOSITS AND OTHER ADDITIONS
+DATE         DESCRIPTION                                  AMOUNT
+------------------------------------------------------------------------------
+2026-10-01   Northstar Design Payroll                    4050.00
+2026-10-15   Northstar Design Payroll                    4050.00
+==============================================================================
+WITHDRAWALS AND OTHER SUBTRACTIONS
+DATE         DESCRIPTION                                  AMOUNT
+------------------------------------------------------------------------------
+2026-10-03   Oakview Apartments RENT                    -1500.00
+2026-10-04   Taco Bell                                    -17.69
+2026-10-06   Blue Bottle Coffee                            -5.28
+2026-10-07   Taco Bell                                    -15.24
+2026-10-08   Whole Foods Market                           -47.17
+2026-10-09   Bank of America ATM #001                     -64.32
+2026-10-10   Taco Bell                                    -12.02
+2026-10-11   Target                                       -46.12
+2026-10-12   Duke Energy                                 -126.87
+2026-10-13   Taco Bell                                    -13.64
+2026-10-14   Amazon                                      -117.35
+2026-10-15   Spectrum Internet                            -85.00
+2026-10-16   Taco Bell                                    -18.73
+2026-10-16   Atrium Health Annual Physical Copay          -30.00
+2026-10-17   Taco Bell                                     -9.65
+2026-10-18   T-Mobile                                     -92.00
+2026-10-19   Circle K Fuel — Hyundai Elantra              -54.56
+2026-10-20   Amazon                                      -163.37
+2026-10-21   Transfer to Savings                         -450.00
+2026-10-22   Circle K Fuel — Hyundai Elantra              -54.56
+2026-10-23   Taco Bell                                    -18.34
+2026-10-25   Circle K Fuel — Hyundai Elantra              -54.56
+2026-10-26   Taco Bell                                    -17.58
+2026-10-28   Uber                                         -26.28
+==============================================================================
+Fictional Compass test data. No real bank, customer, account, or routing information.

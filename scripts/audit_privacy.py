@@ -19,6 +19,8 @@ APPROVED_SYNTHETIC_PREFIXES = (
     "scripts/synthetic_data/",
     "scripts/synthetic_data_dev2/",
     "scripts/synthetic_data_dev4/",
+    "characters/JaneDoe/synthetic_data_dev3_jane_doe_boa_oct2026/",
+    "characters/JaneDoe/synthetic_data_dev3_jane_doe_boa_2026/",
 )
 SECRET_PATTERNS = (
     r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----",

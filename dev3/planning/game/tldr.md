@@ -46,7 +46,7 @@
 - Phase 3 safety tests pass: 70 passed. Full Python suite passes: 275 passed.
 - Decision: do not retry invalid tool calls by default; deterministic parsing already knows the supported request and avoids extra latency and unsafe variation.
 - Remaining: confirm with the team whether D3-04 officially means the parser or the Wrapped story specification, attach evidence, commit/push the latest files, and obtain cross-owner review.
-- If D3-04 means Wrapped story specification, choose one of the four options in `todo.md` and create the approved seven-card storyboard.
+- If D3-04 means Wrapped story specification, choose one of the four options in `../../gate1_todo.md` and create the approved seven-card storyboard.
 
 ---------------------
 

@@ -1,0 +1,35 @@
+{
+  "ticket": "CMP-1126-D3-03",
+  "status": "source-audit-complete-runtime-network-test-pending",
+  "runtime": {
+    "browser_storage": "localStorage only",
+    "remote_api_calls_in_app_code": false,
+    "third_party_scripts_fonts_cdns": false,
+    "same_origin_demo_fetch": true,
+    "raw_statement_upload": false,
+    "telemetry_or_analytics": false
+  },
+  "model_download_exception": "The Qwen base model may be downloaded from Hugging Face during setup. After the model and adapter are cached, runtime should be tested with HF_HUB_OFFLINE=1 and network disabled.",
+  "known_local_storage_keys": [
+    "compass:alpha:1",
+    "compass:chat-tone:1",
+    "compass:confessional-context:1",
+    "compass:wrapped-context:1"
+  ],
+  "verified_artifacts": [
+    "docs/README.md",
+    "docs/app.js",
+    "docs/storage.js",
+    "training/artifacts/g3d3_qwen3_1_7b_qlora"
+  ],
+  "pending_runtime_checks": [
+    "Run cached model inference with network disabled.",
+    "Capture outbound connection attempts during model inference and browser use.",
+    "Inspect logs, caches, exports, and temporary files after the offline run."
+  ],
+  "limitations": [
+    "Browser localStorage is not encrypted.",
+    "The hosting provider can observe normal web-request metadata.",
+    "This source audit is not a security audit."
+  ]
+}

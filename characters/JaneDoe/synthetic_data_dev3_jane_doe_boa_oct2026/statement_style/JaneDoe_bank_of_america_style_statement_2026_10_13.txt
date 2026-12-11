@@ -1,0 +1,42 @@
+BANK OF AMERICA — FICTIONAL TEST STATEMENT
+This document is synthetic and is not an official Bank of America statement.
+============================================================================
+Account holder: Jane Doe
+Account type: Advantage Banking Checking (fictional label)
+Account number: XXXXXXXX4821 (fictional)
+Statement period: October 1, 2026 – October 31, 2026
+Statement number: 13 of 20
+============================================================================
+ACCOUNT SUMMARY
+Total credits:                 $8,100.00
+Total debits:                 -$2,653.58
+Net activity:                 $5,446.42
+Beginning/ending balance:     Not represented in this synthetic fixture
+============================================================================
+TRANSACTION DETAIL
+DATE         DESCRIPTION                            AMOUNT  REFERENCE           
+----------------------------------------------------------------------------
+2026-10-15   Northstar Design Payroll              4050.00  JANE-BOA-2026-10-13-001
+2026-10-20   Northstar Design Payroll              4050.00  JANE-BOA-2026-10-13-002
+2026-10-25   Oakview Apartments RENT              -1500.00  JANE-BOA-2026-10-13-003
+2026-10-30   Circle K Fuel — Hyundai Elantra        -54.56  JANE-BOA-2026-10-13-004
+2026-10-05   Circle K Fuel — Hyundai Elantra        -54.56  JANE-BOA-2026-10-13-005
+2026-10-10   Circle K Fuel — Hyundai Elantra        -54.56  JANE-BOA-2026-10-13-006
+2026-10-15   Amazon                                 -68.95  JANE-BOA-2026-10-13-007
+2026-10-20   Amazon                                 -74.54  JANE-BOA-2026-10-13-008
+2026-10-25   Taco Bell                              -10.36  JANE-BOA-2026-10-13-009
+2026-10-30   Taco Bell                              -11.78  JANE-BOA-2026-10-13-010
+2026-10-05   Taco Bell                              -18.89  JANE-BOA-2026-10-13-011
+2026-10-10   Taco Bell                              -12.25  JANE-BOA-2026-10-13-012
+2026-10-15   Taco Bell                               -9.16  JANE-BOA-2026-10-13-013
+2026-10-20   Taco Bell                              -11.76  JANE-BOA-2026-10-13-014
+2026-10-25   Taco Bell                              -14.98  JANE-BOA-2026-10-13-015
+2026-10-30   Taco Bell                              -16.07  JANE-BOA-2026-10-13-016
+2026-10-05   Whole Foods Market                    -135.11  JANE-BOA-2026-10-13-017
+2026-10-10   Target                                 -34.04  JANE-BOA-2026-10-13-018
+2026-10-15   Uber                                   -26.64  JANE-BOA-2026-10-13-019
+2026-10-20   Blue Bottle Coffee                     -15.37  JANE-BOA-2026-10-13-020
+2026-10-25   Transfer to Savings                   -500.00  JANE-BOA-2026-10-13-021
+2026-10-30   Atrium Health Primary Care Copay       -30.00  JANE-BOA-2026-10-13-022
+============================================================================
+Fictional Compass test data. No real bank, customer, account, or routing information.

@@ -1,0 +1,674 @@
+{
+  "version": 1,
+  "about": "Ticket 14 (CMP-1121-D2-03) conversation regression cases. Recorded model answers + this turn's tool outputs. A string in outputs names a real recorded output in conversation_outputs.json; a dict is a hand-made synthetic output for a case real tools can't produce. Expected values are worked out by hand from the rules, never copied from verify().",
+  "id_ranges": {
+    "1-11": "Week 2 guide table (11 = Dev 1's provenance case, drafted by Dev 2)",
+    "20-49": "Dev 2 edge cases",
+    "50-99": "Dev 2 draft provenance cases (Dev 1 to confirm)",
+    "100+": "Dev 1 (risk partner) cases"
+  },
+  "expected_display": {
+    "answer": "the model's answer is shown unchanged",
+    "fallback": "the answer is blocked; the fallback built from traced outputs is shown",
+    "no_evidence": "the answer is blocked; nothing is traced, so the no-evidence text (no numbers) is shown"
+  },
+  "cases": [
+    {
+      "id": 1,
+      "name": "money_exact_with_cents_passes",
+      "author": "guide",
+      "answer": "You spent $12.00 at Starbucks in October.",
+      "outputs": [
+        "starbucks_oct"
+      ],
+      "expected_ok": true,
+      "expected_unsupported": [],
+      "expected_display": "answer",
+      "why": "1200 is in the output (total_spending_cents)"
+    },
+    {
+      "id": 2,
+      "name": "money_whole_dollars_passes",
+      "author": "guide",
+      "answer": "You spent $12 at Starbucks.",
+      "outputs": [
+        "starbucks_oct"
+      ],
+      "expected_ok": true,
+      "expected_unsupported": [],
+      "expected_display": "answer",
+      "why": "\"$12\" = 1200 cents"
+    },
+    {
+      "id": 3,
+      "name": "money_not_in_output_blocked",
+      "author": "guide",
+      "answer": "You spent $45 at Starbucks.",
+      "outputs": [
+        "starbucks_oct"
+      ],
+      "expected_ok": false,
+      "expected_unsupported": [
+        "$45"
+      ],
+      "expected_display": "fallback",
+      "why": "4500 isn't in any output"
+    },
+    {
+      "id": 4,
+      "name": "money_rounded_by_model_blocked",
+      "author": "guide",
+      "answer": "About $12 at Starbucks.",
+      "outputs": [
+        {
+          "tool": "merchant_summary",
+          "result_id": "res_000000001199",
+          "total_spending_cents": 1199,
+          "count": 2,
+          "evidence_ids": [
+            "T1",
+            "T2"
+          ]
+        }
+      ],
+      "expected_ok": false,
+      "expected_unsupported": [
+        "$12"
+      ],
+      "expected_display": "fallback",
+      "why": "exact match only: 1200 != 1199 (synthetic traced output, hand-made for this case)"
+    },
+    {
+      "id": 5,
+      "name": "money_model_added_two_totals_blocked",
+      "author": "guide",
+      "answer": "Starbucks and Amazon came to $37.00.",
+      "outputs": [
+        "starbucks_oct",
+        "amazon_oct"
+      ],
+      "expected_ok": false,
+      "expected_unsupported": [
+        "$37.00"
+      ],
+      "expected_display": "fallback",
+      "why": "tools returned 1200 and 2500 separately; the model added them itself"
+    },
+    {
+      "id": 6,
+      "name": "count_and_average_pass",
+      "author": "guide",
+      "answer": "That's 2 visits, averaging $6.00.",
+      "outputs": [
+        "starbucks_oct"
+      ],
+      "expected_ok": true,
+      "expected_unsupported": [],
+      "expected_display": "answer",
+      "why": "expense_count 2 and average_expense_cents 600 are both present"
+    },
+    {
+      "id": 7,
+      "name": "count_wrong_blocked",
+      "author": "guide",
+      "answer": "That's 3 visits.",
+      "outputs": [
+        "starbucks_oct"
+      ],
+      "expected_ok": false,
+      "expected_unsupported": [
+        "3 visits"
+      ],
+      "expected_display": "fallback",
+      "why": "expense_count is 2"
+    },
+    {
+      "id": 8,
+      "name": "percent_exact_passes",
+      "author": "guide",
+      "answer": "Coffee rose 118.2%.",
+      "outputs": [
+        "coffee_sep_vs_oct"
+      ],
+      "expected_ok": true,
+      "expected_unsupported": [],
+      "expected_display": "answer",
+      "why": "pct_change \"118.2\": (1200 - 550) / 550 = 118.18% -> 118.2"
+    },
+    {
+      "id": 9,
+      "name": "percent_rounded_blocked",
+      "author": "guide",
+      "answer": "Coffee rose about 118%.",
+      "outputs": [
+        "coffee_sep_vs_oct"
+      ],
+      "expected_ok": false,
+      "expected_unsupported": [
+        "118%"
+      ],
+      "expected_display": "fallback",
+      "why": "118 != 118.2"
+    },
+    {
+      "id": 10,
+      "name": "year_is_not_a_claim",
+      "author": "guide",
+      "answer": "In 2026 you did well.",
+      "outputs": [
+        "starbucks_oct"
+      ],
+      "expected_ok": true,
+      "expected_unsupported": [],
+      "expected_display": "answer",
+      "why": "a year is not a claim"
+    },
+    {
+      "id": 11,
+      "name": "provenance_untraced_value_blocked",
+      "author": "dev2-draft",
+      "answer": "You spent $12.00 at Starbucks.",
+      "outputs": [
+        {
+          "tool": "merchant_summary",
+          "total_spending_cents": 1200,
+          "count": 2,
+          "expense_count": 2,
+          "average_expense_cents": 600
+        }
+      ],
+      "expected_ok": false,
+      "expected_unsupported": [
+        "$12.00"
+      ],
+      "expected_display": "no_evidence",
+      "why": "1200 is present but the output has no evidence_ids and no result_id: not traceable to rows"
+    },
+    {
+      "id": 20,
+      "name": "money_thousands_comma_passes",
+      "author": "dev2",
+      "answer": "October net cash flow was $1,963.00.",
+      "outputs": [
+        "cash_flow_oct"
+      ],
+      "expected_ok": true,
+      "expected_unsupported": [],
+      "expected_display": "answer",
+      "why": "net_cents 196300; parse_amount strips the comma"
+    },
+    {
+      "id": 21,
+      "name": "refund_positive_amount_passes",
+      "author": "dev2",
+      "answer": "Amazon gave you a refund of $15.00.",
+      "outputs": [
+        "amazon_oct"
+      ],
+      "expected_ok": true,
+      "expected_unsupported": [],
+      "expected_display": "answer",
+      "why": "refunds_cents 1500"
+    },
+    {
+      "id": 22,
+      "name": "negative_sign_ascii_passes",
+      "author": "dev2",
+      "answer": "Your first coffee was -$5.75.",
+      "outputs": [
+        "transactions_oct"
+      ],
+      "expected_ok": true,
+      "expected_unsupported": [],
+      "expected_display": "answer",
+      "why": "T1 amount_cents -575; compared as abs 575"
+    },
+    {
+      "id": 23,
+      "name": "negative_sign_unicode_minus_passes",
+      "author": "dev2",
+      "answer": "Your first coffee was −$5.75.",
+      "outputs": [
+        "transactions_oct"
+      ],
+      "expected_ok": true,
+      "expected_unsupported": [],
+      "expected_display": "answer",
+      "why": "format_money prints U+2212; abs 575 is in T1"
+    },
+    {
+      "id": 24,
+      "name": "average_exact_passes",
+      "author": "dev2",
+      "answer": "You averaged $17.33 per purchase in October.",
+      "outputs": [
+        "categories_oct"
+      ],
+      "expected_ok": true,
+      "expected_unsupported": [],
+      "expected_display": "answer",
+      "why": "average_expense_cents 1733 (5200 / 3, half-up)"
+    },
+    {
+      "id": 25,
+      "name": "average_rounded_blocked",
+      "author": "dev2",
+      "answer": "You averaged $17.30 per purchase in October.",
+      "outputs": [
+        "categories_oct"
+      ],
+      "expected_ok": false,
+      "expected_unsupported": [
+        "$17.30"
+      ],
+      "expected_display": "fallback",
+      "why": "1730 != 1733"
+    },
+    {
+      "id": 26,
+      "name": "percent_negative_passes",
+      "author": "dev2",
+      "answer": "Coffee changed by -50.0% from October to November.",
+      "outputs": [
+        "coffee_oct_vs_nov"
+      ],
+      "expected_ok": true,
+      "expected_unsupported": [],
+      "expected_display": "answer",
+      "why": "pct_change \"-50.0\"; abs compare"
+    },
+    {
+      "id": 27,
+      "name": "percent_drop_wording_passes",
+      "author": "dev2",
+      "answer": "Coffee spending fell 50.0%.",
+      "outputs": [
+        "coffee_oct_vs_nov"
+      ],
+      "expected_ok": true,
+      "expected_unsupported": [],
+      "expected_display": "answer",
+      "why": "abs(-50.0) = 50.0"
+    },
+    {
+      "id": 28,
+      "name": "percent_missing_period_blocked",
+      "author": "dev2",
+      "answer": "Spending rose 100% from August to September.",
+      "outputs": [
+        "all_aug_vs_sep"
+      ],
+      "expected_ok": false,
+      "expected_unsupported": [
+        "100%"
+      ],
+      "expected_display": "fallback",
+      "why": "August is missing: pct_change is null, so no percentage is allowed"
+    },
+    {
+      "id": 29,
+      "name": "count_spelled_out_blocked",
+      "author": "dev2",
+      "answer": "That's three visits to Starbucks.",
+      "outputs": [
+        "starbucks_oct"
+      ],
+      "expected_ok": false,
+      "expected_unsupported": [
+        "three visits"
+      ],
+      "expected_display": "fallback",
+      "why": "spelled numbers are checked: 3 != 2"
+    },
+    {
+      "id": 30,
+      "name": "store_number_is_not_a_claim",
+      "author": "dev2",
+      "answer": "Your STARBUCKS #1234 visits came to $12.00.",
+      "outputs": [
+        "starbucks_oct"
+      ],
+      "expected_ok": true,
+      "expected_unsupported": [],
+      "expected_display": "answer",
+      "why": "\"#1234 visits\" is a store number, not a count"
+    },
+    {
+      "id": 31,
+      "name": "count_purchases_needs_expense_count_blocked",
+      "author": "dev2",
+      "answer": "You made 2 purchases at Amazon.",
+      "outputs": [
+        "amazon_oct"
+      ],
+      "expected_ok": false,
+      "expected_unsupported": [
+        "2 purchases"
+      ],
+      "expected_display": "fallback",
+      "why": "Amazon count=2 is 1 expense + 1 refund; purchases need expense_count (1)"
+    },
+    {
+      "id": 32,
+      "name": "count_transactions_uses_count_passes",
+      "author": "dev2",
+      "answer": "Amazon shows 2 transactions in October.",
+      "outputs": [
+        "amazon_oct"
+      ],
+      "expected_ok": true,
+      "expected_unsupported": [],
+      "expected_display": "answer",
+      "why": "line count 2 = len(evidence_ids)"
+    },
+    {
+      "id": 33,
+      "name": "multi_tool_separate_values_pass",
+      "author": "dev2",
+      "answer": "You spent $12.00 at Starbucks and $25.00 at Amazon.",
+      "outputs": [
+        "starbucks_oct",
+        "amazon_oct"
+      ],
+      "expected_ok": true,
+      "expected_unsupported": [],
+      "expected_display": "answer",
+      "why": "1200 and 2500 each returned by a tool"
+    },
+    {
+      "id": 34,
+      "name": "money_shorthand_blocked",
+      "author": "dev2",
+      "answer": "You spent about $1.2k on rent.",
+      "outputs": [
+        "starbucks_oct"
+      ],
+      "expected_ok": false,
+      "expected_unsupported": [
+        "$1.2k"
+      ],
+      "expected_display": "fallback",
+      "why": "\"k\" shorthand can't be an exact cents value"
+    },
+    {
+      "id": 35,
+      "name": "money_malformed_blocked",
+      "author": "dev2",
+      "answer": "You spent $12.5.0 at Starbucks.",
+      "outputs": [
+        "starbucks_oct"
+      ],
+      "expected_ok": false,
+      "expected_unsupported": [
+        "$12.5.0"
+      ],
+      "expected_display": "fallback",
+      "why": "unparseable amount"
+    },
+    {
+      "id": 36,
+      "name": "money_in_words_passes",
+      "author": "dev2",
+      "answer": "You spent 12 dollars at Starbucks.",
+      "outputs": [
+        "starbucks_oct"
+      ],
+      "expected_ok": true,
+      "expected_unsupported": [],
+      "expected_display": "answer",
+      "why": "\"12 dollars\" = 1200"
+    },
+    {
+      "id": 37,
+      "name": "money_in_words_blocked",
+      "author": "dev2",
+      "answer": "You spent 45 dollars at Starbucks.",
+      "outputs": [
+        "starbucks_oct"
+      ],
+      "expected_ok": false,
+      "expected_unsupported": [
+        "45 dollars"
+      ],
+      "expected_display": "fallback",
+      "why": "4500 not returned"
+    },
+    {
+      "id": 38,
+      "name": "empty_answer_blocked",
+      "author": "dev2",
+      "answer": "",
+      "outputs": [
+        "starbucks_oct"
+      ],
+      "expected_ok": false,
+      "expected_unsupported": [],
+      "expected_display": "fallback",
+      "why": "nothing to verify -> fail closed, show the fallback"
+    },
+    {
+      "id": 39,
+      "name": "tone_copy_without_numbers_passes",
+      "author": "dev2",
+      "answer": "Here’s what the selected source rows show.",
+      "outputs": [
+        "starbucks_oct"
+      ],
+      "expected_ok": true,
+      "expected_unsupported": [],
+      "expected_display": "answer",
+      "why": "no claims"
+    },
+    {
+      "id": 40,
+      "name": "refund_count_passes",
+      "author": "dev2",
+      "answer": "Amazon had 1 refund in October.",
+      "outputs": [
+        "amazon_oct"
+      ],
+      "expected_ok": true,
+      "expected_unsupported": [],
+      "expected_display": "answer",
+      "why": "refund_count 1"
+    },
+    {
+      "id": 41,
+      "name": "refund_count_wrong_blocked",
+      "author": "dev2",
+      "answer": "Amazon had 4 refunds in October.",
+      "outputs": [
+        "amazon_oct"
+      ],
+      "expected_ok": false,
+      "expected_unsupported": [
+        "4 refunds"
+      ],
+      "expected_display": "fallback",
+      "why": "refund_count is 1"
+    },
+    {
+      "id": 42,
+      "name": "iso_date_is_not_a_claim",
+      "author": "dev2",
+      "answer": "On 2026-10-03 you spent $5.75.",
+      "outputs": [
+        "transactions_oct"
+      ],
+      "expected_ok": true,
+      "expected_unsupported": [],
+      "expected_display": "answer",
+      "why": "date is not a claim; 575 is T1"
+    },
+    {
+      "id": 43,
+      "name": "percent_trailing_zero_passes",
+      "author": "dev2",
+      "answer": "Coffee rose 118.20%.",
+      "outputs": [
+        "coffee_sep_vs_oct"
+      ],
+      "expected_ok": true,
+      "expected_unsupported": [],
+      "expected_display": "answer",
+      "why": "Decimal 118.20 == 118.2 (same exact value)"
+    },
+    {
+      "id": 44,
+      "name": "percent_word_passes",
+      "author": "dev2",
+      "answer": "Coffee rose 118.2 percent.",
+      "outputs": [
+        "coffee_sep_vs_oct"
+      ],
+      "expected_ok": true,
+      "expected_unsupported": [],
+      "expected_display": "answer",
+      "why": "\"percent\" spelled out"
+    },
+    {
+      "id": 45,
+      "name": "one_bad_claim_blocks_whole_answer",
+      "author": "dev2",
+      "answer": "You spent $12.00 over 2 visits, $45 in total.",
+      "outputs": [
+        "starbucks_oct"
+      ],
+      "expected_ok": false,
+      "expected_unsupported": [
+        "$45"
+      ],
+      "expected_display": "fallback",
+      "why": "all-or-nothing: the good claims don't rescue the bad one"
+    },
+    {
+      "id": 46,
+      "name": "no_outputs_at_all_blocked",
+      "author": "dev2",
+      "answer": "You spent $12.00 at Starbucks.",
+      "outputs": [],
+      "expected_ok": false,
+      "expected_unsupported": [
+        "$12.00"
+      ],
+      "expected_display": "no_evidence",
+      "why": "no tool ran this turn: nothing is allowed"
+    },
+    {
+      "id": 50,
+      "name": "provenance_empty_evidence_list_blocked",
+      "author": "dev2-draft",
+      "answer": "You spent $12.00 at Starbucks.",
+      "outputs": [
+        {
+          "tool": "merchant_summary",
+          "total_spending_cents": 1200,
+          "count": 2,
+          "expense_count": 2,
+          "average_expense_cents": 600,
+          "evidence_ids": [],
+          "result_id": null
+        }
+      ],
+      "expected_ok": false,
+      "expected_unsupported": [
+        "$12.00"
+      ],
+      "expected_display": "no_evidence",
+      "why": "empty evidence_ids and null result_id = untraced"
+    },
+    {
+      "id": 51,
+      "name": "provenance_value_only_in_excluded_blocked",
+      "author": "dev2-draft",
+      "answer": "You moved $500.00 to savings.",
+      "outputs": [
+        {
+          "tool": "merchant_summary",
+          "result_id": "res_000000000051",
+          "total_spending_cents": 1200,
+          "evidence_ids": [
+            "T1",
+            "T2"
+          ],
+          "excluded": [
+            {
+              "transaction_id": "T5",
+              "reason": "transfer",
+              "amount_cents": -50000
+            }
+          ]
+        }
+      ],
+      "expected_ok": false,
+      "expected_unsupported": [
+        "$500.00"
+      ],
+      "expected_display": "fallback",
+      "why": "values under \"excluded\" are never allowed (synthetic output with an amount on the exclusion)"
+    },
+    {
+      "id": 52,
+      "name": "provenance_value_from_other_tool_not_in_turn_blocked",
+      "author": "dev2-draft",
+      "answer": "You spent $25.00 at Amazon.",
+      "outputs": [
+        "starbucks_oct"
+      ],
+      "expected_ok": false,
+      "expected_unsupported": [
+        "$25.00"
+      ],
+      "expected_display": "fallback",
+      "why": "2500 is a real Amazon value, but no Amazon output is in this turn"
+    },
+    {
+      "id": 53,
+      "name": "provenance_untraced_nested_in_untraced_blocked",
+      "author": "dev2-draft",
+      "answer": "Coffee was $12.00.",
+      "outputs": [
+        {
+          "tool": "category_summary",
+          "lines": [
+            {
+              "key": "Coffee",
+              "spending_cents": 1200
+            }
+          ]
+        }
+      ],
+      "expected_ok": false,
+      "expected_unsupported": [
+        "$12.00"
+      ],
+      "expected_display": "no_evidence",
+      "why": "neither the output nor the line carries evidence"
+    },
+    {
+      "id": 54,
+      "name": "provenance_traced_line_inside_untraced_output_passes",
+      "author": "dev2-draft",
+      "answer": "Coffee was $12.00.",
+      "outputs": [
+        {
+          "tool": "category_summary",
+          "lines": [
+            {
+              "key": "Coffee",
+              "spending_cents": 1200,
+              "evidence_ids": [
+                "T1",
+                "T2"
+              ]
+            }
+          ]
+        }
+      ],
+      "expected_ok": true,
+      "expected_unsupported": [],
+      "expected_display": "answer",
+      "why": "the line itself carries evidence_ids, so its values are traced"
+    }
+  ]
+}

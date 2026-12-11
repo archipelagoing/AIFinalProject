@@ -9,6 +9,12 @@
 #   Change for CMP-1112-D2-03 (ticket 4): compass/spending.py added to MONEY_FILES.
 #   Change for CMP-1112-D2-05 (ticket 5): compass/overview.py added to MONEY_FILES.
 #   Change for CMP-1114-D2-01 (ticket 6): compass/periods.py added to MONEY_FILES.
+#   Change for CMP-1119-D2-01 (ticket 9): compass/insights.py added to MONEY_FILES.
+#   Change for CMP-1119-D2-03 (ticket 10): compass/scenarios.py added to MONEY_FILES.
+#   Change for CMP-1119-D2-04 (ticket 12): compass/awards.py added to MONEY_FILES.
+#   Change for CMP-1119-D2-05 (ticket 13): compass/wrapped.py added to MONEY_FILES.
+#   Change for CMP-1121-D2-03 (ticket 14): compass/claims.py added to MONEY_FILES.
+#   Change for CMP-1121-D2-02 (ticket 16): compass/trends.py added to MONEY_FILES.
 #   Nothing else in ticket 1's guard is changed, so ticket 1's tests behave exactly as before.
 #   Why the new files belong here: tool_contracts.py defines every money field the model sees,
 #   and evidence.py sums amounts for explain_total - a float in either would break
@@ -36,8 +42,15 @@ MONEY_FILES = [
     "compass/overview.py",         # ticket 5: the overview card's data and its formatting
     "compass/periods.py",          # ticket 6: deltas, percent change and period rules
     "compass/xray.py",             # ticket 7: X-Ray breakdown, reconciliation and display amounts
+
     "compass/ui_contracts.py",     # ticket 8: models for every UI-facing money field
     "compass/record_contracts.py", # ticket 8: records the contract fixtures (cents only)
+    "compass/insights.py",         # ticket 9: insight scores, overlaps and card amounts (Decimal only)
+    "compass/scenarios.py",        # ticket 10: What If averages and k * average * weeks (rent scenario too)
+    "compass/awards.py",           # ticket 12: award metrics (cents, counts) and overlap shares (Decimal)
+    "compass/wrapped.py",          # ticket 13: Wrapped metrics (MoM, shares, streak, ranking, refunds, chart scale)
+    "compass/claims.py",           # ticket 14: claim verifier (cents / Decimal percents, exact match only)
+    "compass/trends.py",           # ticket 16: monthly series, MoM slope (Decimal half-up), cumulative line, chart data
 ]
 # Each path is checked by test_no_floats_in_money_code below (one test per file).
 

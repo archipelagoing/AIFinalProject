@@ -1,0 +1,96 @@
+{
+  "ticket": "CMP-1119-D2-03",
+  "description": "What If? golden cases on synthetic_oct.json, October 2026 [2026-10-01, 2026-11-01). Worked out by hand: change_cents = k * average_cents * weeks. Rows 1-5 are the Week 2 guide's table; the rest are edge cases. Reviewers can check these without reading code.",
+  "fixture": "synthetic_oct.json",
+  "period": {"start": "2026-10-01", "end": "2026-11-01"},
+  "cases": [
+    {
+      "name": "guide_1_starbucks_k2_w4",
+      "input": {"entity_field": "merchant", "entity": "Starbucks", "k": 2, "weeks": 4},
+      "expected": {"status": "ok", "average_cents": 600, "based_on": 2, "gross_cents": 1200,
+                   "change_cents": 4800, "evidence_ids": ["T1", "T2"],
+                   "label": "You'd save", "amount_text": "$48.00"},
+      "why": "(575 + 625) / 2 = 600; 2 x 600 x 4 = 4800"
+    },
+    {
+      "name": "guide_2_starbucks_k0_w4",
+      "input": {"entity_field": "merchant", "entity": "Starbucks", "k": 0, "weeks": 4},
+      "expected": {"status": "ok", "average_cents": 600, "based_on": 2, "gross_cents": 1200,
+                   "change_cents": 0, "evidence_ids": ["T1", "T2"],
+                   "label": "You'd save", "amount_text": "$0.00"},
+      "why": "0 x 600 x 4 = 0, shown as $0.00, never -$0.00"
+    },
+    {
+      "name": "guide_3_starbucks_kminus1_w2",
+      "input": {"entity_field": "merchant", "entity": "Starbucks", "k": -1, "weeks": 2},
+      "expected": {"status": "ok", "average_cents": 600, "based_on": 2, "gross_cents": 1200,
+                   "change_cents": -1200, "evidence_ids": ["T1", "T2"],
+                   "label": "You'd spend extra", "amount_text": "$12.00"},
+      "why": "-1 x 600 x 2 = -1200 (negative k = more purchases)"
+    },
+    {
+      "name": "guide_4_trader_joes_no_october_purchases",
+      "input": {"entity_field": "merchant", "entity": "Trader Joe's", "k": 2, "weeks": 4},
+      "expected": {"status": "no_data"},
+      "why": "No Trader Joe's rows in October: a fact, not an error, and never a guessed average"
+    },
+    {
+      "name": "extra_amazon_refund_not_in_average",
+      "input": {"entity_field": "merchant", "entity": "Amazon", "k": 1, "weeks": 4},
+      "expected": {"status": "ok", "average_cents": 4000, "based_on": 1, "gross_cents": 4000,
+                   "change_cents": 16000, "evidence_ids": ["T3"],
+                   "label": "You'd save", "amount_text": "$160.00"},
+      "why": "T4 (+$15.00 refund) is excluded: the average is gross purchases only"
+    },
+    {
+      "name": "extra_coffee_category_excludes_november",
+      "input": {"entity_field": "category", "entity": "Coffee", "k": 2, "weeks": 4},
+      "expected": {"status": "ok", "average_cents": 600, "based_on": 2, "gross_cents": 1200,
+                   "change_cents": 4800, "evidence_ids": ["T1", "T2"],
+                   "label": "You'd save", "amount_text": "$48.00"},
+      "why": "T7 (Nov 4) is outside [Oct 1, Nov 1)"
+    },
+    {
+      "name": "extra_shopping_category_max_inputs",
+      "input": {"entity_field": "category", "entity": "Shopping", "k": 50, "weeks": 52},
+      "expected": {"status": "ok", "average_cents": 4000, "based_on": 1, "gross_cents": 4000,
+                   "change_cents": 10400000, "evidence_ids": ["T3"],
+                   "label": "You'd save", "amount_text": "$104,000.00"},
+      "why": "Upper limits are allowed: 50 x 4000 x 52 = 10,400,000 cents"
+    },
+    {
+      "name": "extra_transfer_is_not_a_purchase",
+      "input": {"entity_field": "merchant", "entity": "Transfer to Savings", "k": 1, "weeks": 1},
+      "expected": {"status": "no_data"},
+      "why": "Transfers are moving your own money, not spending"
+    },
+    {
+      "name": "extra_income_category_is_not_a_purchase",
+      "input": {"entity_field": "category", "entity": "Income", "k": 1, "weeks": 1},
+      "expected": {"status": "no_data"},
+      "why": "Income is never averaged as a purchase"
+    }
+  ],
+  "invalid": [
+    {"name": "guide_5_k_fraction", "input": {"entity_field": "merchant", "entity": "Starbucks", "k": 2.5, "weeks": 4},
+     "error": "k must be a whole number from -50 to 50"},
+    {"name": "guide_5_k_too_big", "input": {"entity_field": "merchant", "entity": "Starbucks", "k": 99, "weeks": 4},
+     "error": "k must be a whole number from -50 to 50"},
+    {"name": "k_too_small", "input": {"entity_field": "merchant", "entity": "Starbucks", "k": -51, "weeks": 4},
+     "error": "k must be a whole number from -50 to 50"},
+    {"name": "k_text", "input": {"entity_field": "merchant", "entity": "Starbucks", "k": "2", "weeks": 4},
+     "error": "k must be a whole number from -50 to 50"},
+    {"name": "k_bool", "input": {"entity_field": "merchant", "entity": "Starbucks", "k": true, "weeks": 4},
+     "error": "k must be a whole number from -50 to 50"},
+    {"name": "weeks_zero", "input": {"entity_field": "merchant", "entity": "Starbucks", "k": 2, "weeks": 0},
+     "error": "weeks must be a whole number from 1 to 52"},
+    {"name": "weeks_too_big", "input": {"entity_field": "merchant", "entity": "Starbucks", "k": 2, "weeks": 53},
+     "error": "weeks must be a whole number from 1 to 52"},
+    {"name": "weeks_fraction", "input": {"entity_field": "merchant", "entity": "Starbucks", "k": 2, "weeks": 4.0},
+     "error": "weeks must be a whole number from 1 to 52"},
+    {"name": "bad_entity_field", "input": {"entity_field": "description", "entity": "Starbucks", "k": 2, "weeks": 4},
+     "error": "entity_field must be 'merchant' or 'category'"},
+    {"name": "empty_entity", "input": {"entity_field": "merchant", "entity": "  ", "k": 2, "weeks": 4},
+     "error": "entity must be a non-empty name"}
+  ]
+}

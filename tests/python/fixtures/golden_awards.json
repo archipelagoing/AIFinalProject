@@ -1,0 +1,158 @@
+{
+  "description": "Golden values for CMP-1119-D2-04 (ticket 12): Money Awards. Worked out by hand from synthetic_oct.json (T1-T7) and synthetic_sep.json (S1-S4), plus small custom row sets for tie-breaks and eligibility. Not real bank data.",
+  "_notes": {
+    "why_this_block": "JSON can't hold comments, so explanations live here. The tests ignore this block.",
+    "amounts": "Whole cents, signed bank-style in rows (-575 = $5.75 spent). Award values are always non-negative: cents, or a count for visit_count.",
+    "order": "Awards are tried in this order: Most Loyal, Big Ticket, Refund Hero, Category King.",
+    "overlap": "Jaccard |A n B| / |A u B| (ticket 9). 0.5 or more = skipped. Category King {T3,T4} vs Big Ticket {T3} = 1/2.",
+    "rows": "Custom row sets use [id, posted_date, kind, category, merchant, amount_cents]."
+  },
+  "months": [
+    {
+      "name": "october",
+      "month": "2026-10",
+      "seed_september": false,
+      "status": "ok",
+      "picked": [
+        {"name": "Most Loyal", "winner": "Starbucks", "winner_kind": "merchant", "metric": "visit_count", "value": 2,
+         "evidence_ids": ["T1", "T2"], "value_text": "2 visits", "sentence": "2 visits in October 2026"},
+        {"name": "Big Ticket", "winner": "Amazon", "winner_kind": "merchant", "metric": "largest_expense_cents", "value": 4000,
+         "evidence_ids": ["T3"], "value_text": "$40.00", "sentence": "$40.00 on Oct 15, 2026"}
+      ],
+      "skipped": [
+        {"name": "Refund Hero", "winner": "Amazon", "value": 1500, "evidence_ids": ["T4"],
+         "reason": "Amazon already has an award"},
+        {"name": "Category King", "winner": "Shopping", "value": 2500, "evidence_ids": ["T3", "T4"],
+         "reason": "50% evidence overlap with Big Ticket"}
+      ],
+      "not_eligible": []
+    },
+    {
+      "name": "september",
+      "month": "2026-09",
+      "seed_september": true,
+      "status": "ok",
+      "picked": [
+        {"name": "Big Ticket", "winner": "Trader Joe's", "winner_kind": "merchant", "metric": "largest_expense_cents", "value": 6000,
+         "evidence_ids": ["S3"], "value_text": "$60.00", "sentence": "$60.00 on Sep 20, 2026"}
+      ],
+      "skipped": [
+        {"name": "Category King", "winner": "Groceries", "value": 6000, "evidence_ids": ["S3"],
+         "reason": "100% evidence overlap with Big Ticket"}
+      ],
+      "not_eligible": ["Most Loyal", "Refund Hero"]
+    },
+    {
+      "name": "october_with_september_seeded",
+      "month": "2026-10",
+      "seed_september": true,
+      "status": "ok",
+      "picked": [
+        {"name": "Most Loyal", "winner": "Starbucks", "winner_kind": "merchant", "metric": "visit_count", "value": 2,
+         "evidence_ids": ["T1", "T2"], "value_text": "2 visits", "sentence": "2 visits in October 2026"},
+        {"name": "Big Ticket", "winner": "Amazon", "winner_kind": "merchant", "metric": "largest_expense_cents", "value": 4000,
+         "evidence_ids": ["T3"], "value_text": "$40.00", "sentence": "$40.00 on Oct 15, 2026"}
+      ],
+      "skipped": [
+        {"name": "Refund Hero", "winner": "Amazon", "value": 1500, "evidence_ids": ["T4"],
+         "reason": "Amazon already has an award"},
+        {"name": "Category King", "winner": "Shopping", "value": 2500, "evidence_ids": ["T3", "T4"],
+         "reason": "50% evidence overlap with Big Ticket"}
+      ],
+      "not_eligible": []
+    },
+    {"name": "november_partial", "month": "2026-11", "seed_september": false,
+     "status": "not_offered", "reason": "partial_month"},
+    {"name": "march_missing", "month": "2026-03", "seed_september": false,
+     "status": "not_offered", "reason": "no_data"}
+  ],
+  "tie_breaks": [
+    {
+      "name": "most_loyal_equal_visits_higher_gross_spend_wins",
+      "award": "Most Loyal",
+      "rows": [["A1", "2026-10-02", "expense", "Coffee", "Bean Bar", -400],
+               ["A2", "2026-10-09", "expense", "Coffee", "Bean Bar", -400],
+               ["B1", "2026-10-03", "expense", "Coffee", "Cup Co", -500],
+               ["B2", "2026-10-10", "expense", "Coffee", "Cup Co", -500]],
+      "winner": "Cup Co", "value": 2, "evidence_ids": ["B1", "B2"]
+    },
+    {
+      "name": "most_loyal_equal_visits_equal_spend_name_a_to_z",
+      "award": "Most Loyal",
+      "rows": [["Z1", "2026-10-02", "expense", "Coffee", "Zeta Cafe", -500],
+               ["Z2", "2026-10-09", "expense", "Coffee", "Zeta Cafe", -500],
+               ["A1", "2026-10-03", "expense", "Coffee", "Alpha Cafe", -500],
+               ["A2", "2026-10-10", "expense", "Coffee", "Alpha Cafe", -500]],
+      "winner": "Alpha Cafe", "value": 2, "evidence_ids": ["A1", "A2"]
+    },
+    {
+      "name": "most_loyal_more_visits_beats_more_money",
+      "award": "Most Loyal",
+      "rows": [["C1", "2026-10-02", "expense", "Coffee", "Corner Cafe", -300],
+               ["C2", "2026-10-05", "expense", "Coffee", "Corner Cafe", -300],
+               ["C3", "2026-10-08", "expense", "Coffee", "Corner Cafe", -300],
+               ["D1", "2026-10-03", "expense", "Shopping", "Big Store", -9000],
+               ["D2", "2026-10-04", "expense", "Shopping", "Big Store", -9000]],
+      "winner": "Corner Cafe", "value": 3, "evidence_ids": ["C1", "C2", "C3"]
+    },
+    {
+      "name": "big_ticket_equal_amounts_earlier_date_wins",
+      "award": "Big Ticket",
+      "rows": [["X1", "2026-10-20", "expense", "Shopping", "Late Shop", -5000],
+               ["X2", "2026-10-05", "expense", "Shopping", "Early Shop", -5000]],
+      "winner": "Early Shop", "value": 5000, "evidence_ids": ["X2"]
+    },
+    {
+      "name": "big_ticket_equal_amounts_same_date_lower_id_wins",
+      "award": "Big Ticket",
+      "rows": [["X9", "2026-10-05", "expense", "Shopping", "Shop Nine", -5000],
+               ["X2", "2026-10-05", "expense", "Shopping", "Shop Two", -5000]],
+      "winner": "Shop Two", "value": 5000, "evidence_ids": ["X2"]
+    },
+    {
+      "name": "refund_hero_equal_cents_name_a_to_z",
+      "award": "Refund Hero",
+      "rows": [["R1", "2026-10-05", "refund", "Shopping", "Yarn Barn", 1000],
+               ["R2", "2026-10-06", "refund", "Shopping", "Book Nook", 1000]],
+      "winner": "Book Nook", "value": 1000, "evidence_ids": ["R2"]
+    },
+    {
+      "name": "refund_hero_sums_all_refunds_of_a_merchant",
+      "award": "Refund Hero",
+      "rows": [["R1", "2026-10-05", "refund", "Shopping", "Yarn Barn", 600],
+               ["R2", "2026-10-09", "refund", "Shopping", "Yarn Barn", 600],
+               ["R3", "2026-10-06", "refund", "Shopping", "Book Nook", 1000]],
+      "winner": "Yarn Barn", "value": 1200, "evidence_ids": ["R1", "R2"]
+    },
+    {
+      "name": "category_king_equal_net_name_a_to_z",
+      "award": "Category King",
+      "rows": [["K1", "2026-10-05", "expense", "Travel", "Air Co", -2500],
+               ["K2", "2026-10-06", "expense", "Dining", "Diner", -2500]],
+      "winner": "Dining", "value": 2500, "evidence_ids": ["K2"]
+    },
+    {
+      "name": "category_king_refunds_reduce_net",
+      "award": "Category King",
+      "rows": [["K1", "2026-10-05", "expense", "Shopping", "Store", -5000],
+               ["K2", "2026-10-07", "refund", "Shopping", "Store", 3000],
+               ["K3", "2026-10-06", "expense", "Dining", "Diner", -2500]],
+      "winner": "Dining", "value": 2500, "evidence_ids": ["K3"]
+    }
+  ],
+  "not_eligible": [
+    {"name": "one_visit_each_no_most_loyal", "award": "Most Loyal",
+     "rows": [["A1", "2026-10-02", "expense", "Coffee", "Bean Bar", -400],
+              ["B1", "2026-10-03", "expense", "Coffee", "Cup Co", -500]]},
+    {"name": "no_refunds_no_refund_hero", "award": "Refund Hero",
+     "rows": [["A1", "2026-10-02", "expense", "Coffee", "Bean Bar", -400]]},
+    {"name": "net_refund_category_no_category_king", "award": "Category King",
+     "rows": [["K1", "2026-10-05", "expense", "Shopping", "Store", -1000],
+              ["K2", "2026-10-07", "refund", "Shopping", "Store", 3000]]},
+    {"name": "only_transfers_and_income_nothing", "award": "Big Ticket",
+     "rows": [["T5", "2026-10-25", "transfer", "Transfer", "Transfer to Savings", -20000],
+              ["T6", "2026-10-31", "income", "Income", "Paycheck", 200000]]},
+    {"name": "unknown_rows_never_count", "award": "Big Ticket",
+     "rows": [["U1", "2026-10-25", "unknown", "Uncategorized", "Mystery", -99999]]}
+  ]
+}

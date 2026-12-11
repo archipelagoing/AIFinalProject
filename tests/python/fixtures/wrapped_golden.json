@@ -1,0 +1,324 @@
+{
+  "version": 1,
+  "ticket": "CMP-1119-D2-05 - Wrapped metrics tests (Gate 3 exit)",
+  "description": "Hand-worked golden cases for compass/wrapped.py. Expected values were worked out by hand (see each case's 'math'), never by running the code under test.",
+  "fixture": ["synthetic_oct.json (T1-T7: Oct full, Nov partial to Nov 4)", "synthetic_sep.json (S1-S4: Sep full)"],
+  "_notes": [
+    "Money is integer cents. Percents and shares are strings ('32.4') so no float is ever parsed. Missing = null.",
+    "Inputs: 'month' -> ledger rows of that month; 'months' -> [previous, current] from the database; 'rows' -> inline rows [id, posted_date, kind, category, merchant, amount_cents]; 'values' -> chart values; mom_change inline form uses 'prev_rows', 'curr_rows' and 'statuses'.",
+    "'setup_sql' runs on a fresh seeded database before the op. Only the override columns corrected_type / corrected_category may be updated; source columns are protected by the immutable_transaction_source trigger.",
+    "Ids 1-12 = Week 2 guide table (10-12 are the guide's '(Dev 1)' cases, drafted by Dev 2 until Dev 1 confirms). 20-39 = Dev 2 edge cases. 40-59 = Dev 2 correction/recompute cases. 100+ reserved for Dev 1 (risk partner: source-data and correction/recompute cases).",
+    "Fixture amounts: T1 Starbucks -575 (Oct 3), T2 Starbucks -625 (Oct 10), T3 Amazon -4000 Shopping (Oct 15), T4 Amazon refund +1500 Shopping (Oct 20), T5 transfer -20000, T6 income +200000, T7 Starbucks -600 (Nov 4); S1 Starbucks -550 (Sep 5), S2 Amazon -2000 (Sep 12), S3 Trader Joe's -6000 Groceries (Sep 20), S4 income +200000."
+  ],
+  "cases": [
+    {
+      "id": 1, "name": "mom_total_sep_to_oct", "author": "guide", "op": "mom_change",
+      "months": ["2026-09", "2026-10"],
+      "expected": {"prev_cents": 8550, "curr_cents": 3700, "delta_cents": -4850, "pct": "-56.7", "warnings": []},
+      "math": "Sep 550+2000+6000 = 8550; Oct 575+625+4000-1500 = 3700; 3700-8550 = -4850; -4850*100/8550 = -56.725 -> -56.7"
+    },
+    {
+      "id": 2, "name": "mom_partial_month_keeps_warning", "author": "guide", "op": "mom_change",
+      "months": ["2026-10", "2026-11"],
+      "expected": {"prev_cents": 3700, "curr_cents": 600, "delta_cents": -3100, "pct": "-83.8", "warnings": ["partial_period"]},
+      "math": "Nov so far = T7 600 (data stops Nov 4); 600-3700 = -3100; -3100*100/3700 = -83.78 -> -83.8; Nov coverage ends 2026-11-05 -> partial_period"
+    },
+    {
+      "id": 3, "name": "share_october", "author": "guide", "op": "category_shares",
+      "month": "2026-10",
+      "expected": {"Coffee": "32.4", "Shopping": "67.6"},
+      "math": "Coffee 575+625 = 1200; Shopping 4000-1500 = 2500; total 3700; 1200/3700 = 32.43 -> 32.4; 2500/3700 = 67.57 -> 67.6; sum 100.0"
+    },
+    {
+      "id": 4, "name": "streak_october", "author": "guide", "op": "longest_streak",
+      "month": "2026-10",
+      "expected": 1,
+      "math": "expense days Oct 3, 10, 15 (T4 refund Oct 20 doesn't count); no two consecutive -> 1"
+    },
+    {
+      "id": 5, "name": "streak_three_consecutive_days", "author": "guide", "op": "longest_streak",
+      "rows": [
+        ["X1", "2026-11-01", "expense", "Coffee", "Cafe", -300],
+        ["X2", "2026-11-02", "expense", "Coffee", "Cafe", -300],
+        ["X3", "2026-11-03", "expense", "Coffee", "Cafe", -300],
+        ["X4", "2026-11-05", "expense", "Coffee", "Cafe", -300]
+      ],
+      "expected": 3,
+      "math": "Nov 1-2-3 is a run of 3; Nov 4 missing breaks it; Nov 5 starts a run of 1 -> 3"
+    },
+    {
+      "id": 6, "name": "top_merchants_october_by_net_spend", "author": "guide", "op": "top_merchants",
+      "month": "2026-10",
+      "expected": [
+        {"merchant": "Amazon", "net_cents": 2500, "evidence_ids": ["T3", "T4"]},
+        {"merchant": "Starbucks", "net_cents": 1200, "evidence_ids": ["T1", "T2"]}
+      ],
+      "math": "Amazon 4000-1500 = 2500; Starbucks 575+625 = 1200 (aliases merge #1234 and #0987); T5/T6 not spending"
+    },
+    {
+      "id": 7, "name": "refunds_october", "author": "guide", "op": "refund_summary",
+      "month": "2026-10",
+      "expected": {"total_cents": 1500, "count": 1, "evidence_ids": ["T4"]},
+      "math": "only refund row is T4 +1500"
+    },
+    {
+      "id": 8, "name": "chart_scale_monthly_totals", "author": "guide", "op": "chart_scale",
+      "values": [8550, 3700, 600],
+      "expected": [0, 8550],
+      "math": "min(0, 8550, 3700, 600) = 0; max = 8550"
+    },
+    {
+      "id": 9, "name": "chart_scale_with_net_refund", "author": "guide", "op": "chart_scale",
+      "values": [-1500, 1200],
+      "expected": [-1500, 1200],
+      "math": "min(0, -1500, 1200) = -1500; max(0, -1500, 1200) = 1200"
+    },
+    {
+      "id": 10, "name": "correction_t3_category_to_gifts_shares", "author": "dev2-draft (guide: Dev 1)", "op": "category_shares",
+      "month": "2026-10",
+      "setup_sql": ["UPDATE transactions SET corrected_category = 'Gifts' WHERE id = 'T3'"],
+      "expected": {"Coffee": "23.1", "Gifts": "76.9", "Shopping": null},
+      "math": "Coffee 1200; Gifts 4000; Shopping = T4 only = -1500 (net refund, no share); positive total 1200+4000 = 5200; 1200/5200 = 23.08 -> 23.1; 4000/5200 = 76.92 -> 76.9. Over the 3700 total Gifts would be 108.1%."
+    },
+    {
+      "id": 11, "name": "correction_t3_type_to_transfer_mom", "author": "dev2-draft (guide: Dev 1)", "op": "mom_change",
+      "months": ["2026-09", "2026-10"],
+      "setup_sql": ["UPDATE transactions SET corrected_type = 'transfer' WHERE id = 'T3'"],
+      "expected": {"prev_cents": 8550, "curr_cents": -300, "delta_cents": -8850, "pct": "-103.5", "warnings": []},
+      "math": "Oct without T3 = 575+625-1500 = -300 (net refund, '-$3.00'); -300-8550 = -8850; -8850*100/8550 = -103.51 -> -103.5"
+    },
+    {
+      "id": 12, "name": "recompute_restore_t3_shares", "author": "dev2-draft (guide: Dev 1)", "op": "category_shares",
+      "month": "2026-10",
+      "setup_sql": [
+        "UPDATE transactions SET corrected_category = 'Gifts' WHERE id = 'T3'",
+        "UPDATE transactions SET corrected_type = 'transfer' WHERE id = 'T3'",
+        "UPDATE transactions SET corrected_type = NULL, corrected_category = NULL WHERE id = 'T3'"
+      ],
+      "expected": {"Coffee": "32.4", "Shopping": "67.6"},
+      "math": "both overrides removed -> same rows as case 3 -> same shares (nothing cached)"
+    },
+
+    {
+      "id": 20, "name": "chart_scale_empty", "author": "dev2", "op": "chart_scale",
+      "values": [],
+      "expected": [0, 0],
+      "math": "no values -> axis is just 0 (the guide's min(0, *values) raises TypeError here)"
+    },
+    {
+      "id": 21, "name": "chart_scale_all_negative", "author": "dev2", "op": "chart_scale",
+      "values": [-300],
+      "expected": [-300, 0],
+      "math": "min(0, -300) = -300; max(0, -300) = 0 -> 0 stays on the axis"
+    },
+    {
+      "id": 22, "name": "recompute_restore_t3_mom", "author": "dev2", "op": "mom_change",
+      "months": ["2026-09", "2026-10"],
+      "setup_sql": [
+        "UPDATE transactions SET corrected_type = 'transfer' WHERE id = 'T3'",
+        "UPDATE transactions SET corrected_type = NULL WHERE id = 'T3'"
+      ],
+      "expected": {"prev_cents": 8550, "curr_cents": 3700, "delta_cents": -4850, "pct": "-56.7", "warnings": []},
+      "math": "override removed -> same as case 1"
+    },
+    {
+      "id": 23, "name": "streak_no_expenses_is_zero", "author": "dev2", "op": "longest_streak",
+      "rows": [
+        ["X1", "2026-11-02", "refund", "Shopping", "Shop", 500],
+        ["X2", "2026-11-03", "income", "Income", "Employer", 10000]
+      ],
+      "expected": 0,
+      "math": "no expense days -> 0"
+    },
+    {
+      "id": 24, "name": "streak_counts_days_not_transactions", "author": "dev2", "op": "longest_streak",
+      "rows": [
+        ["X1", "2026-11-01", "expense", "Coffee", "Cafe", -300],
+        ["X2", "2026-11-01", "expense", "Lunch", "Deli", -900],
+        ["X3", "2026-11-02", "expense", "Coffee", "Cafe", -300]
+      ],
+      "expected": 2,
+      "math": "distinct days Nov 1, Nov 2 -> run of 2 (three rows, two days)"
+    },
+    {
+      "id": 25, "name": "streak_refund_does_not_bridge_gap", "author": "dev2", "op": "longest_streak",
+      "rows": [
+        ["X1", "2026-11-01", "expense", "Coffee", "Cafe", -300],
+        ["X2", "2026-11-02", "refund", "Coffee", "Cafe", 300],
+        ["X3", "2026-11-03", "expense", "Coffee", "Cafe", -300]
+      ],
+      "expected": 1,
+      "math": "expense days Nov 1 and Nov 3 only; Nov 2 is a refund -> 1"
+    },
+    {
+      "id": 26, "name": "streak_crosses_month_end", "author": "dev2", "op": "longest_streak",
+      "rows": [
+        ["X1", "2026-10-30", "expense", "Coffee", "Cafe", -300],
+        ["X2", "2026-10-31", "expense", "Coffee", "Cafe", -300],
+        ["X3", "2026-11-01", "expense", "Coffee", "Cafe", -300]
+      ],
+      "expected": 3,
+      "math": "Oct 30 -> Oct 31 -> Nov 1 are consecutive calendar days -> 3 (date arithmetic, not day-of-month)"
+    },
+    {
+      "id": 27, "name": "share_three_equal_categories_rounds_to_99_9", "author": "dev2", "op": "category_shares",
+      "rows": [
+        ["X1", "2026-11-01", "expense", "A", "Shop A", -1000],
+        ["X2", "2026-11-02", "expense", "B", "Shop B", -1000],
+        ["X3", "2026-11-03", "expense", "C", "Shop C", -1000]
+      ],
+      "expected": {"A": "33.3", "B": "33.3", "C": "33.3"},
+      "math": "1000/3000 = 33.333 -> 33.3 each; rounded sum 99.9 (open product question: accept or largest-remainder)"
+    },
+    {
+      "id": 28, "name": "share_zero_net_category_gets_no_share", "author": "dev2", "op": "category_shares",
+      "rows": [
+        ["X1", "2026-11-01", "expense", "Gifts", "Shop", -1000],
+        ["X2", "2026-11-02", "refund", "Gifts", "Shop", 1000],
+        ["X3", "2026-11-03", "expense", "Coffee", "Cafe", -500]
+      ],
+      "expected": {"Coffee": "100.0", "Gifts": null},
+      "math": "Gifts 1000-1000 = 0 -> no share; Coffee 500/500 = 100.0"
+    },
+    {
+      "id": 29, "name": "share_no_spending_rows", "author": "dev2", "op": "category_shares",
+      "rows": [
+        ["X1", "2026-11-01", "income", "Income", "Employer", 10000],
+        ["X2", "2026-11-02", "transfer", "Transfer", "Bank", -5000]
+      ],
+      "expected": {},
+      "math": "income and transfer are not spending -> no categories"
+    },
+    {
+      "id": 30, "name": "mom_zero_baseline_has_no_percent", "author": "dev2", "op": "mom_change",
+      "prev_rows": [],
+      "curr_rows": [["X1", "2026-11-02", "expense", "Gym", "Gym", -3000]],
+      "statuses": ["full", "full"],
+      "expected": {"prev_cents": 0, "curr_cents": 3000, "delta_cents": 3000, "pct": null, "warnings": ["no_baseline"]},
+      "math": "0 -> 3000: delta +3000; percent of a $0 baseline is undefined -> null + no_baseline"
+    },
+    {
+      "id": 31, "name": "mom_missing_month_is_not_zero", "author": "dev2", "op": "mom_change",
+      "months": ["2026-03", "2026-10"],
+      "expected": {"prev_cents": null, "curr_cents": 3700, "delta_cents": null, "pct": null, "warnings": ["missing_period"]},
+      "math": "March has no import and no rows -> missing; no number, never a fake -100%"
+    },
+    {
+      "id": 32, "name": "top_merchants_tie_name_a_to_z", "author": "dev2", "op": "top_merchants",
+      "rows": [
+        ["X1", "2026-11-01", "expense", "Coffee", "Beta", -500],
+        ["X2", "2026-11-02", "expense", "Coffee", "Alpha", -500]
+      ],
+      "expected": [
+        {"merchant": "Alpha", "net_cents": 500, "evidence_ids": ["X2"]},
+        {"merchant": "Beta", "net_cents": 500, "evidence_ids": ["X1"]}
+      ],
+      "math": "equal 500 each -> name A-Z: Alpha, Beta"
+    },
+    {
+      "id": 33, "name": "top_merchants_skip_net_refund_merchant", "author": "dev2", "op": "top_merchants",
+      "rows": [
+        ["X1", "2026-11-01", "expense", "Coffee", "Cafe", -500],
+        ["X2", "2026-11-02", "refund", "Shopping", "Shop", 1000]
+      ],
+      "expected": [
+        {"merchant": "Cafe", "net_cents": 500, "evidence_ids": ["X1"]}
+      ],
+      "math": "Shop net = -1000 (a net refund) -> not a top spending merchant"
+    },
+    {
+      "id": 34, "name": "top_merchants_limit_three", "author": "dev2", "op": "top_merchants",
+      "rows": [
+        ["X1", "2026-11-01", "expense", "Misc", "A", -400],
+        ["X2", "2026-11-02", "expense", "Misc", "B", -300],
+        ["X3", "2026-11-03", "expense", "Misc", "C", -200],
+        ["X4", "2026-11-04", "expense", "Misc", "D", -100]
+      ],
+      "expected": [
+        {"merchant": "A", "net_cents": 400, "evidence_ids": ["X1"]},
+        {"merchant": "B", "net_cents": 300, "evidence_ids": ["X2"]},
+        {"merchant": "C", "net_cents": 200, "evidence_ids": ["X3"]}
+      ],
+      "math": "400 > 300 > 200 > 100; top 3 kept, D dropped"
+    },
+    {
+      "id": 35, "name": "refunds_none", "author": "dev2", "op": "refund_summary",
+      "rows": [["X1", "2026-11-01", "expense", "Coffee", "Cafe", -500]],
+      "expected": {"total_cents": 0, "count": 0, "evidence_ids": []},
+      "math": "no refund rows -> 0, 0, []"
+    },
+    {
+      "id": 36, "name": "share_september", "author": "dev2", "op": "category_shares",
+      "month": "2026-09",
+      "expected": {"Coffee": "6.4", "Groceries": "70.2", "Shopping": "23.4"},
+      "math": "total 8550; 550/8550 = 6.43 -> 6.4; 6000/8550 = 70.18 -> 70.2; 2000/8550 = 23.39 -> 23.4; sum 100.0"
+    },
+    {
+      "id": 37, "name": "top_merchants_september", "author": "dev2", "op": "top_merchants",
+      "month": "2026-09",
+      "expected": [
+        {"merchant": "Trader Joe's", "net_cents": 6000, "evidence_ids": ["S3"]},
+        {"merchant": "Amazon", "net_cents": 2000, "evidence_ids": ["S2"]},
+        {"merchant": "Starbucks", "net_cents": 550, "evidence_ids": ["S1"]}
+      ],
+      "math": "6000 > 2000 > 550; S4 income excluded"
+    },
+    {
+      "id": 38, "name": "spending_total_october", "author": "dev2", "op": "spending_total",
+      "month": "2026-10",
+      "expected": 3700,
+      "math": "575+625+4000-1500 = 3700; T5 transfer and T6 income excluded"
+    },
+    {
+      "id": 39, "name": "streak_september", "author": "dev2", "op": "longest_streak",
+      "month": "2026-09",
+      "expected": 1,
+      "math": "expense days Sep 5, 12, 20 -> 1"
+    },
+
+    {
+      "id": 40, "name": "correction_category_change_keeps_total", "author": "dev2", "op": "spending_total",
+      "month": "2026-10",
+      "setup_sql": ["UPDATE transactions SET corrected_category = 'Gifts' WHERE id = 'T3'"],
+      "expected": 3700,
+      "math": "moving T3 between categories doesn't change the month total: still 3700"
+    },
+    {
+      "id": 41, "name": "correction_t3_transfer_shares", "author": "dev2", "op": "category_shares",
+      "month": "2026-10",
+      "setup_sql": ["UPDATE transactions SET corrected_type = 'transfer' WHERE id = 'T3'"],
+      "expected": {"Coffee": "100.0", "Shopping": null},
+      "math": "Shopping = T4 only = -1500 (net refund); Coffee 1200/1200 = 100.0"
+    },
+    {
+      "id": 42, "name": "correction_t3_transfer_top_merchants", "author": "dev2", "op": "top_merchants",
+      "month": "2026-10",
+      "setup_sql": ["UPDATE transactions SET corrected_type = 'transfer' WHERE id = 'T3'"],
+      "expected": [
+        {"merchant": "Starbucks", "net_cents": 1200, "evidence_ids": ["T1", "T2"]}
+      ],
+      "math": "Amazon = T4 only = -1500 (net refund) -> dropped; Starbucks 1200"
+    },
+    {
+      "id": 43, "name": "correction_t4_unknown_refunds", "author": "dev2", "op": "refund_summary",
+      "month": "2026-10",
+      "setup_sql": ["UPDATE transactions SET corrected_type = 'unknown' WHERE id = 'T4'"],
+      "expected": {"total_cents": 0, "count": 0, "evidence_ids": []},
+      "math": "T4 re-typed unknown -> no refund rows left"
+    },
+    {
+      "id": 44, "name": "correction_t4_unknown_total", "author": "dev2", "op": "spending_total",
+      "month": "2026-10",
+      "setup_sql": ["UPDATE transactions SET corrected_type = 'unknown' WHERE id = 'T4'"],
+      "expected": 5200,
+      "math": "unknown is excluded from spending: 575+625+4000 = 5200"
+    },
+    {
+      "id": 45, "name": "correction_in_baseline_month_moves_mom", "author": "dev2", "op": "mom_change",
+      "months": ["2026-09", "2026-10"],
+      "setup_sql": ["UPDATE transactions SET corrected_type = 'transfer' WHERE id = 'S3'"],
+      "expected": {"prev_cents": 2550, "curr_cents": 3700, "delta_cents": 1150, "pct": "45.1", "warnings": []},
+      "math": "Sep without S3 = 550+2000 = 2550; 3700-2550 = 1150; 1150*100/2550 = 45.098 -> 45.1"
+    }
+  ]
+}

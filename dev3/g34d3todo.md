@@ -283,7 +283,7 @@ It is derived from the authoritative engineering plan and complements [`g2d3todo
 
 ### CMP-1128-D3-01 — Model ablation and uncertainty
 
-- [ ] Compare base, tuned, and prompt-only baselines where feasible.
+- [x] Compare base, tuned, and prompt-only baselines where feasible.
 - [ ] Report tool accuracy, grounding, abstention, tone, latency, and failure categories.
 - [ ] Include sample sizes, limitations, and uncertainty intervals where appropriate.
 - [ ] Save reproducible JSONL results and an honest comparison table.
@@ -291,6 +291,8 @@ It is derived from the authoritative engineering plan and complements [`g2d3todo
 #### Notes
 
 - Do not change evaluation rules after inspecting results.
+- Three-way run completed with `model/run_paired_evaluation.py --include-prompt-only`.
+- Comparison artifact: `model/gate4/ablation_comparison_template.json`; prompt-only results: `model/gate4/prompt_only_report.json` and `prompt_only_results.jsonl`.
 
 ### CMP-1128-D3-02 — Stretch: smarter follow-up suggestions
 

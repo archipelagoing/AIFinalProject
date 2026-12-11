@@ -85,6 +85,7 @@ def main():
     parser.add_argument("--mode", choices=["validate-only", "run"], default="validate-only")
     parser.add_argument("--base", default="Qwen/Qwen3-1.7B")
     parser.add_argument("--adapter", type=Path)
+    parser.add_argument("--include-prompt-only", action="store_true")
     parser.add_argument("--out", type=Path, default=ROOT / "model/gate4")
     args = parser.parse_args()
     rows = load_rows(); verify_lock(rows)
@@ -103,10 +104,14 @@ def main():
     tuned_model = PeftModel.from_pretrained(base_model, args.adapter)
     system = "Return only JSON with tool, parameters, and needs_clarification. Approved tools: " + ", ".join(sorted(APPROVED)) + ". Never invent amounts or evidence."
     args.out.mkdir(parents=True, exist_ok=True)
-    for label, model in (("base", base_model), ("tuned", tuned_model)):
+    runs = [("base", base_model), ("tuned", tuned_model)]
+    if args.include_prompt_only:
+        runs.insert(1, ("prompt_only", base_model))
+    for label, model in runs:
         results = []
         for row in rows:
-            messages = [{"role": "system", "content": system}, {"role": "user", "content": row["question"]}]
+            prompt_system = system if label != "prompt_only" else system + " Use exact parameter keys: date in YYYY-MM, limit for largest-expenses questions, and category only when explicitly requested. If unsure, abstain."
+            messages = [{"role": "system", "content": prompt_system}, {"role": "user", "content": row["question"]}]
             try:
                 prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True, enable_thinking=False)
             except TypeError:

@@ -5,7 +5,7 @@
   "argument_cases": 40,
   "groundedness_rate": 1.0,
   "abstention_rate": 0.7375,
-  "mean_latency_seconds": 1.681805,
+  "mean_latency_seconds": 1.7146137499999998,
   "possible_numeric_invention_count": 0,
   "exclusions": 0
 }

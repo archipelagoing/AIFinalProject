@@ -1,0 +1,11 @@
+{
+  "cases": 80,
+  "tool_match_rate": 0.4375,
+  "valid_argument_rate": 0.4,
+  "argument_cases": 40,
+  "groundedness_rate": 1.0,
+  "abstention_rate": 0.5125,
+  "mean_latency_seconds": 1.507725,
+  "possible_numeric_invention_count": 0,
+  "exclusions": 0
+}

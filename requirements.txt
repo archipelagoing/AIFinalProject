@@ -1,5 +1,6 @@
 # Python 3.11+. Bounded compatible ranges; SQLite and the audit use the stdlib.
 streamlit>=1.67,<1.68
+altair>=5.4,<7  # ticket 16 trend charts; streamlit installs it too, listed because compass/trends.py imports it
 pytest>=9.2,<9.3
 jsonschema>=4.26,<5
 pydantic>=2.0.0

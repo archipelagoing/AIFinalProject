@@ -22,6 +22,39 @@ npm test
 
 Tests cover all 164 reference classifications, six monthly totals, integer cents, malformed and duplicate imports, conflict handling, refund/transfer exclusions, corrections, saved-state reopening/deletion, five question intents, and the exact May scenarios. Test oracles stay outside `docs/` and are never inputs to production calculations.
 
+The demo-totals tests in `docs/tests/` need only Node's built-in test runner:
+
+```sh
+node --test "docs/tests/*.test.mjs"
+```
+
+On Node 21 and later, `--test` treats its arguments as file patterns, so pass the pattern shown above. A bare folder such as `docs/tests/` is not searched. `docs/tests/expected-totals.json` holds totals for June 2026 (with May as the previous month) and April 2026 (with March), worked out from the demo CSVs without using `engine.js`. It also holds two What If? scenarios.
+
+## How totals are calculated
+
+| Term | Definition |
+|---|---|
+| Amounts | Stored and calculated as **integer cents**. Convert to dollars only when displaying. |
+| Income | Sum of rows typed `income` |
+| Expenses | Sum of rows typed `expense`, shown as a positive number |
+| Refunds | Sum of rows typed `refund` |
+| **Net spending** | Expenses − Refunds |
+| Transfers | **Excluded** from every total. Listed as excluded. |
+| Unknown or unresolved rows | **Excluded** from every total. Listed as excluded. |
+| **Surplus** | Income − Net spending. This is recorded cash flow, **not** an account balance. |
+| Month change | This month − last month, in cents |
+| Month change % | Change ÷ \|last month\| × 100, rounded **half-up** to 1 decimal |
+| Last month has no data | Show **"Unavailable"**. Never $0. |
+| Last month is $0 (with data) | Show the change in dollars, and "—" for the percentage |
+
+Notes:
+
+- Excluded amounts (transfers and unknown rows) are counted and summed as absolute values, so a $300 transfer out of checking and the matching $300 into savings count as 2 rows and $600.00.
+- "Last month" is the calendar month before the selected one. It "has no data" when no imported row is dated in it. For the demo, January 2026 compares with December 2025 and shows "Unavailable — no data for December 2025".
+- Half-up rounds away from zero: 6.25% shows as 6.3%, and −6.25% as −6.3%.
+- Each metric card on the Overview shows its change from last month. Clicking **Net spending**, or pressing Enter on it, opens the Financial X-Ray. The X-Ray lists the included rows (refunds negative), the excluded rows with their reasons, and a check line confirming the included rows add up to the total. If they don't add up, the total is hidden and the mismatch is logged with `console.error`.
+- `engine.js` keeps every amount in cents. `money()` in `engine.js` is the one shared cents-to-dollars formatter, and `app.js` uses it for all display. It lives in `engine.js` rather than `app.js` because the engine's warning and chat-answer text (Dev 3) also needs it, and `app.js` can't be imported by Node tests.
+
 ## Design system and contrast
 
 The interface uses the semantic `--compass-*` color tokens, `--font-body` / `--font-display` typography tokens, `--space-*` spacing scale, and `--radius-*` shape tokens in `styles.css`. Light and dark palettes follow the user's `prefers-color-scheme`; reduced-motion preferences disable transitions and entrance animation. Navigation, form fields, and common action controls have a 44px minimum target height and a visible, 3px keyboard focus ring. The history chart retains proportional bars and provides each with a named keyboard-operable button.

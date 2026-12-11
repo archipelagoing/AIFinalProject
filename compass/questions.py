@@ -6,6 +6,7 @@ import re
 
 from compass.analytics import summarize_month
 from compass.contracts import Transaction, TransactionType as Kind, format_money, validate_cents
+from compass.money import format_cents  # ticket 14: answer_sentence()
 
 SUPPORTED_INTENTS = (
     "get_income", "get_expenses", "get_category_spending",
@@ -163,3 +164,73 @@ def parse_question(question: str, transactions, selected_month: str) -> Request:
             return Request("get_category_spending", month, next(iter(matches)))
         raise ValueError("Please use an exact category from this month's category table.")
     raise ValueError("Please ask one supported question for one month. Account filters, date ranges, comparisons, forecasts and bank balances are not supported yet.")
+
+
+# ---------------------------------------------------------------------------
+# Ticket 14 (CMP-1121-D2-03): every piece of assistant text passes the claim verifier.
+# ---------------------------------------------------------------------------
+# display_text() is the ONE function allowed to produce assistant prose for the Ask Compass
+# panel: tone copy, the result sentence, Dev 4's local narration (ollama.narrate, when it
+# lands) and any future model-written answer. It runs after the tool has answered and before
+# anything is shown; an answer with an unsupported number is never displayed - the safe
+# fallback built from the tool output is shown instead.
+
+TOOL_LABELS = {
+    "get_income": "Income",
+    "get_expenses": "Net expenses",
+    "get_surplus": "Surplus",
+    "get_largest_expenses": "Largest expenses",
+}
+
+
+def _answer_label(answer: Answer) -> str:
+    if answer.request.tool == "get_category_spending":
+        return f"{answer.request.category} spending"
+    return TOOL_LABELS[answer.request.tool]
+
+
+def answer_tool_output(answer: Answer) -> dict:
+    """The legacy Answer as a traced tool output the verifier can read.
+
+        get_expenses for 2026-05 -> {"tool": "get_expenses", "label": "Net expenses",
+            "period": {"start": "2026-05-01", "end": "2026-06-01"}, "amount_cents": ...,
+            "count": <rows>, "expense_count": ..., "refund_count": ...,
+            "evidence_ids": [<included row ids>], "result_id": None}
+
+    evidence_ids are the ids of the rows the amount was computed from, so the "traced only"
+    rule holds. An answer with no included rows is untraced, and nothing in it is allowed.
+    """
+    year, month = map(int, answer.request.month.split("-"))
+    end = f"{year + month // 12:04d}-{month % 12 + 1:02d}-01"
+    rows = answer.included_rows
+    return {
+        "tool": answer.request.tool,
+        "label": _answer_label(answer),
+        "period": {"start": answer.start_date, "end": end},
+        "amount_cents": answer.amount_cents,
+        "count": len(rows),
+        "expense_count": sum(row.effective_type == Kind.EXPENSE for row in rows),
+        "refund_count": sum(row.effective_type == Kind.REFUND for row in rows),
+        "evidence_ids": [row.id for row in rows],
+        "result_id": None,
+    }
+
+
+def answer_sentence(answer: Answer) -> str:
+    """Deterministic result sentence from the tool output only (no model involved)."""
+    out = answer_tool_output(answer)
+    rows = out["count"]
+    return (f"{out['label']} for {calendar.month_name[int(answer.request.month[5:])]} "
+            f"{answer.request.month[:4]}: {format_cents(out['amount_cents'])} across "
+            f"{rows} transaction{'' if rows == 1 else 's'}.")
+
+
+def display_text(answer_text, tool_outputs, turn_id: str = "turn"):
+    """Verify assistant text against this turn's tool outputs; return the Verification.
+
+    Show result.display_text, never answer_text: it is answer_text when every claim is
+    supported, otherwise the safe fallback. Blocked claims are logged (claim text + turn id).
+    """
+    from compass.claims import turn_id_for, verify_and_log
+    outputs = list(tool_outputs)
+    return verify_and_log(answer_text, outputs, turn_id_for(outputs, turn_id))

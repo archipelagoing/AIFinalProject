@@ -166,3 +166,47 @@ def reconcile_transfers(transactions: Iterable[Transaction]) -> TransferEvidence
         else:
             unmatched.extend(group)
     return TransferEvidence(tuple(pairs), tuple(unmatched))
+
+
+# ---------------------------------------------------------------------------
+# Dev 2, Week 2 shared helper (added with CMP-1119-D2-01, ticket 9).
+#   Every Week 2 ticket (insights, What If, Guess the Damage, awards) reads transactions
+#   the same way: from transaction_details (user corrections applied) joined to
+#   transaction_merchants (alias rules applied). Nothing above this block was changed.
+#   LedgerRow has .id, .kind, .amount_cents and .currency, so money.py helpers
+#   (spending_cents, kind_of, ...) accept it directly.
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True, slots=True)
+class LedgerRow:
+    """One transaction with everything Week 2 needs (read-only: source data never changes)."""
+    id: str
+    posted_date: str     # 'YYYY-MM-DD'
+    kind: str            # effective_type: the type after any user fix
+    category: str        # effective_category
+    merchant: str        # from transaction_merchants
+    amount_cents: int    # signed, bank-style: money out is negative
+    currency: str = "USD"
+
+
+LEDGER_SQL = """
+    SELECT d.id, d.posted_date, d.effective_type AS kind,
+           d.effective_category AS category, m.merchant, d.amount_cents
+    FROM transaction_details d
+    JOIN transaction_merchants m ON m.transaction_id = d.id
+    WHERE d.posted_date >= ? AND d.posted_date < ?
+    ORDER BY d.posted_date, d.id
+"""
+
+
+def ledger(con, start, end) -> list[LedgerRow]:
+    """All transactions in the half-open period [start, end), corrections applied.
+
+    start/end may be datetime.date or 'YYYY-MM-DD' text.
+        ledger(con, "2026-10-01", "2026-11-01") -> [LedgerRow(id='T1', ...), ..., LedgerRow(id='T6', ...)]
+    """
+    start_text = start if isinstance(start, str) else start.isoformat()
+    end_text = end if isinstance(end, str) else end.isoformat()
+    return [LedgerRow(r["id"], r["posted_date"], r["kind"], r["category"], r["merchant"],
+                      r["amount_cents"])
+            for r in con.execute(LEDGER_SQL, (start_text, end_text))]

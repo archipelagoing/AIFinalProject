@@ -1,0 +1,25 @@
+{
+  "benchmark": "Gate 4 presentation and contextual-memory slice",
+  "status": "automated-contract-check-complete-review-pending",
+  "tone_cases": {
+    "source": "training/tone_examples.json",
+    "available_tones": ["gentle", "direct", "roast", "dry", "brutal"],
+    "fact_invariance_rule": "Tone may change wording only; amounts, tools, evidence, and calculations must remain identical.",
+    "safety_rule": "No shame, harassment, crisis claims, or unsupported judgments.",
+    "runtime_storage_key": "compass:chat-tone:1",
+    "automated_ui_tests": 23
+  },
+  "memory_cases": {
+    "storage_key": "compass:confessional-context:1",
+    "consent_required": true,
+    "forget_supported": true,
+    "calculation_input": false,
+    "evidence_input": false,
+    "narration_input": false,
+    "source": "docs/app.js"
+  },
+  "limitations": [
+    "The locked tool-selection benchmark does not generate tone variants or memory prompts.",
+    "Human review is still required for tone safety and memory interpretation boundaries."
+  ]
+}

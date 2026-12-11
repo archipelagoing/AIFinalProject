@@ -1,0 +1,19 @@
+{
+  "study": "CMP-1126-D3-02 fictional-data usability pilot",
+  "status": "protocol-ready-sessions-pending",
+  "participant_target": 5,
+  "data_policy": "synthetic or fictional data only; anonymized participant IDs; no real financial information",
+  "sessions": [],
+  "aggregate": {
+    "task_completion_rate": null,
+    "mean_comprehension": null,
+    "mean_comfort": null,
+    "mean_uncertainty_understood": null,
+    "mean_assistance_needed": null
+  },
+  "limitations": [
+    "No usability conclusions are drawn before 3–5 consented sessions are completed.",
+    "A small fictional-data pilot cannot establish product-market fit, retention, or financial outcomes.",
+    "Facilitator observations may not generalize beyond the tested prototype and task order."
+  ]
+}

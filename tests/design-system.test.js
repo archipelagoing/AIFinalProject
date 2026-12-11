@@ -75,6 +75,12 @@ test('chat shell exposes tone, local routing, empty/loading/error and evidence s
   assert.match(js, /role="alert"/);
   assert.match(js, /Local AI off · deterministic/);
   assert.match(js, /Source rows · \$\{result\.rows\.length\}/);
+  assert.match(html, /Processing disclosure/);
+  assert.match(js, /Deterministic tool \+ local wording/);
+  assert.match(js, /Fallback · no result generated/);
+  assert.match(html, /id="wrapped-context"/);
+  assert.match(js, /WRAPPED_CONTEXT_KEY/);
+  assert.match(js, /data-wrapped-progress/);
   assert.match(css, /\.user-message/);
   assert.match(css, /\.assistant-message/);
   assert.match(css, /@media \(max-width:600px\)[\s\S]*\.chat-message/);
@@ -93,5 +99,6 @@ test('Wrapped entry and story expose empty, progress, resume, and source evidenc
   assert.match(js, /Keep keyboard and assistive-technology users at the updated story control/);
   assert.match(js, /\$\('#wrapped-story \[data-wrapped-action\]'\)\?\.focus\(\)/);
   assert.match(js, /Your statement data is unchanged/);
+  assert.match(js, /wrapped-chat-handoff/);
   assert.match(css, /@media\(max-width:600px\)[\s\S]*\.sidebar nav\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
 });

@@ -49,12 +49,22 @@
         <section id="view-transactions" class="view" hidden><section class="card"><div class="card-heading"><div><h2>Review your transactions</h2><p>Edit classifications without changing original statement values.</p></div><span id="review-count" class="tag"></span></div><div class="filters"><label>Search<input id="search" type="search" placeholder="Search merchant, account, or ID"></label><label>Transaction type<select id="type-filter"><option value="">All types</option><option>income</option><option>expense</option><option>refund</option><option>transfer</option><option>unknown</option></select></label></div><div id="transaction-table"></div></section></section>
         <section id="view-ask" class="view" hidden>
           <section class="card ask-card">
-            <div class="chat-heading"><div><p class="eyebrow">LESS GUESSWORK. MORE UNDERSTANDING.</p><h2>Ask Compass</h2></div><span id="chat-local-badge" class="local-ai-badge" aria-label="Local AI status">⌂ Local AI off · deterministic</span></div>
-            <p class="muted">Five supported question types. Every answer includes its calculation and inspectable source rows.</p>
+            <div class="chat-heading"><div><p class="eyebrow">LESS GUESSWORK. MORE UNDERSTANDING.</p><h2>Ask Compass</h2></div><span id="chat-local-badge" class="local-ai-badge" aria-label="Processing route">⌂ Deterministic local tools</span></div>
+            <p class="muted">Five supported question types. Every answer includes its calculation and inspectable source rows.</p><p class="small local-disclosure">Processing disclosure: deterministic tools calculate amounts; optional local narration changes wording only; fallback states never estimate a result.</p>
             <label class="tone-control" for="chat-tone">Response tone<select id="chat-tone"><option value="gentle">Gentle</option><option value="direct">Direct</option><option value="roast">Roast</option><option value="dry">Dry Roast</option><option value="brutal">Brutal Roast</option></select></label>
             <div id="chat-empty" class="chat-empty" role="status">Ask about income, expenses, a category, largest expenses, or surplus. Your question and calculations stay in this browser.</div>
+            <div id="wrapped-context" class="wrapped-context" hidden></div>
             <form id="ask-form"><label class="sr-only" for="question">Financial question</label><div class="question-input"><input id="question" placeholder="How much did I spend on restaurants?" required maxlength="300"><button class="primary" id="ask-submit" type="submit">Ask Compass ↗</button></div></form>
             <div class="examples" id="examples"></div>
+            <section class="confessional-memory" aria-labelledby="confessional-title">
+              <p class="eyebrow" id="confessional-title">OPTIONAL CONTEXT</p>
+              <p class="small muted">Tell Compass something about your month. This is kept separate from verified transactions and never changes calculations.</p>
+              <label for="confessional-text">Your note</label>
+              <textarea id="confessional-text" rows="3" maxlength="500" placeholder="For example: I was traveling this month."></textarea>
+              <label class="check-label"><input id="confessional-consent" type="checkbox"> I agree to save this note in this browser.</label>
+              <div class="confessional-actions"><button class="secondary" id="confessional-save" type="button">Save context</button><button class="text-button" id="confessional-forget" type="button">Forget saved context</button></div>
+              <p id="confessional-status" class="small" role="status" aria-live="polite"></p>
+            </section>
             <p class="card-footnote">Uses the selected month unless you specify one, for example “in May 2026”. Browser answers use deterministic local calculations; no cloud model is used.</p>
           </section>
           <div id="answer" class="chat-thread" aria-live="polite" aria-relevant="additions text"></div>
@@ -69,7 +79,7 @@
     <div class="pig-companion-art" aria-hidden="true">
       <img src="./assets/piggy-bank.png" alt="">
     </div>
-    <p class="pig-companion-label">Local companion</p>
+    <p class="pig-companion-label">Local companion</p><span class="pig-companion-status" role="status" aria-live="polite">ready</span>
   </aside>
   <dialog id="modal" aria-labelledby="modal-title"><div class="modal-heading"><h2 id="modal-title"></h2><button id="close-modal" aria-label="Close dialog" class="icon-button">×</button></div><div id="modal-content"></div></dialog>
   <input id="file-input" type="file" accept=".csv,text/csv" hidden>

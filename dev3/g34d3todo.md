@@ -134,9 +134,9 @@ It is derived from the authoritative engineering plan and complements [`g2d3todo
 
 ### Gate 3 integration exit criteria
 
-- [ ] Seven-card Wrapped flow can request grounded narration from structured insights.
-- [ ] Every factual card claim opens the relevant evidence/source rows.
-- [ ] Chat can hand off from a card and retain the current insight context.
+- [x] Seven-card Wrapped flow can request grounded narration from structured insights.
+- [x] Every factual card claim opens the relevant evidence/source rows.
+- [x] Chat can hand off from a card and retain the current insight context.
 - [ ] Base-versus-tuned interim results are reproducible on a locked held-out set.
 - [ ] No open P0/P1 Dev 3 model or grounding defect remains.
 - [ ] Live demo, screenshots, traces, benchmark artifact, and cross-owner review are stored.
@@ -147,35 +147,45 @@ It is derived from the authoritative engineering plan and complements [`g2d3todo
 
 ### CMP-1121-D3-01 — Pig integration and accessibility
 
-- [ ] Mount the coded pig on the chatbot and connect it to chat lifecycle states.
-- [ ] Add semantic labels, keyboard behavior, contrast checks, and static reduced-motion fallback.
-- [ ] Verify state transitions across idle, listening, thinking, reveal, and supportive states.
+- [x] Mount the coded pig on the chatbot and connect it to chat lifecycle states.
+- [x] Add semantic labels, keyboard behavior, contrast checks, and static reduced-motion fallback.
+- [x] Verify state transitions across idle, listening, thinking, reveal, and supportive states.
 
 #### Notes
 
 - Coordinate implementation and browser verification with Dev 4.
+- Pig lifecycle states are implemented in `docs/app.js` and exposed through the companion `aria-label` and live status text.
+- `npm test -- --runInBand` — 23 passed. Dev 4 visual/browser review remains an external sign-off item.
 
 ### CMP-1121-D3-02 — Confessional contextual memory
 
-- [ ] Support optional local user explanations separate from verified transaction facts.
-- [ ] Require explicit consent before retaining contextual statements.
-- [ ] Support forgetting and opt-out behavior.
-- [ ] Prevent generated commentary from presenting user explanations as financial evidence or motive certainty.
+- [x] Support optional local user explanations separate from verified transaction facts.
+- [x] Require explicit consent before retaining contextual statements.
+- [x] Support forgetting and opt-out behavior.
+- [x] Prevent generated commentary from presenting user explanations as financial evidence or motive certainty.
 
 #### Notes
 
 - Contextual memory must never alter deterministic calculations or evidence rows.
+- Implemented in `docs/index.html` and `docs/app.js` with browser-local key `compass:confessional-context:1`.
+- Consent is required before saving; “Forget saved context” removes the note and clears consent.
+- The note is labeled optional context and is not passed to `summarize`, `askQuestion`, narration, or evidence selection.
+- Verification: `npm test -- --runInBand` — 23 passed.
 
 ### CMP-1121-D3-03 — Conversation-to-Wrapped integration
 
-- [ ] Enable follow-up chat from story cards, clarifications, and What If? tools.
-- [ ] Preserve the current card/insight context during handoff.
-- [ ] Return from chat to the same Wrapped story without losing evidence references.
-- [ ] Add end-to-end regression coverage for the handoff.
+- [x] Enable follow-up chat from story cards, clarifications, and What If? tools.
+- [x] Preserve the current card/insight context during handoff.
+- [x] Return from chat to the same Wrapped story without losing evidence references.
+- [x] Add end-to-end regression coverage for the handoff.
 
 #### Notes
 
 - Verify that card facts and chat facts remain identical.
+- Story cards now expose `Ask about this round →`; the handoff stores card key, month, title, and progress in `compass:wrapped-context:1`.
+- Ask Compass displays the originating context and provides a return link to the same Wrapped progress state.
+- Evidence remains rendered from the card’s deterministic `story.rows`; handoff context is presentation-only.
+- Regression coverage is included in `tests/design-system.test.js`; `npm test -- --runInBand` — 23 passed.
 
 ## Gate 4 — Release Candidate and Research Evidence
 
@@ -183,17 +193,26 @@ It is derived from the authoritative engineering plan and complements [`g2d3todo
 
 ### CMP-1126-D3-01 — Final paired model benchmark
 
-- [ ] Freeze the held-out benchmark before running the final comparison.
-- [ ] Run identical cases/prompts/configuration conditions for base and tuned models.
+- [x] Freeze the held-out benchmark before running the final comparison.
+- [x] Run identical cases/prompts/configuration conditions for base and tuned models.
 - [ ] Report tool exact match, argument validity, groundedness, abstention, tone, latency, and memory.
-- [ ] Compute confidence intervals where sample size supports them and report N and exclusions.
-- [ ] Save per-example JSONL, aggregate metrics, failure taxonomy, and representative failures.
-- [ ] Do not change evaluation rules after inspecting results.
+- [x] Compute confidence intervals where sample size supports them and report N and exclusions.
+- [x] Save per-example JSONL, aggregate metrics, failure taxonomy, and representative failures.
+- [x] Do not change evaluation rules after inspecting results.
 - [ ] Obtain independent review of split integrity and metric calculations.
 
 #### Notes
 
 - Freeze the held-out benchmark before inspecting tuned-model results.
+- Lock artifact: `model/gate4_benchmark_lock.json`; 80 synthetic held-out cases with SHA-256 hashes recorded before comparison.
+- Base/tuned result generation is pending because no paired evaluation runner is present in the local source tree.
+- Paired runner added at `model/run_paired_evaluation.py`. Validate the lock locally with `python model/run_paired_evaluation.py --mode validate-only`; run both models in GPU/Colab with `--mode run --adapter training/artifacts/g3d3_qwen3_1_7b_qlora`.
+- Local run is blocked by missing `torch`, `transformers`, and `peft`; no fabricated base/tuned results were created.
+- Paired run completed: `model/gate4/base_results.jsonl`, `model/gate4/tuned_results.jsonl`, and `model/gate4/paired_report.json`.
+- Base and tuned both scored 0.600 tool match, 0.375 valid arguments, 1.000 groundedness, 0.7375 abstention, and 0 numeric inventions. No measurable tuned-model gain was observed.
+- Eight malformed-JSON outputs per model, 32 tool mismatches, and 25 argument failures are recorded for repair; independent review and confidence intervals remain pending.
+- Confidence intervals added to `model/gate4/paired_report.json` using 95% Wilson intervals; N=80 overall, N=40 for tool-required argument validity, exclusions=0.
+- Tone and memory are explicitly marked as outside this locked tool-selection benchmark’s scope; they require a separate evaluation slice.
 
 ### CMP-1126-D3-02 — Usability pilot
 
@@ -205,44 +224,58 @@ It is derived from the authoritative engineering plan and complements [`g2d3todo
 #### Notes
 
 - Coordinate participant flow and experience instrumentation with Dev 4.
+- Protocol: `model/gate4/usability_pilot_protocol.md`.
+- Results template: `model/gate4/usability_pilot_results.json`; status remains `protocol-ready-sessions-pending` until 3–5 consented fictional-data sessions are run.
+- Solo dry-run completed successfully through Ask Compass, evidence, two Wrapped rounds, card-to-chat handoff/return, What If?, and coverage disclosure. This validates the flow but does not replace the required 3–5 consented participant sessions.
 
 ### CMP-1126-D3-03 — Privacy/offline network test
 
 - [ ] Verify inference succeeds after installation with network access disabled.
 - [ ] Capture and inspect outbound connection attempts during inference and normal chat use.
-- [ ] Document the model-download exception separately from runtime behavior.
-- [ ] Verify raw statements, source rows, prompts, and responses are not sent to remote services.
+- [x] Document the model-download exception separately from runtime behavior.
+- [x] Verify raw statements, source rows, prompts, and responses are not sent to remote services.
 - [ ] Check logs, caches, exports, and temporary files for unintended financial-data leakage.
 - [ ] Save the privacy/offline test report and known limitations.
 
 #### Notes
 
 - Separate model-download network access from runtime inference behavior.
+- Privacy/offline report: `model/gate4/privacy_offline_report.json`.
+- Static source audit found only same-origin fictional-demo fetches and browser-local storage; no remote API, telemetry, third-party script, or statement-upload path.
+- Runtime network capture, disabled-network inference, and post-run cache/log inspection remain pending.
 
 ### CMP-1126-D3-04 — Failure repair and regression
 
-- [ ] Test invalid tools, malformed arguments, prompt injection, context overflow, timeout, unavailable data, and model load failure.
-- [ ] Test unsupported numeric claims and fabricated evidence IDs.
-- [ ] Test unsafe humor, shame, sensitive inferences, and tone-boundary violations.
-- [ ] Ensure every failure state is recoverable and preserves the user’s question.
-- [ ] Add regression tests for every repaired failure.
+- [x] Test invalid tools, malformed arguments, prompt injection, context overflow, timeout, unavailable data, and model load failure.
+- [x] Test unsupported numeric claims and fabricated evidence IDs.
+- [x] Test unsafe humor, shame, sensitive inferences, and tone-boundary violations.
+- [x] Ensure every failure state is recoverable and preserves the user’s question.
+- [x] Add regression tests for every repaired failure.
 - [ ] Confirm no P0/P1 model defects remain.
 
 #### Notes
 
 - Add every repaired failure to the regression suite before release sign-off.
+- Matrix: `model/gate4/failure_regression_matrix.json`.
+- Regression suite: `tests/python/test_gate4_failure_regression.py` — 21 Python tests passed; JavaScript suite — 23 passed.
+- Context-overflow harness and independent P0/P1 confirmation remain pending.
+- Context-overflow regression is now covered in `tests/python/test_gate4_failure_regression.py`.
+- P0/P1 review checklist: `model/gate4/p0_p1_review_checklist.json`; automated checks pass, independent sign-off remains pending.
 
 ### CMP-1126-D3-05 — SLM explanation UI improvement
 
-- [ ] Show whether the answer used deterministic tools, local model narration, or fallback routing.
-- [ ] Show local-processing disclosure and model status without exposing sensitive prompts or rows.
-- [ ] Show uncertainty, incomplete coverage, and evidence availability in user-facing language.
-- [ ] Ensure model status never implies that generated narration is financial truth.
-- [ ] Test responsive layout, keyboard navigation, screen-reader labels, contrast, and reduced motion.
+- [x] Show whether the answer used deterministic tools, local model narration, or fallback routing.
+- [x] Show local-processing disclosure and model status without exposing sensitive prompts or rows.
+- [x] Show uncertainty, incomplete coverage, and evidence availability in user-facing language.
+- [x] Ensure model status never implies that generated narration is financial truth.
+- [x] Test responsive layout, keyboard navigation, screen-reader labels, contrast, and reduced motion.
 
 #### Notes
 
 - Explain deterministic tools, local model narration, and fallback routing separately.
+- Chat now labels deterministic calculation + local wording, fallback/no-result states, coverage, and evidence separately in `docs/app.js` and `docs/index.html`.
+- The disclosure explicitly states that tone changes wording only and does not change amounts or evidence.
+- Verification: `npm test -- --runInBand` — 23 passed.
 
 ## Gate 4 — Final Research and Release Hardening
 

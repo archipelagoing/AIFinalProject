@@ -1,0 +1,17 @@
+{
+  "benchmark": "Compass synthetic paired evaluation",
+  "status": "locked-before-comparison",
+  "test_cases": 80,
+  "all_examples_synthetic": true,
+  "scenario_leakage": false,
+  "files": {
+    "model/benchmark_test.jsonl": "c7b8aae03185bde54bfd4c00112978c28bf5e3e4ec2346509980c790e9567986",
+    "model/benchmark_train.jsonl": "4c3409de4132c5ac195ca8cd40657d6df306f96f7fcf3d52dd966cde9e48db4e",
+    "model/benchmark_report.json": "c9b00ffdb1d4b5a925d59b35845b9d1f9c13d86183d8e91b82eafc931fa0c300"
+  },
+  "comparison": {
+    "base_results": "pending",
+    "tuned_results": "pending",
+    "independent_review": "pending"
+  }
+}

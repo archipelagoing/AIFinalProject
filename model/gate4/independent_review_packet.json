@@ -1,0 +1,21 @@
+{
+  "title": "Gate 4 CMP-1126-D3-01 independent review",
+  "status": "pending-independent-review",
+  "reviewer": "Dev 2 or designated independent reviewer",
+  "artifacts": [
+    "model/gate4_benchmark_lock.json",
+    "model/gate4/base_results.jsonl",
+    "model/gate4/tuned_results.jsonl",
+    "model/gate4/paired_report.json",
+    "model/gate4/tone_memory_evaluation.json"
+  ],
+  "checks": [
+    "Confirm benchmark SHA-256 hashes and 80-case held-out count.",
+    "Confirm no train/test scenario leakage.",
+    "Recompute tool match, argument validity, groundedness, abstention, and latency metrics.",
+    "Confirm malformed JSON is counted as failure rather than discarded.",
+    "Confirm tone and contextual memory remain presentation/context only and cannot alter facts or evidence."
+  ],
+  "decision": null,
+  "notes": "Reviewer should record approval, rejected cases, and required repairs here."
+}

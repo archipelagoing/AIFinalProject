@@ -14,7 +14,7 @@ if sys.version_info < (3, 11):
 
 import streamlit as st
 
-from compass import analytics, awards, chat_safety, classification, db, importer, ollama, overview, questions, scenarios, wrapped, xray
+from compass import analytics, awards, chat_safety, classification, db, importer, ollama, overview, questions, scenarios, trends, wrapped, xray
 from compass.contracts import Transaction, TransactionType, format_money, parse_amount_cents
 from compass.mapping import ColumnMapping
 
@@ -156,6 +156,7 @@ def show_overview(connection: sqlite3.Connection) -> None:
     show_guess(connection, month)
     show_wrapped_cards(connection, month)
     show_awards(connection, month)
+    show_trends(connection, month)
 
 
 def show_what_if(connection: sqlite3.Connection, month: str) -> None:
@@ -384,6 +385,36 @@ def show_wrapped_cards(connection: sqlite3.Connection, month: str) -> None:
     if hidden and st.button("Regenerate cards", key=f"wrapped_regenerate_{month}"):
         wrapped.save_wrapped_cards(connection, month)
         st.rerun()
+
+
+def show_trends(connection: sqlite3.Connection, month: str) -> None:
+    """CMP-1121-D2-02 (ticket 16): monthly spending trend and the month's cumulative line.
+
+    Every number, sentence and chart setting comes from compass.trends: totals from ticket 6's
+    period values (a missing month is a gap, never $0), a zero-based y-axis, partial months
+    dashed and left out of the slope, and sentences that passed the claims verifier.
+    This function only displays. Keys: trends_monthly, trends_cumulative, trends_*_table."""
+    st.subheader("Spending trends")
+    data = trends.build_trends(connection, month, trends.DEFAULT_MONTHS)
+    with st.container(border=True, key="trends_monthly"):
+        st.altair_chart(trends.trend_chart(data["series"]), width="stretch")
+        for sentence in data["sentences"]:
+            st.markdown(sentence)
+        with st.expander("Show as table", key="trends_monthly_table"):
+            st.dataframe(trends.trend_table(data), hide_index=True)
+    cum = data["cumulative"]
+    with st.container(border=True, key="trends_cumulative"):
+        if cum["state"] == "hidden":
+            st.warning(" ".join(data["cumulative_sentences"]) or "This chart is hidden.")
+            return
+        if cum["state"] == "ready":
+            st.altair_chart(trends.cumulative_chart(cum), width="stretch")
+        for sentence in data["cumulative_sentences"]:
+            st.markdown(sentence)
+        if cum["state"] == "ready":
+            st.caption(trends.excluded_line(cum))
+            with st.expander("Show as table", key="trends_cumulative_table"):
+                st.dataframe(trends.cumulative_table(cum), hide_index=True)
 
 
 def render_card_xray(result: dict) -> None:

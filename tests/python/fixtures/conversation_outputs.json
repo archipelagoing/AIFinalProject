@@ -1,0 +1,637 @@
+{
+  "note": "Real tool outputs on synthetic_oct.json + synthetic_sep.json, written by scripts/record_conversation_outputs.py. Do not edit by hand.",
+  "outputs": {
+    "all_aug_vs_sep": {
+      "a": {
+        "coverage": {
+          "complete": false,
+          "covered_end": null,
+          "covered_start": null,
+          "requested": {
+            "end": "2026-09-01",
+            "start": "2026-08-01"
+          }
+        },
+        "evidence_ids": [],
+        "excluded": [],
+        "period": {
+          "end": "2026-09-01",
+          "start": "2026-08-01"
+        },
+        "source_result_id": null,
+        "status": "missing",
+        "total_cents": null
+      },
+      "b": {
+        "coverage": {
+          "complete": true,
+          "covered_end": "2026-10-01",
+          "covered_start": "2026-09-01",
+          "requested": {
+            "end": "2026-10-01",
+            "start": "2026-09-01"
+          }
+        },
+        "evidence_ids": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "excluded": [
+          {
+            "reason": "income",
+            "transaction_id": "S4"
+          }
+        ],
+        "period": {
+          "end": "2026-10-01",
+          "start": "2026-09-01"
+        },
+        "source_result_id": "res_29ee235dc31e",
+        "status": "full",
+        "total_cents": 8550
+      },
+      "delta_cents": null,
+      "evidence_ids": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "excluded": [
+        {
+          "reason": "income",
+          "transaction_id": "S4"
+        }
+      ],
+      "name": null,
+      "pct_change": null,
+      "result_id": "res_262f23e311e3",
+      "scope": "all",
+      "tool": "compare_periods",
+      "warnings": [
+        "missing_period"
+      ]
+    },
+    "amazon_oct": {
+      "average_expense_cents": 4000,
+      "coverage": {
+        "complete": true,
+        "covered_end": "2026-11-05",
+        "covered_start": "2026-10-01",
+        "requested": {
+          "end": "2026-11-01",
+          "start": "2026-10-01"
+        }
+      },
+      "evidence_ids": [
+        "T3",
+        "T4"
+      ],
+      "excluded": [],
+      "expense_count": 1,
+      "gross_expense_cents": 4000,
+      "lines": [
+        {
+          "average_expense_cents": 4000,
+          "count": 2,
+          "evidence_ids": [
+            "T3",
+            "T4"
+          ],
+          "expense_count": 1,
+          "gross_expense_cents": 4000,
+          "key": "Amazon",
+          "refund_count": 1,
+          "refunds_cents": 1500,
+          "spending_cents": 2500
+        }
+      ],
+      "lines_truncated": false,
+      "period": {
+        "end": "2026-11-01",
+        "start": "2026-10-01"
+      },
+      "refund_count": 1,
+      "refunds_cents": 1500,
+      "result_id": "res_b0e596711359",
+      "tool": "merchant_summary",
+      "total_spending_cents": 2500
+    },
+    "cash_flow_oct": {
+      "coverage": {
+        "complete": true,
+        "covered_end": "2026-11-05",
+        "covered_start": "2026-10-01",
+        "requested": {
+          "end": "2026-11-01",
+          "start": "2026-10-01"
+        }
+      },
+      "evidence_ids": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T6"
+      ],
+      "excluded": [
+        {
+          "reason": "transfer",
+          "transaction_id": "T5"
+        }
+      ],
+      "income_cents": 200000,
+      "income_count": 1,
+      "net_cents": 196300,
+      "period": {
+        "end": "2026-11-01",
+        "start": "2026-10-01"
+      },
+      "result_id": "res_eff376213e7a",
+      "spending_cents": 3700,
+      "tool": "net_cash_flow"
+    },
+    "categories_oct": {
+      "average_expense_cents": 1733,
+      "coverage": {
+        "complete": true,
+        "covered_end": "2026-11-05",
+        "covered_start": "2026-10-01",
+        "requested": {
+          "end": "2026-11-01",
+          "start": "2026-10-01"
+        }
+      },
+      "evidence_ids": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "excluded": [
+        {
+          "reason": "transfer",
+          "transaction_id": "T5"
+        },
+        {
+          "reason": "income",
+          "transaction_id": "T6"
+        }
+      ],
+      "expense_count": 3,
+      "gross_expense_cents": 5200,
+      "lines": [
+        {
+          "average_expense_cents": 4000,
+          "count": 2,
+          "evidence_ids": [
+            "T3",
+            "T4"
+          ],
+          "expense_count": 1,
+          "gross_expense_cents": 4000,
+          "key": "Shopping",
+          "refund_count": 1,
+          "refunds_cents": 1500,
+          "spending_cents": 2500
+        },
+        {
+          "average_expense_cents": 600,
+          "count": 2,
+          "evidence_ids": [
+            "T1",
+            "T2"
+          ],
+          "expense_count": 2,
+          "gross_expense_cents": 1200,
+          "key": "Coffee",
+          "refund_count": 0,
+          "refunds_cents": 0,
+          "spending_cents": 1200
+        }
+      ],
+      "lines_truncated": false,
+      "period": {
+        "end": "2026-11-01",
+        "start": "2026-10-01"
+      },
+      "refund_count": 1,
+      "refunds_cents": 1500,
+      "result_id": "res_bc34f6afb9b5",
+      "tool": "category_summary",
+      "total_spending_cents": 3700
+    },
+    "coffee_oct_vs_nov": {
+      "a": {
+        "coverage": {
+          "complete": true,
+          "covered_end": "2026-11-05",
+          "covered_start": "2026-10-01",
+          "requested": {
+            "end": "2026-11-01",
+            "start": "2026-10-01"
+          }
+        },
+        "evidence_ids": [
+          "T1",
+          "T2"
+        ],
+        "excluded": [],
+        "period": {
+          "end": "2026-11-01",
+          "start": "2026-10-01"
+        },
+        "source_result_id": "res_a256d68baa53",
+        "status": "full",
+        "total_cents": 1200
+      },
+      "b": {
+        "coverage": {
+          "complete": false,
+          "covered_end": "2026-11-05",
+          "covered_start": "2026-10-01",
+          "requested": {
+            "end": "2026-12-01",
+            "start": "2026-11-01"
+          }
+        },
+        "evidence_ids": [
+          "T7"
+        ],
+        "excluded": [],
+        "period": {
+          "end": "2026-12-01",
+          "start": "2026-11-01"
+        },
+        "source_result_id": "res_234a8eeba7f2",
+        "status": "partial",
+        "total_cents": 600
+      },
+      "delta_cents": -600,
+      "evidence_ids": [
+        "T1",
+        "T2",
+        "T7"
+      ],
+      "excluded": [],
+      "name": "Coffee",
+      "pct_change": "-50.0",
+      "result_id": "res_afd9491f3bd7",
+      "scope": "category",
+      "tool": "compare_periods",
+      "warnings": [
+        "partial_period"
+      ]
+    },
+    "coffee_sep_vs_oct": {
+      "a": {
+        "coverage": {
+          "complete": true,
+          "covered_end": "2026-10-01",
+          "covered_start": "2026-09-01",
+          "requested": {
+            "end": "2026-10-01",
+            "start": "2026-09-01"
+          }
+        },
+        "evidence_ids": [
+          "S1"
+        ],
+        "excluded": [],
+        "period": {
+          "end": "2026-10-01",
+          "start": "2026-09-01"
+        },
+        "source_result_id": "res_87e55edbffba",
+        "status": "full",
+        "total_cents": 550
+      },
+      "b": {
+        "coverage": {
+          "complete": true,
+          "covered_end": "2026-11-05",
+          "covered_start": "2026-10-01",
+          "requested": {
+            "end": "2026-11-01",
+            "start": "2026-10-01"
+          }
+        },
+        "evidence_ids": [
+          "T1",
+          "T2"
+        ],
+        "excluded": [],
+        "period": {
+          "end": "2026-11-01",
+          "start": "2026-10-01"
+        },
+        "source_result_id": "res_a256d68baa53",
+        "status": "full",
+        "total_cents": 1200
+      },
+      "delta_cents": 650,
+      "evidence_ids": [
+        "S1",
+        "T1",
+        "T2"
+      ],
+      "excluded": [],
+      "name": "Coffee",
+      "pct_change": "118.2",
+      "result_id": "res_702d3d051e0d",
+      "scope": "category",
+      "tool": "compare_periods",
+      "warnings": []
+    },
+    "merchants_oct": {
+      "average_expense_cents": 1733,
+      "coverage": {
+        "complete": true,
+        "covered_end": "2026-11-05",
+        "covered_start": "2026-10-01",
+        "requested": {
+          "end": "2026-11-01",
+          "start": "2026-10-01"
+        }
+      },
+      "evidence_ids": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "excluded": [
+        {
+          "reason": "transfer",
+          "transaction_id": "T5"
+        },
+        {
+          "reason": "income",
+          "transaction_id": "T6"
+        }
+      ],
+      "expense_count": 3,
+      "gross_expense_cents": 5200,
+      "lines": [
+        {
+          "average_expense_cents": 4000,
+          "count": 2,
+          "evidence_ids": [
+            "T3",
+            "T4"
+          ],
+          "expense_count": 1,
+          "gross_expense_cents": 4000,
+          "key": "Amazon",
+          "refund_count": 1,
+          "refunds_cents": 1500,
+          "spending_cents": 2500
+        },
+        {
+          "average_expense_cents": 600,
+          "count": 2,
+          "evidence_ids": [
+            "T1",
+            "T2"
+          ],
+          "expense_count": 2,
+          "gross_expense_cents": 1200,
+          "key": "Starbucks",
+          "refund_count": 0,
+          "refunds_cents": 0,
+          "spending_cents": 1200
+        }
+      ],
+      "lines_truncated": false,
+      "period": {
+        "end": "2026-11-01",
+        "start": "2026-10-01"
+      },
+      "refund_count": 1,
+      "refunds_cents": 1500,
+      "result_id": "res_2fc4a5dd4b0c",
+      "tool": "merchant_summary",
+      "total_spending_cents": 3700
+    },
+    "starbucks_oct": {
+      "average_expense_cents": 600,
+      "coverage": {
+        "complete": true,
+        "covered_end": "2026-11-05",
+        "covered_start": "2026-10-01",
+        "requested": {
+          "end": "2026-11-01",
+          "start": "2026-10-01"
+        }
+      },
+      "evidence_ids": [
+        "T1",
+        "T2"
+      ],
+      "excluded": [],
+      "expense_count": 2,
+      "gross_expense_cents": 1200,
+      "lines": [
+        {
+          "average_expense_cents": 600,
+          "count": 2,
+          "evidence_ids": [
+            "T1",
+            "T2"
+          ],
+          "expense_count": 2,
+          "gross_expense_cents": 1200,
+          "key": "Starbucks",
+          "refund_count": 0,
+          "refunds_cents": 0,
+          "spending_cents": 1200
+        }
+      ],
+      "lines_truncated": false,
+      "period": {
+        "end": "2026-11-01",
+        "start": "2026-10-01"
+      },
+      "refund_count": 0,
+      "refunds_cents": 0,
+      "result_id": "res_2f435fa3565a",
+      "tool": "merchant_summary",
+      "total_spending_cents": 1200
+    },
+    "transactions_oct": {
+      "coverage": {
+        "complete": true,
+        "covered_end": "2026-11-05",
+        "covered_start": "2026-10-01",
+        "requested": {
+          "end": "2026-11-01",
+          "start": "2026-10-01"
+        }
+      },
+      "evidence_ids": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6"
+      ],
+      "excluded": [],
+      "net_cents": 176300,
+      "period": {
+        "end": "2026-11-01",
+        "start": "2026-10-01"
+      },
+      "result_id": "res_893228ede770",
+      "rows": [
+        {
+          "amount_cents": -575,
+          "category": "Coffee",
+          "description": "STARBUCKS #1234",
+          "id": "T1",
+          "merchant": "Starbucks",
+          "posted_date": "2026-10-03",
+          "type": "expense"
+        },
+        {
+          "amount_cents": -625,
+          "category": "Coffee",
+          "description": "STARBUCKS #0987",
+          "id": "T2",
+          "merchant": "Starbucks",
+          "posted_date": "2026-10-10",
+          "type": "expense"
+        },
+        {
+          "amount_cents": -4000,
+          "category": "Shopping",
+          "description": "AMZN MKTP US",
+          "id": "T3",
+          "merchant": "Amazon",
+          "posted_date": "2026-10-15",
+          "type": "expense"
+        },
+        {
+          "amount_cents": 1500,
+          "category": "Shopping",
+          "description": "AMZN REFUND",
+          "id": "T4",
+          "merchant": "Amazon",
+          "posted_date": "2026-10-20",
+          "type": "refund"
+        },
+        {
+          "amount_cents": -20000,
+          "category": "Transfer",
+          "description": "XFER TO SAVINGS",
+          "id": "T5",
+          "merchant": "Transfer to Savings",
+          "posted_date": "2026-10-25",
+          "type": "transfer"
+        },
+        {
+          "amount_cents": 200000,
+          "category": "Income",
+          "description": "ACME PAYROLL",
+          "id": "T6",
+          "merchant": "Paycheck",
+          "posted_date": "2026-10-31",
+          "type": "income"
+        }
+      ],
+      "tool": "get_transactions",
+      "truncated": false
+    }
+  },
+  "recordings": {
+    "all_aug_vs_sep": {
+      "args": [
+        "2026-08-01",
+        "2026-09-01",
+        "2026-09-01",
+        "2026-10-01"
+      ],
+      "kwargs": {},
+      "tool": "compare_periods"
+    },
+    "amazon_oct": {
+      "args": [
+        "2026-10-01",
+        "2026-11-01"
+      ],
+      "kwargs": {
+        "merchant": "Amazon"
+      },
+      "tool": "merchant_summary"
+    },
+    "cash_flow_oct": {
+      "args": [
+        "2026-10-01",
+        "2026-11-01"
+      ],
+      "kwargs": {},
+      "tool": "net_cash_flow"
+    },
+    "categories_oct": {
+      "args": [
+        "2026-10-01",
+        "2026-11-01"
+      ],
+      "kwargs": {},
+      "tool": "category_summary"
+    },
+    "coffee_oct_vs_nov": {
+      "args": [
+        "2026-10-01",
+        "2026-11-01",
+        "2026-11-01",
+        "2026-12-01"
+      ],
+      "kwargs": {
+        "name": "Coffee",
+        "scope": "category"
+      },
+      "tool": "compare_periods"
+    },
+    "coffee_sep_vs_oct": {
+      "args": [
+        "2026-09-01",
+        "2026-10-01",
+        "2026-10-01",
+        "2026-11-01"
+      ],
+      "kwargs": {
+        "name": "Coffee",
+        "scope": "category"
+      },
+      "tool": "compare_periods"
+    },
+    "merchants_oct": {
+      "args": [
+        "2026-10-01",
+        "2026-11-01"
+      ],
+      "kwargs": {},
+      "tool": "merchant_summary"
+    },
+    "starbucks_oct": {
+      "args": [
+        "2026-10-01",
+        "2026-11-01"
+      ],
+      "kwargs": {
+        "merchant": "Starbucks"
+      },
+      "tool": "merchant_summary"
+    },
+    "transactions_oct": {
+      "args": [
+        "2026-10-01",
+        "2026-11-01"
+      ],
+      "kwargs": {},
+      "tool": "get_transactions"
+    }
+  },
+  "version": 1
+}

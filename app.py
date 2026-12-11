@@ -578,6 +578,8 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
     if submitted:
         # Persist the question, never a cached monetary answer or a model result.
         st.session_state["asked_question"] = question
+        # Ticket 14: model prose from an earlier turn must never be checked against this turn.
+        st.session_state.pop("assistant_answer_text", None)
         try:
             with st.spinner("Validating the question and checking local evidence…"):
                 _, status = ollama.route(question, transactions, selected_month, model=model,
@@ -617,7 +619,20 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
         "Direct": "Here’s the verified result from the selected source rows.",
         "Roast": "Here’s the verified result; the receipts are doing the talking.",
     }
-    st.caption(tone_copy[st.session_state.get("ask_tone", "Neutral")])
+    # Ticket 14 (CMP-1121-D2-03): all assistant prose goes through the claim verifier.
+    # "assistant_answer_text" is where model-written wording for this turn goes (Dev 4's local
+    # narration, recorded answers in tests); without it the deterministic sentence is used.
+    # Only verified.display_text is ever shown - a blocked answer shows the safe fallback.
+    model_text = st.session_state.get("assistant_answer_text")
+    if model_text is None:
+        model_text = tone_copy[st.session_state.get("ask_tone", "Neutral")] + " " + questions.answer_sentence(answer)
+    verified = questions.display_text(model_text, [questions.answer_tool_output(answer)], f"{request.tool}:{request.month}")
+    if verified.ok:
+        st.caption(verified.display_text)
+    else:
+        st.session_state["blocked_claim_count"] = st.session_state.get("blocked_claim_count", 0) + 1
+        st.warning(verified.display_text)
+        st.caption("Sources: see 'Answer evidence - included source rows' below.")
     filters = f"Tool: {request.tool}; month: {request.month}; accounts: all imported accounts"
     if request.category is not None:
         filters += f"; category: {request.category}"

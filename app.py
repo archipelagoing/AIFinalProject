@@ -14,7 +14,7 @@ if sys.version_info < (3, 11):
 
 import streamlit as st
 
-from compass import analytics, chat_safety, classification, db, importer, ollama, overview, questions, scenarios, xray
+from compass import analytics, awards, chat_safety, classification, db, importer, ollama, overview, questions, scenarios, xray
 from compass.contracts import Transaction, TransactionType, format_money, parse_amount_cents
 from compass.mapping import ColumnMapping
 
@@ -154,6 +154,7 @@ def show_overview(connection: sqlite3.Connection) -> None:
     show_xray(connection, data)
     show_what_if(connection, month)
     show_guess(connection, month)
+    show_awards(connection, month)
 
 
 def show_what_if(connection: sqlite3.Connection, month: str) -> None:
@@ -283,6 +284,32 @@ def show_guess(connection: sqlite3.Connection, month: str) -> None:
                    "(purchases minus refunds). Transfers, income and unknown rows are not spending.")
     st.button("Play again", key="guess_reset", on_click=_reset_guess)
 
+
+def show_awards(connection: sqlite3.Connection, month: str) -> None:
+    """CMP-1119-D2-04 (ticket 12): Money Awards. Up to four award cards for the month, each picked
+    by a fixed rule, backed by a named metric, and with its source transactions one click away.
+
+    Every winner, number and sentence comes from compass.awards (deterministic, integer cents);
+    this function only displays them. Only a FULL month gets awards. The card is read-only: it
+    never writes to the database (compass.awards.save_awards stores awards when a caller asks).
+    Widgets and containers use "awards_*" keys."""
+    st.subheader("Money Awards")
+    run = awards.awards_for_month(connection, month)
+    if run.status != awards.STATUS_OK:
+        st.info(awards.not_offered_text(run))
+        return
+    if not run.picked:
+        st.info(awards.no_awards_text(run))
+        return
+    columns = st.columns(len(run.picked))
+    for column, award, card in zip(columns, run.picked, awards.cards(run)):
+        with column.container(border=True, key=f"awards_card_{card['position']}"):
+            st.caption(card["title"])
+            st.markdown(f"**{card['winner']}**")
+            st.write(card["sentence"])
+            with st.expander(f"Show sources ({len(card['evidence_ids'])})"):
+                st.dataframe(awards.source_rows(award, run.rows), hide_index=True)
+                st.caption(awards.sources_text(award, run.rows))
 
 def show_xray(connection: sqlite3.Connection, data: dict) -> None:
     """CMP-1114-D2-02: Financial X-Ray. Pick any amount on the card and see exactly which

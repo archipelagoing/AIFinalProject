@@ -271,4 +271,4 @@ button:disabled { opacity: 1; cursor: progress; }
 /* Keep the game-show host proportional to the board. */
 .wrapped-show .show-stage{grid-template-columns:112px minmax(0,1fr) 150px}
 .wrapped-show .show-host img{width:82px;height:82px}
-.pig-companion-status{display:block;color:var(--compass-muted);font-size:9px;text-transform:uppercase;letter-spacing:.06em}.pig-companion[data-pig-state="thinking"] .pig-companion-art,.pig-companion[data-pig-state="listening"] .pig-companion-art{animation-duration:1.2s}.pig-companion[data-pig-state="reveal"] .pig-companion-art{filter:drop-shadow(0 0 10px rgba(199,154,53,.65))}.pig-companion[data-pig-state="supportive"] .pig-companion-art{opacity:.72}
+.pig-companion-status{display:block;color:var(--compass-muted);font-size:9px;text-transform:uppercase;letter-spacing:.06em}.pig-companion[data-state="thinking"] .pig-companion-art,.pig-companion[data-state="listening"] .pig-companion-art{animation-duration:1.2s}.pig-companion[data-state="reveal"] .pig-companion-art{filter:drop-shadow(0 0 10px rgba(199,154,53,.65))}.pig-companion[data-state="supportive"] .pig-companion-art{opacity:.72}

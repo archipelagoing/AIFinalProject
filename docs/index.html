@@ -75,11 +75,11 @@
       <footer class="main-footer"><span>compass <span class="muted">/ a clearer way forward</span></span><span>Experimental · Inspectable calculations · No financial advice</span><span class="mobile-controls"><button id="mobile-privacy" class="text-button">About / privacy</button> · <button id="mobile-clear" class="text-button">Clear saved data</button></span></footer>
     </main>
   </div>
-  <aside id="pig-companion" class="pig-companion" aria-label="Compass flying ceramic piggy bank companion" data-pig-state="idle">
+  <aside id="pig-companion" class="pig-companion" data-state="idle" aria-label="Compass flying ceramic piggy bank companion">
     <div class="pig-companion-art" aria-hidden="true">
       <img src="./assets/piggy-bank.png" alt="">
     </div>
-    <p class="pig-companion-label">Local companion</p><span class="pig-companion-status" role="status" aria-live="polite">ready</span>
+    <p class="pig-companion-label">Local companion</p><span id="pig-message" class="pig-companion-status" role="status" aria-live="polite">ready</span>
   </aside>
   <dialog id="modal" aria-labelledby="modal-title"><div class="modal-heading"><h2 id="modal-title"></h2><button id="close-modal" aria-label="Close dialog" class="icon-button">×</button></div><div id="modal-content"></div></dialog>
   <input id="file-input" type="file" accept=".csv,text/csv" hidden>

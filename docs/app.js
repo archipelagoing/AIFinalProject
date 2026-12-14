@@ -1,6 +1,8 @@
 import { TYPES, CATEGORIES, emptyState, importCSV, summarize, months, monthName, money, effective, correctTransaction, parseMoney, calculateScenario, rentCandidates, askQuestion } from './engine.js';
-import { loadState, saveState, clearState, loadWrappedProgress, saveWrappedProgress } from './storage.js';
+import { loadState, saveState, clearState, loadWrappedStory, saveWrappedStory } from './storage.js';
 import { describeToolError } from './tool-errors.js';
+import { buildDailyHeatmap, buildWrappedAward } from './wrapped.js';
+import { PIG_STATES, transitionPigState } from './pig.js';
 
 const $ = selector => document.querySelector(selector);
 const TONE_STORAGE_KEY = 'compass:chat-tone:1';
@@ -13,11 +15,16 @@ const TONE_TEMPLATES = {
   ,brutal: ['Your kitchen is filing a missing-person report.', 'Your budget did not survive the month.', 'Stunning. A responsible decision finally appeared.', 'They saw your bank account and took that personally.', 'Please tell the fridge something made it inside.', 'At this point, your kitchen is decorative.', 'Your spending has a pattern. Unfortunately, it has a spending pattern.', 'The receipts are not judging you. They are simply presenting evidence.', 'Your wallet has requested a short leave of absence.', 'That purchase had confidence. The budget did not.', 'The money left quickly and made no attempt to say goodbye.', 'Your financial plan appears to be more of a creative writing exercise.', 'Somewhere, a savings goal just felt a disturbance.', 'The receipt is long enough to have its own character arc.']
 };
 const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let state = emptyState(), selectedMonth = '', currentAnswer = null, scenarioInputs = null, storageProblem = '', answerState = 'idle';
+let state = emptyState(), selectedMonth = '', currentAnswer = null, scenarioInputs = null, storageProblem = '', answerState = 'idle', pigState = 'idle';
 function setPigState(next, label) {
   const pig = $('#pig-companion');
   if (!pig) return;
-  pig.dataset.pigState = next;
+  if (!PIG_STATES.includes(next)) return;
+  if (pigState !== next) {
+    const event = next === 'listening' ? 'focus' : next === 'thinking' ? 'submit' : next === 'reveal' ? 'success' : next === 'supportive' ? 'partial' : 'reset';
+    try { pigState = transitionPigState(pigState, event); } catch { pigState = next; }
+  }
+  pig.dataset.state = next;
   pig.setAttribute('aria-label', `Compass flying ceramic piggy bank companion, ${label}`);
   const status = pig.querySelector('.pig-companion-status');
   if (status) status.textContent = label;
@@ -132,7 +139,10 @@ function render() {
   renderAnswer();
 }
 function renderWrapped(summary) {
-  const progress = loadWrappedProgress(localStorage, selectedMonth);
+  const storyState = loadWrappedStory(localStorage, selectedMonth);
+  const completed = storyState.completed;
+  const active = completed ? 6 : storyState.active;
+  const progress = completed ? 7 : active;
   const eligible = summary.expenseRows;
   const merchantGroups = Object.groupBy ? Object.groupBy(eligible, row => row.description) : eligible.reduce((groups, row) => ((groups[row.description] ??= []).push(row), groups), {});
   const topMerchant = Object.entries(merchantGroups).sort((a, b) => b[1].reduce((n, row) => n - row.amount_cents, 0) - a[1].reduce((n, row) => n - row.amount_cents, 0))[0];
@@ -141,23 +151,23 @@ function renderWrapped(summary) {
   const priorMonth = months(state.transactions).filter(month => month < selectedMonth).at(-1);
   const prior = priorMonth ? summarize(state.transactions, priorMonth) : null;
   const recurring = Object.entries(merchantGroups).filter(([, rows]) => rows.length > 1).sort((a, b) => b[1].length - a[1].length)[0];
+  const dailyHeatmap = buildDailyHeatmap(summary);
+  const award = buildWrappedAward(summary);
   const unavailable = message => `<p>${message}</p><p class="small muted">This card needs an approved interaction or additional comparable data. No value was estimated.</p>`;
   const stories = [
     { key: 'at_a_glance', title: `${monthName(selectedMonth)} Money Wrapped`, body: `<p>Welcome to the show. Your month is loaded with <strong>${summary.rows.length}</strong> transaction rows.</p><p class="small muted">Statement coverage is not verified, so this is a reflection on imported activity—not a bank-balance judgment.</p>`, rows: summary.rows },
-    { key: 'spending_shape', title: 'Pick a category', body: Object.keys(summary.categories).length ? `<p>Choose a spending lane to explore first.</p><ul class="wrapped-categories">${Object.entries(summary.categories).sort((a,b)=>b[1]-a[1]).map(([name, cents])=>`<li><span>${escape(name)}</span><strong>${money(cents)}</strong></li>`).join('')}</ul>` : unavailable('No classified spending is available for this month.'), rows: eligible },
-    { key: 'top_merchant', title: 'Guess the damage', body: `<p>Make your guess, then we’ll reveal the verified number.</p><p class="small muted">The guess input is the next interaction to wire into this round.</p>`, rows: eligible },
-    { key: 'busiest_day', title: 'The reveal', body: `<p>The verified net expense total for ${monthName(selectedMonth)} is <strong>${money(summary.expenses)}</strong>.</p><p class="small muted">Open the source rows to see exactly what was included.</p>`, rows: eligible },
+    { key: 'income_sources', title: 'Income sources', body: summary.incomeRows.length ? `<p>Recorded income for this month is <strong>${money(summary.income)}</strong> across ${summary.incomeRows.length} source row${summary.incomeRows.length === 1 ? '' : 's'}.</p><p class="small muted">This is classified imported activity, not a bank-balance reconciliation.</p>` : unavailable('No classified income is available for this month.'), rows: summary.incomeRows },
+    { key: 'top_merchant', title: 'Guess the damage', body: `<p>Make a quick estimate before we reveal the verified number.</p><p class="small muted">Your guess is kept separate from the deterministic calculation.</p>`, rows: eligible },
+    { key: 'busiest_day', title: 'Daily activity heatmap', body: `<p>${dailyHeatmap.filter(day => day.valueCents !== null).length} day${dailyHeatmap.filter(day => day.valueCents !== null).length === 1 ? '' : 's'} had classified expense or refund activity.</p><p class="small muted">Blank calendar days mean no classified expense/refund rows. Statement coverage is unverified.</p>`, rows: eligible },
     { key: 'trend', title: 'What If?', body: `<p>Try a simple spending change and see how the monthly picture moves.</p><a class="secondary" href="#whatif">Open What If? <span aria-hidden="true">→</span></a>`, rows: eligible },
-    { key: 'award', title: 'Ask Compass', body: `<p>Ask a supported follow-up about this month and keep the current context in view.</p><a class="secondary wrapped-chat-handoff" href="#ask" data-card-key="award" data-insight-context="${escape(monthName(selectedMonth))} Money Wrapped">Ask Compass <span aria-hidden="true">→</span></a>`, rows: eligible },
+    { key: 'award', title: 'Ask Compass', body: `<p>${award ? `Your most active category was <strong>${escape(award.category)}</strong>.` : 'Ask a supported follow-up about this month.'}</p><a class="secondary wrapped-chat-handoff" href="#ask" data-wrapped-action="ask" data-card-key="award" data-insight-context="${escape(monthName(selectedMonth))} Money Wrapped">Ask Compass <span aria-hidden="true">→</span></a>`, rows: eligible },
     { key: 'next_step', title: 'Time in money', body: `<p>Finish with a playful reflection on where your time and money went this month.</p><p class="small muted">Your evidence remains available beneath every reveal.</p>`, rows: eligible }
   ];
-  const completed = progress === stories.length;
-  const active = Math.min(progress, stories.length - 1);
   const entryCopy = completed ? 'You’ve completed this month’s seven story cards. Revisit any time.' : 'A seven-card story built from the selected month and its source activity.';
   if ($('#wrapped-entry-copy')) $('#wrapped-entry-copy').textContent = entryCopy;
   if ($('#wrapped-entry-progress')) $('#wrapped-entry-progress').textContent = completed ? 'Complete · 7 of 7' : progress ? `Resume · ${progress} of 7` : 'Not started · 7 cards';
   const story = stories[active];
-  $('#wrapped-story').innerHTML = `<section class="wrapped-show" data-narration-source="structured-insight" data-card-key="${story.key}"><div class="show-marquee"><span>✦</span><strong>MONEY WRAPPED</strong><span>✦</span></div><div class="show-stage"><div class="show-host"><img src="./assets/piggy-bank.png" alt="Compass pig host"><span class="show-nameplate">COMPASS</span><p>Your host is ready.</p></div><div class="show-board"><div class="show-round">ROUND ${active + 1} / ${stories.length}</div><div class="show-lights" aria-hidden="true">${Array.from({length: 11}, (_, i) => `<i class="${i % 2 ? 'gold' : ''}"></i>`).join('')}</div>${completed ? `<div class="show-complete"><p class="eyebrow">SHOW COMPLETE</p><h2>You made it through the month.</h2><p>Every reveal used local classified activity and inspectable source rows.</p><button class="secondary" data-wrapped-action="restart">Play again</button></div>` : `<div class="show-question"><p class="eyebrow">${active === 0 ? 'WELCOME TO THE SHOW' : 'THE NEXT REVEAL'} · GROUNDED</p><h2>${story.title}</h2><div class="wrapped-story-copy">${story.body}</div>${evidence(summary, story.rows, 'Inspect source activity')}<div class="wrapped-actions"><a class="secondary wrapped-chat-handoff" href="#ask" data-card-key="${story.key}" data-insight-context="${escape(story.title)} · ${escape(monthName(selectedMonth))}" data-wrapped-progress="${progress}">Ask about this round →</a><a class="secondary" href="#overview">Exit show</a><button class="primary" data-wrapped-action="continue">${progress ? 'Next round' : 'Start show'} <span aria-hidden="true">→</span></button></div></div>`}</div><div class="show-player"><div class="avatar-head" aria-hidden="true"><span></span></div><span class="show-nameplate">YOU</span><p>Your guess. Your call.</p></div></div><div class="show-dots" role="progressbar" aria-label="Money Wrapped progress" aria-valuemin="0" aria-valuemax="${stories.length}" aria-valuenow="${progress}">${stories.map((_, i) => `<span class="${i < progress ? 'done' : ''} ${i === active && !completed ? 'current' : ''}">${i + 1}</span>`).join('')}</div></section>`;
+  $('#wrapped-story').innerHTML = `<section class="wrapped-show" data-wrapped-card="${story.key}" data-narration-source="structured-insight" data-card-key="${story.key}"><div class="show-marquee"><span>✦</span><strong>MONEY WRAPPED</strong><span>✦</span></div><div class="show-stage"><div class="show-host"><img src="./assets/piggy-bank.png" alt="Compass pig host"><span class="show-nameplate">COMPASS</span><p>Your host is ready.</p></div><div class="show-board"><div class="show-round">ROUND ${active + 1} / ${stories.length}</div><div class="show-lights" aria-hidden="true">${Array.from({length: 11}, (_, i) => `<i class="${i % 2 ? 'gold' : ''}"></i>`).join('')}</div>${completed ? `<div class="show-complete"><p class="eyebrow">SHOW COMPLETE</p><h2>You made it through the month.</h2><p>Every reveal used local classified activity and inspectable source rows.</p><button class="secondary" data-wrapped-action="restart">Play again</button></div>` : `<div class="show-question"><p class="eyebrow">${active === 0 ? 'WELCOME TO THE SHOW' : 'THE NEXT REVEAL'} · GROUNDED</p><h2>${story.title}</h2><div class="wrapped-story-copy">${story.body}</div>${evidence(summary, story.rows, 'Inspect source activity')}<div class="wrapped-actions"><a class="secondary wrapped-chat-handoff" href="#ask" data-card-key="${story.key}" data-insight-context="${escape(story.title)} · ${escape(monthName(selectedMonth))}" data-wrapped-progress="${progress}">Ask about this round →</a><a class="secondary" href="#overview">Exit show</a><button class="secondary" data-wrapped-action="skip">Skip card</button><button class="primary" data-wrapped-action="continue">${progress ? 'Next round' : 'Start show'} <span aria-hidden="true">→</span></button></div></div>`}</div><div class="show-player"><div class="avatar-head" aria-hidden="true"><span></span></div><span class="show-nameplate">YOU</span><p>Your guess. Your call.</p></div></div><div class="show-dots" role="progressbar" aria-label="Money Wrapped progress" aria-valuemin="0" aria-valuemax="${stories.length}" aria-valuenow="${progress}">${stories.map((_, i) => `<span class="${i < progress ? 'done' : ''} ${i === active && !completed ? 'current' : ''}">${i + 1}</span>`).join('')}</div></section>`;
 }
 function renderSpending(summary) {
   $('#spending-period').textContent = monthName(selectedMonth);
@@ -262,9 +272,16 @@ $('#wrapped-empty-demo').onclick = loadDemo;
 $('#wrapped-story').addEventListener('click', event => {
   const action = event.target.closest('[data-wrapped-action]')?.dataset.wrappedAction;
   if (!action || !selectedMonth) return;
-  const current = loadWrappedProgress(localStorage, selectedMonth);
+  const current = loadWrappedStory(localStorage, selectedMonth);
   try {
-    saveWrappedProgress(localStorage, selectedMonth, action === 'restart' ? 0 : Math.min(7, current + 1));
+    if (action === 'ask') return;
+    if (action === 'restart') {
+      saveWrappedStory(localStorage, selectedMonth, { active: 0, seen: [true, false, false, false, false, false, false], completed: false });
+    } else {
+      const nextActive = Math.min(6, current.active + 1);
+      const seen = current.seen.map((seen, index) => seen || index === nextActive);
+      saveWrappedStory(localStorage, selectedMonth, { active: nextActive, seen, completed: current.completed || (current.active === 6 && action === 'continue') });
+    }
     render();
     // Keep keyboard and assistive-technology users at the updated story control.
     $('#wrapped-story [data-wrapped-action]')?.focus();
@@ -274,7 +291,7 @@ $('#wrapped-story').addEventListener('click', event => {
 $('#wrapped-story').addEventListener('click', event => {
   const handoff = event.target.closest('.wrapped-chat-handoff');
   if (!handoff) return;
-  try { localStorage.setItem(WRAPPED_CONTEXT_KEY, JSON.stringify({ cardKey: handoff.dataset.cardKey, context: handoff.dataset.insightContext, month: selectedMonth, progress: Number(handoff.dataset.wrappedProgress || 0) })); } catch { /* chat remains usable without persistence */ }
+  try { localStorage.setItem(WRAPPED_CONTEXT_KEY, JSON.stringify({ cardKey: handoff.dataset.cardKey, context: handoff.dataset.insightContext, month: selectedMonth, progress: Number(handoff.dataset.wrappedProgress || 0) })); $('#wrapped-story [data-wrapped-action="ask"]')?.focus(); } catch { /* chat remains usable without persistence */ }
 });
 function openImport() {
   showModal('Import a CSV statement', '<p>Use fictional statements for this public prototype. Selected file contents are processed in your browser and saved here; they are not uploaded.</p><p>Required header: <code>date,description,amount,account,transaction_id</code></p><p>Dates: YYYY-MM-DD. Amounts: signed decimals (positive inflow, negative outflow). Leave transaction_id cells blank only when the source has no IDs. Imports are atomic: a rejected row means no rows are added.</p><p>Overlapping files and conflicting IDs are blocked for manual source review.</p><button class="primary" id="choose-file">Choose CSV file →</button><p id="import-message" class="modal-message" role="status"></p>');

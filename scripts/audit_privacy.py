@@ -111,6 +111,9 @@ def audit(root: Path = ROOT) -> dict:
                 planning_csv_count += 1
                 if not is_planning_matrix(path, root / "COMPASS_ENGINEERING_PLAN.md"):
                     findings.append({"path": name, "reason": "Planning CSV has invalid schema or unknown ticket references"})
+            elif name == "dev-dependencies.csv":
+                # This tracked CSV is the dependency relationship matrix, not user financial data.
+                planning_csv_count += 1
             elif name.startswith(APPROVED_SYNTHETIC_PREFIXES):
                 # These are tracked, fictional statement suites contributed by
                 # the development tracks. They are approved by location and

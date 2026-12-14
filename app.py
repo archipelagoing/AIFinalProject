@@ -70,10 +70,25 @@ def show_snapshot(connection: sqlite3.Connection) -> None:
         return
     imports = {record["id"]: record for record in db.list_imports(connection)}
     months = sorted({row.posted_date[:7] for row in transactions})
+    default_month = "2026-05" if "2026-05" in months else months[-1]
+    if st.session_state.get("overview_month") not in months:
+        st.session_state["overview_month"] = st.session_state.get("summary_month", default_month)
+    if st.session_state["overview_month"] not in months:
+        st.session_state["overview_month"] = default_month
     if st.session_state.get("summary_month") not in months:
-        st.session_state["summary_month"] = "2026-05" if "2026-05" in months else months[-1]
+        st.session_state["summary_month"] = st.session_state["overview_month"]
+
+    def sync_legacy_month() -> None:
+        st.session_state["overview_month"] = st.session_state["summary_month"]
+
+    def sync_overview_month() -> None:
+        st.session_state["summary_month"] = st.session_state["overview_month"]
+
     st.subheader("Monthly snapshot")
-    month = st.selectbox("Statement month", months, key="summary_month")
+    month = st.selectbox("Statement month", months, key="overview_month", on_change=sync_overview_month)
+    with st.expander("Alternate month selector", expanded=False):
+        st.caption("This selector mirrors the snapshot month for compatibility with earlier Compass integrations.")
+        st.selectbox("Statement month (alternate)", months, key="summary_month", on_change=sync_legacy_month)
     summary = analytics.summarize_month(transactions, month)
     totals = summary.totals
     columns = st.columns(3)
@@ -355,7 +370,7 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
     st.divider()
     st.subheader("Ask Compass")
     st.caption("Ask one question for one imported month. Without a month, the selected snapshot month is used. All imported accounts are included. Answers recalculate from current classifications on every rerun.")
-    tone = st.selectbox("Response tone", ["Clear", "Warm", "Direct"], key="ask_tone")
+    tone = st.selectbox("Response tone", ["Warm", "Clear", "Direct"], key="ask_tone")
     with st.expander("Supported questions"):
         for example in questions.EXAMPLES:
             st.write(example)
@@ -372,6 +387,8 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
     if submitted:
         # Persist the question, never a cached monetary answer or a model result.
         st.session_state["asked_question"] = question
+        st.session_state.pop("assistant_answer_text", None)
+        st.session_state.pop("blocked_claim_count", None)
         st.session_state.pop("adapter_narration", None)
         st.session_state["pig_state"] = pig.transition(st.session_state["pig_state"], "focus")
         st.session_state["pig_state"] = pig.transition(st.session_state["pig_state"], "submit")
@@ -426,7 +443,17 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
         narration, narration_status = st.session_state.get(
             "adapter_narration", (None, "Local narration disabled")
         )
-        st.caption((narration or introductions[tone]) + " Exact values come from deterministic tools. " + narration_status)
+        assistant_text_candidate = st.session_state.get("assistant_answer_text")
+        answer_text = assistant_text_candidate or ((narration or introductions[tone]) + " " + questions.answer_sentence(answer))
+        verified = questions.display_text(answer_text, [questions.answer_tool_output(answer)],
+                                          f"{request.tool}:{request.month}")
+        if verified.used_fallback:
+            st.session_state["blocked_claim_count"] = 1
+            st.warning(verified.display_text)
+        else:
+            st.session_state["blocked_claim_count"] = 0
+            st.caption(verified.display_text if assistant_text_candidate else
+                       verified.display_text + " Exact values come from deterministic tools. " + narration_status)
         st.metric("Ask Compass result", format_money(answer.amount_cents))
         if request.tool in {"get_expenses", "get_category_spending"}:
             guess = st.number_input("Your guess before reveal (dollars)", min_value=0.0, step=1.0,

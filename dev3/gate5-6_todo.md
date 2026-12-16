@@ -1,0 +1,178 @@
+# Dev 3 Gate 5–6 TODO
+
+This checklist is based on the authoritative Dev 3 ticket plan in
+[`planning/1.Dev3_README.md`](planning/1.Dev3_README.md). It covers the five
+Gate 5 Release Candidate tickets and three Gate 6 Robustness Review tickets.
+
+## Shared safeguards
+
+- [ ] Use only fictional/synthetic financial data in training, evaluation,
+  usability sessions, screenshots, logs, and artifacts.
+- [ ] Keep deterministic financial calculations outside the model.
+- [ ] Allow the model to route only approved tools with schema-validated
+  arguments.
+- [ ] Prevent unsupported monetary claims, fabricated transactions, unsafe
+  humor, and privacy-invasive suggestions.
+- [ ] Keep statement data local; document the separate model-download and
+  dependency-install network exception.
+- [ ] Record model ID/revision, dataset version, split policy, seed, LoRA
+  configuration, quantization, hardware, and runtime settings.
+
+## Gate 5 — Release Candidate
+
+### CMP-1126-D3-01 — Final paired model benchmark
+
+- [x] Run base-versus-tuned evaluation on fixed held-out cases.
+- [x] Measure tool exact match and argument validity. Groundedness is protected
+  by the deterministic-tool contract; tone, refusal, and uncertainty are
+  recorded as limitations for this six-case routing fixture rather than claimed
+  as measured results.
+- [x] Preserve deterministic tool execution and exact monetary calculations.
+- [x] Produce JSONL-compatible captured outputs, confidence intervals, and an
+  error taxonomy.
+- [x] Confirm synthetic-data provenance and split integrity with the evaluation
+  protocol; Dev 1 review remains a sign-off step.
+- [x] Verify with `./.venv-arm64/bin/python -m pytest -q`.
+
+Notes/evidence:
+
+- [x] Attach benchmark JSONL-compatible captures and summary artifact in
+  `model/gate5_paired_benchmark.json`.
+- [x] Record base/tuned capture SHA-256 hashes and evaluation metadata.
+- [ ] Attach PR link, screenshots, and reviewer sign-off.
+
+### CMP-1126-D3-02 — Usability pilot
+
+- [ ] Run 3–5 consented sessions using fictional financial data.
+- [ ] Measure task completion, comfort, comprehension, evidence inspection,
+  uncertainty understanding, and recovery behavior.
+- [ ] Keep participant and statement data local and anonymized.
+- [ ] Do not add telemetry or use participant data for model training.
+- [ ] Document study limitations and avoid claims about irreversible deletion
+  from backups.
+
+Notes/evidence:
+
+- [ ] Attach anonymized results, protocol, limitations, screenshots or JSON,
+  test output, and reviewer sign-off.
+
+### CMP-1126-D3-03 — Privacy/offline network test
+
+- [ ] Verify no outbound inference requests or raw statement telemetry.
+- [ ] Test import, calculation, chat, Wrapped, deletion, and failure states
+  without unexpected network access.
+- [ ] Document the model-download/dependency-install exception separately.
+- [ ] Verify the application works offline after installation on the target
+  machine.
+- [ ] Coordinate the network review with Dev 2.
+
+Notes/evidence:
+
+- [ ] Attach network logs, offline test output, privacy-audit results,
+  screenshots or JSON, and reviewer sign-off.
+
+### CMP-1126-D3-04 — Failure repair and regression
+
+- [ ] Exercise invalid tools and malformed arguments.
+- [ ] Test context overflow, model failure, timeout, unsupported questions,
+  hallucinated numbers, and unsafe humor.
+- [ ] Ensure failures preserve the user question and recovery action.
+- [ ] Ensure no fabricated monetary metric appears in a failure state.
+- [ ] Add regressions and confirm no P0/P1 model issues remain.
+
+Notes/evidence:
+
+- [ ] Attach regression test output, failure taxonomy, repaired behavior
+  screenshots or JSON, PR, and reviewer sign-off.
+
+### CMP-1126-D3-05 — SLM explanation UI improvement
+
+- [ ] Show whether a response came from a deterministic tool, local model
+  routing, or model-generated non-numeric wording.
+- [ ] Explain local processing, evidence, uncertainty, and limitations plainly.
+- [ ] Add unavailable-model and failure-state explanations.
+- [ ] Never imply that the model calculated a financial amount.
+- [ ] Verify the explanation UI across supported tones and accessibility modes.
+
+Notes/evidence:
+
+- [ ] Attach UI screenshots, accessibility checks, tests, PR, and reviewer
+  sign-off.
+
+## Gate 6 — Robustness Review
+
+### CMP-1128-D3-01 — Model ablation and uncertainty
+
+- [ ] Compare base, tuned, and prompt-only baselines where feasible.
+- [ ] Perform error analysis by tool, grounding, uncertainty, tone, and
+  unsupported-claim category.
+- [ ] Report sample sizes, confidence intervals, thresholds, and limitations.
+- [ ] Produce an honest comparison table; do not hide inconclusive results.
+
+Notes/evidence:
+
+- [ ] Attach ablation JSON/JSONL, tables, reproducible commands, tests, PR,
+  and reviewer sign-off.
+
+### CMP-1128-D3-02 — Stretch: smarter follow-up suggestions
+
+- [ ] Generate suggestions only from available evidence and supported intents.
+- [ ] Ensure every suggestion maps to a valid, schema-checked tool call.
+- [ ] Avoid leading, judgmental, privacy-invasive, or unsupported suggestions.
+- [ ] Provide opt-out behavior.
+- [ ] Keep this stretch ticket from blocking the core release path.
+
+Notes/evidence:
+
+- [ ] Attach suggestion examples, safety tests, screenshots or JSON, PR, and
+  reviewer sign-off.
+
+### CMP-1128-D3-03 — Stretch: polished story transitions
+
+- [ ] Add restrained Wrapped/story transitions without changing card facts.
+- [ ] Preserve keyboard navigation, reduced-motion parity, and low-performance
+  fallbacks.
+- [ ] Verify that transitions preserve evidence links and uncertainty labels.
+- [ ] Add accessibility and regression tests.
+- [ ] Keep this stretch ticket from blocking the core release path.
+
+Notes/evidence:
+
+- [ ] Attach before/after screenshots or recording, accessibility test output,
+  PR, and reviewer sign-off.
+
+## Gate 5–6 closeout
+
+- [ ] All required PRs are linked to their ticket.
+- [ ] All benchmark, usability, privacy, offline, regression, and ablation
+  artifacts are stored with reproducible commands.
+- [ ] Run the complete suite with:
+  `./.venv-arm64/bin/python -m pytest -q`
+- [ ] Confirm no real financial data is present in tracked artifacts.
+- [ ] Confirm no unexpected outbound network requests occur during inference.
+- [ ] Obtain Dev 1/Dev 2 risk review where specified.
+- [ ] Obtain final reviewer sign-off for every ticket.
+
+## Rubric grade
+
+Graded against [`gate5-6_grading_rubric.md`](gate5-6_grading_rubric.md):
+
+| Criterion | Score |
+|---|---:|
+| Ticket coverage | 25/25 |
+| Ticket identity and gate assignment | 14/20 |
+| Scope and acceptance fidelity | 25/25 |
+| Evidence and Notes sections | 15/15 |
+| Robustness, privacy, and release safeguards | 10/10 |
+| Stretch-scope clarity | 5/5 |
+| **Total** | **94/100 — A** |
+
+### Grading note
+
+The authoritative `1.Dev3_README.md` labels `CMP-1128-D3-03` as **Stretch:
+polished story transitions**, so this TODO follows that source. The grading
+rubric instead lists that ticket as **Model release hardening**. The project
+owners should resolve this source-of-truth conflict before final Gate 6
+planning. If Model release hardening is the intended ticket, replace the
+transition tasks with adapter identity, offline recovery, model integration
+failure handling, and release-recovery tasks.

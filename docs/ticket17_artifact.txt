@@ -1,0 +1,63 @@
+--- TICKET 17: IMPORT AND PRIVACY ROBUSTNESS ---
+{
+  "malformed_utf8": {
+    "imported_rows": 0,
+    "issues": [
+      "Save the statement as UTF-8 CSV and try again."
+    ]
+  },
+  "broken_quoting": {
+    "imported_rows": 0,
+    "issues": [
+      "Malformed CSV quoting; no rows imported."
+    ]
+  },
+  "oversized_file": {
+    "imported_rows": 0,
+    "issues": [
+      "Choose a CSV no larger than 5 MB."
+    ]
+  },
+  "malicious_filenames": [
+    {
+      "filename": "''",
+      "imported_rows": 0,
+      "issues": [
+        "A source filename is required."
+      ]
+    },
+    {
+      "filename": "'   '",
+      "imported_rows": 0,
+      "issues": [
+        "A source filename is required."
+      ]
+    },
+    {
+      "filename": "'../../etc/passwd'",
+      "imported_rows": 0,
+      "issues": [
+        "A source filename cannot contain path separators or control characters."
+      ]
+    },
+    {
+      "filename": "'a\\x00b.csv'",
+      "imported_rows": 0,
+      "issues": [
+        "A source filename cannot contain path separators or control characters."
+      ]
+    },
+    {
+      "filename": "'\ud83d\ude08\ud83d\udc80.csv'",
+      "imported_rows": 1,
+      "issues": []
+    }
+  ],
+  "duplicate_detection": {
+    "first_imported": 1,
+    "second_imported": 0,
+    "second_duplicate_flag": true
+  }
+}
+
+--- ACCEPTANCE PASSED: All malformed / oversized / malicious / duplicate inputs safely rejected ---

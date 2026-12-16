@@ -1,0 +1,21 @@
+--- TICKET 18: DATA EXPORT AND DELETION VERIFICATION ---
+{
+  "export_before_delete": {
+    "transactions": 7,
+    "imports": 1
+  },
+  "remaining_after_delete": {
+    "imports": 0,
+    "import_settings": 0,
+    "transactions": 0,
+    "evidence": 0,
+    "messages": 0,
+    "conversations": 0,
+    "insights": 0,
+    "import_coverage": 0
+  },
+  "export_after_delete": {
+    "transactions": 0,
+    "imports": 0
+  }
+}

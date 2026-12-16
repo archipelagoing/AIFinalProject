@@ -349,3 +349,13 @@ def set_merchant_alias(connection: sqlite3.Connection, pattern: str, merchant: s
         "ON CONFLICT(pattern) DO UPDATE SET merchant=excluded.merchant",
         (pattern.strip(), merchant.strip())
     )
+
+def export_all_data(connection: sqlite3.Connection) -> str:
+    """Export all local records as JSON for user-controlled download."""
+    transactions = list_transactions(connection)
+    imports = list_imports(connection)
+    data = {
+        "transactions": [asdict(t) for t in transactions],
+        "imports": imports,
+    }
+    return json.dumps(data, indent=2)

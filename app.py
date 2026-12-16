@@ -17,6 +17,30 @@ from compass import analytics, classification, db, importer, ollama, pig, questi
 from compass.contracts import Transaction, TransactionType, format_money, parse_amount_cents
 from compass.charts import guess_actual_chart
 from compass.mapping import ColumnMapping
+from OmApp.app import (
+    show_awards as om_show_awards,
+    show_guess as om_show_guess,
+    show_overview as om_show_overview,
+    show_trends as om_show_trends,
+    show_what_if as om_show_what_if,
+    show_wrapped_cards as om_show_wrapped_cards,
+)
+
+# Public compatibility name used by the overview AppTest harness and by
+# downstream integrations that patch the active app renderer.
+def show_overview(connection: sqlite3.Connection) -> None:
+    """Active Gate 4 overview adapter, sourced from OmApp."""
+    return om_show_overview(connection)
+
+
+def show_overview_coverage(data: dict) -> None:
+    from OmApp.app import show_overview_coverage as render_coverage
+    return render_coverage(data)
+
+
+def show_overview_error(error: dict, month: str) -> None:
+    from OmApp.app import show_overview_error as render_error
+    return render_error(error, month)
 
 ROOT = Path(__file__).resolve().parent
 
@@ -63,7 +87,8 @@ def evidence_rows(rows: tuple[Transaction, ...] | list[Transaction], imports: di
     } for row in rows]
 
 
-def show_snapshot(connection: sqlite3.Connection) -> None:
+def show_snapshot(connection: sqlite3.Connection, include_legacy_trend: bool = True,
+                  include_legacy_charts: bool = True) -> None:
     transactions = db.list_transactions(connection)
     if not transactions:
         st.info("No transactions imported yet. Load the fictional checking statement or import a supported CSV to see a snapshot.")
@@ -111,18 +136,18 @@ def show_snapshot(connection: sqlite3.Connection) -> None:
     st.dataframe(evidence_rows(summary.rows, imports), hide_index=True)
     st.subheader("Net spending by category")
     category_chart = analytics.category_bar_chart(summary)
-    if category_chart:
+    if category_chart and include_legacy_charts:
         st.bar_chart([{"Category": row.label, "Dollars": row.value_cents / 100} for row in category_chart.rows],
                      x="Category", y="Dollars", horizontal=True, y_label="Dollars; zero baseline")
         st.caption(category_chart.description + (" Exclusions: " + "; ".join(category_chart.exclusions) + "." if category_chart.exclusions else ""))
         st.dataframe([{"Category": row.label, "Net spending": format_money(row.value_cents)} for row in category_chart.rows], hide_index=True)
     daily_chart = analytics.daily_heatmap(summary)
-    if daily_chart:
+    if daily_chart and include_legacy_charts:
         st.subheader("Daily spending · accessible detail")
         st.caption(daily_chart.description + (" Exclusions: " + "; ".join(daily_chart.exclusions) + "." if daily_chart.exclusions else ""))
         st.dataframe([{"Activity date": row.label, "Net expenses": format_money(row.value_cents), "Detail": row.detail} for row in daily_chart.rows], hide_index=True)
     imported_months = sorted({row.posted_date[:7] for row in transactions})
-    if len(imported_months) > 1:
+    if include_legacy_trend and len(imported_months) > 1:
         slope = analytics.monthly_surplus_slope(transactions, imported_months[-6:])
         st.subheader("Monthly surplus comparison")
         st.line_chart([{"Month": row.label, "Classified surplus": row.value_cents / 100} for row in slope.rows],
@@ -355,7 +380,7 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
     st.divider()
     st.subheader("Ask Compass")
     st.caption("Ask one question for one imported month. Without a month, the selected snapshot month is used. All imported accounts are included. Answers recalculate from current classifications on every rerun.")
-    tone = st.selectbox("Response tone", ["Clear", "Warm", "Direct"], key="ask_tone")
+    tone = st.selectbox("Response tone", ["Warm", "Clear", "Direct"], key="ask_tone")
     with st.expander("Supported questions"):
         for example in questions.EXAMPLES:
             st.write(example)
@@ -372,6 +397,8 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
     if submitted:
         # Persist the question, never a cached monetary answer or a model result.
         st.session_state["asked_question"] = question
+        st.session_state.pop("assistant_answer_text", None)
+        st.session_state.pop("blocked_claim_count", None)
         st.session_state.pop("adapter_narration", None)
         st.session_state["pig_state"] = pig.transition(st.session_state["pig_state"], "focus")
         st.session_state["pig_state"] = pig.transition(st.session_state["pig_state"], "submit")
@@ -426,7 +453,20 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
         narration, narration_status = st.session_state.get(
             "adapter_narration", (None, "Local narration disabled")
         )
-        st.caption((narration or introductions[tone]) + " Exact values come from deterministic tools. " + narration_status)
+        answer_text = st.session_state.get("assistant_answer_text") or (
+            (narration or introductions[tone]) + " " + questions.answer_sentence(answer)
+        )
+        verified = questions.display_text(
+            answer_text,
+            [questions.answer_tool_output(answer)],
+            turn_id=f"ask:{request.tool}:{request.month}",
+        )
+        if not verified.ok:
+            st.session_state["blocked_claim_count"] = 1 if verified.unsupported else 0
+            st.warning(verified.display_text)
+        else:
+            st.caption(verified.display_text if "assistant_answer_text" in st.session_state else
+                       verified.display_text + " Exact values come from deterministic tools. " + narration_status)
         st.metric("Ask Compass result", format_money(answer.amount_cents))
         if request.tool in {"get_expenses", "get_category_spending"}:
             guess = st.number_input("Your guess before reveal (dollars)", min_value=0.0, step=1.0,
@@ -697,7 +737,20 @@ def main() -> None:
                 st.success(st.session_state.pop("review_notice"))
             transactions = db.list_transactions(connection)
             if page == "Home":
-                show_snapshot(connection)
+                # Reuse OmApp's Gate 3/4 deterministic renderers in the active
+                # shell. The overview selector establishes the canonical month
+                # used by every downstream Wrapped/X-Ray surface.
+                if transactions:
+                    show_overview(connection)
+                else:
+                    st.info("No transactions imported yet. Load a fictional fixture or import a supported CSV.")
+                if transactions:
+                    imports = {record["id"]: record for record in db.list_imports(connection)}
+                    months = sorted({row.posted_date[:7] for row in transactions})
+                    month = st.session_state.get("overview_month", months[-1])
+                    if month not in months:
+                        month = months[-1]
+                    show_snapshot(connection, include_legacy_trend=False, include_legacy_charts=False)
             elif page == "Wrapped":
                 if not transactions:
                     st.info("No imported activity is available yet. Load a fictional fixture or import a supported CSV to start the story.")

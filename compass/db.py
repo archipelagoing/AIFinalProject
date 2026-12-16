@@ -168,6 +168,15 @@ SELECT t.id AS transaction_id,
 FROM transactions t;
 """
 
+USER_CONTEXT_SCHEMA = """
+CREATE TABLE IF NOT EXISTS user_context (
+    id TEXT PRIMARY KEY NOT NULL,
+    content TEXT NOT NULL CHECK(length(trim(content)) BETWEEN 1 AND 2000),
+    period TEXT,
+    created_at TEXT NOT NULL
+);
+"""
+
 
 def connect(path: str | Path) -> sqlite3.Connection:
     if str(path) != ":memory:":
@@ -181,7 +190,45 @@ def connect(path: str | Path) -> sqlite3.Connection:
         raise RuntimeError("SQLite foreign key enforcement could not be enabled")
     connection.executescript(SCHEMA)
     connection.executescript(DEV2_SCHEMA)  # Dev 2: extra tables, created only if missing
+    connection.executescript(USER_CONTEXT_SCHEMA)
     return connection
+
+
+def save_user_context(connection: sqlite3.Connection, content: str, period: str | None = None,
+                      *, consent: bool = False) -> dict:
+    if consent is not True:
+        raise ValueError("Explicit consent is required to save user context.")
+    if not isinstance(content, str) or not content.strip() or len(content.strip()) > 2000:
+        raise ValueError("User context must contain 1 to 2000 characters.")
+    if period is not None and (not isinstance(period, str) or not period.strip() or
+                               len(period) != 7 or period[4] != '-' or not period[:4].isdigit() or not period[5:].isdigit()):
+        raise ValueError("Context period must be YYYY-MM or None.")
+    import uuid
+    record = {"id": f"ctx_{uuid.uuid4().hex}", "content": content.strip(),
+              "period": period, "created_at": datetime.now(timezone.utc).isoformat()}
+    connection.execute("INSERT INTO user_context(id,content,period,created_at) VALUES(?,?,?,?)",
+                       tuple(record.values()))
+    connection.commit()
+    return record
+
+
+def list_user_context(connection: sqlite3.Connection, period: str | None = None) -> list[dict]:
+    if period is None:
+        rows = connection.execute("SELECT id,content,period,created_at FROM user_context ORDER BY created_at, id")
+    else:
+        rows = connection.execute("SELECT id,content,period,created_at FROM user_context WHERE period = ? ORDER BY created_at, id", (period,))
+    return [dict(row) for row in rows]
+
+
+def delete_user_context(connection: sqlite3.Connection, context_id: str) -> bool:
+    cursor = connection.execute("DELETE FROM user_context WHERE id = ?", (context_id,))
+    connection.commit()
+    return cursor.rowcount > 0
+
+
+def clear_user_context(connection: sqlite3.Connection) -> None:
+    connection.execute("DELETE FROM user_context")
+    connection.commit()
 
 
 def add_import(connection: sqlite3.Connection, import_id: str, filename: str, sha256: str) -> None:
@@ -238,6 +285,7 @@ def clear_all_data(connection: sqlite3.Connection) -> None:
         # Chat history and insights are derived from the user's money data, so they go too.
         # merchant_aliases are naming rules, not personal records, so they stay.
         connection.execute("DELETE FROM evidence")
+        connection.execute("DELETE FROM user_context")
         connection.execute("DELETE FROM messages")
         connection.execute("DELETE FROM conversations")
         connection.execute("DELETE FROM insights")

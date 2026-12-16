@@ -284,15 +284,18 @@ It is derived from the authoritative engineering plan and complements [`g2d3todo
 ### CMP-1128-D3-01 — Model ablation and uncertainty
 
 - [x] Compare base, tuned, and prompt-only baselines where feasible.
-- [ ] Report tool accuracy, grounding, abstention, tone, latency, and failure categories.
-- [ ] Include sample sizes, limitations, and uncertainty intervals where appropriate.
-- [ ] Save reproducible JSONL results and an honest comparison table.
+- [x] Report tool accuracy, grounding, abstention, latency, and failure categories; tone and memory are explicitly out of scope for this routing benchmark.
+- [x] Include sample sizes, limitations, and 95% Wilson uncertainty intervals where appropriate.
+- [x] Save reproducible JSONL results and an honest comparison table in `model/gate4/ablation_comparison.json`.
 
 #### Notes
 
 - Do not change evaluation rules after inspecting results.
 - Three-way run completed with `model/run_paired_evaluation.py --include-prompt-only`.
 - Comparison artifact: `model/gate4/ablation_comparison_template.json`; prompt-only results: `model/gate4/prompt_only_report.json` and `prompt_only_results.jsonl`.
+- Final reproducible summary: `model/summarize_ablation.py` writes `model/gate4/ablation_comparison.json` from the three per-example JSONL files.
+- Result: tuned matched base on all measured rates; prompt-only had `+0.025` valid-argument delta but `-0.1625` tool-match and `-0.225` abstention deltas versus base. No unsupported numeric claims were observed.
+- Tone and contextual memory remain unmeasured here and require a separate presentation/context evaluation slice.
 
 ### CMP-1128-D3-02 — Stretch: smarter follow-up suggestions
 

@@ -1,0 +1,146 @@
+{
+  "benchmark": "model/benchmark_test.jsonl",
+  "lock": "model/gate4_benchmark_lock.json",
+  "synthetic_data_only": true,
+  "conditions": [
+    "base",
+    "prompt_only",
+    "tuned"
+  ],
+  "reports": {
+    "base": {
+      "cases": 80,
+      "argument_cases": 40,
+      "metrics": {
+        "tool_match_rate": 0.6,
+        "valid_argument_rate": 0.375,
+        "groundedness_rate": 1.0,
+        "abstention_rate": 0.7375,
+        "mean_latency_seconds": 1.7146137499999998
+      },
+      "wilson_95": {
+        "tool_match_rate": [
+          0.4905,
+          0.7004
+        ],
+        "valid_argument_rate": [
+          0.2422,
+          0.5297
+        ],
+        "groundedness_rate": [
+          0.9542,
+          1.0
+        ],
+        "abstention_rate": [
+          0.6318,
+          0.8214
+        ]
+      },
+      "failure_categories": {
+        "parse_failure": 8,
+        "tool_mismatch": 32,
+        "argument_failure": 25,
+        "clarification_failure": 21,
+        "numeric_invention": 0
+      }
+    },
+    "prompt_only": {
+      "cases": 80,
+      "argument_cases": 40,
+      "metrics": {
+        "tool_match_rate": 0.4375,
+        "valid_argument_rate": 0.4,
+        "groundedness_rate": 1.0,
+        "abstention_rate": 0.5125,
+        "mean_latency_seconds": 1.507725
+      },
+      "wilson_95": {
+        "tool_match_rate": [
+          0.3341,
+          0.5466
+        ],
+        "valid_argument_rate": [
+          0.2635,
+          0.554
+        ],
+        "groundedness_rate": [
+          0.9542,
+          1.0
+        ],
+        "abstention_rate": [
+          0.4049,
+          0.6189
+        ]
+      },
+      "failure_categories": {
+        "parse_failure": 43,
+        "tool_mismatch": 45,
+        "argument_failure": 24,
+        "clarification_failure": 39,
+        "numeric_invention": 0
+      }
+    },
+    "tuned": {
+      "cases": 80,
+      "argument_cases": 40,
+      "metrics": {
+        "tool_match_rate": 0.6,
+        "valid_argument_rate": 0.375,
+        "groundedness_rate": 1.0,
+        "abstention_rate": 0.7375,
+        "mean_latency_seconds": 1.7293949999999998
+      },
+      "wilson_95": {
+        "tool_match_rate": [
+          0.4905,
+          0.7004
+        ],
+        "valid_argument_rate": [
+          0.2422,
+          0.5297
+        ],
+        "groundedness_rate": [
+          0.9542,
+          1.0
+        ],
+        "abstention_rate": [
+          0.6318,
+          0.8214
+        ]
+      },
+      "failure_categories": {
+        "parse_failure": 8,
+        "tool_mismatch": 32,
+        "argument_failure": 25,
+        "clarification_failure": 21,
+        "numeric_invention": 0
+      }
+    }
+  },
+  "delta_vs_base": {
+    "prompt_only": {
+      "tool_match_rate": -0.1625,
+      "valid_argument_rate": 0.025,
+      "groundedness_rate": 0.0,
+      "abstention_rate": -0.225,
+      "mean_latency_seconds": -0.206889
+    },
+    "tuned": {
+      "tool_match_rate": 0.0,
+      "valid_argument_rate": 0.0,
+      "groundedness_rate": 0.0,
+      "abstention_rate": 0.0,
+      "mean_latency_seconds": 0.014781
+    }
+  },
+  "scope": {
+    "tone": "not measured; requires presentation-layer evaluation",
+    "memory": "not measured; requires contextual-memory evaluation",
+    "latency": "descriptive mean only; no latency interval computed"
+  },
+  "limitations": [
+    "N=80 locked synthetic cases; argument validity uses the 40 tool-required cases.",
+    "This benchmark measures routing and safe JSON behavior, not financial answer quality.",
+    "No causal improvement is claimed where intervals and point estimates overlap."
+  ]
+}

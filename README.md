@@ -37,7 +37,7 @@ python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Windows PowerShell: use `py -3 -m venv .venv`, `.venv\Scripts\Activate.ps1`, then install `requirements.txt` and run `streamlit run app.py`.
+Use `.venv-arm64` exclusively for this Apple Silicon project; do not create or activate an x86 environment.
 
 The app starts with an empty local SQLite workspace. Use the fictional fixture buttons or import a supported CSV. Do not use real bank data in this repository.
 
@@ -100,13 +100,13 @@ The original foundation instructions are retained below for historical context. 
 Requires Python 3.11+. From the repo root:
 
 ```sh
-python3 -m venv .venv
-source .venv/bin/activate
+python3 -m venv .venv-arm64
+source .venv-arm64/bin/activate
 python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Windows PowerShell: use `py -3 -m venv .venv` and `.venv\Scripts\Activate.ps1`, then the same install/run commands. Open `http://127.0.0.1:8501`. No model or cloud key is needed for this existing foundation. Load fictional checking and savings statements; May surplus is $747.06, replacement rent gives $522.06, and additional rent gives −$752.94.
+Use the ARM64 environment for every command. No model or cloud key is needed for this existing foundation. Load fictional checking and savings statements; May surplus is $747.06, replacement rent gives $522.06, and additional rent gives −$752.94.
 
 ```sh
 python -m pytest -q

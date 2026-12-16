@@ -1,0 +1,11 @@
+--- TEST 1: Unsupported Format ---
+Imported rows: 0
+Issues found: ['Choose a CSV no larger than 5 MB.']
+
+--- TEST 2: Correction Reliability ---
+Before correction: Coffee
+After correction: Coffee
+Raw category preserved: Coffee
+Correction flag: True
+
+--- TICKET 1 ACCEPTANCE PASSED: Unsupported formats fail clearly and corrections reconcile ---

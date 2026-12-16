@@ -1,5 +1,5 @@
 import { TYPES, CATEGORIES, emptyState, importCSV, summarize, months, monthName, money, effective, correctTransaction, parseMoney, calculateScenario, rentCandidates, askQuestion } from './engine.js';
-import { loadState, saveState, clearState, loadWrappedProgress, saveWrappedProgress } from './storage.js';
+import { loadState, saveState, clearState, loadWrappedStory, saveWrappedStory } from './storage.js';
 import { describeToolError } from './tool-errors.js';
 
 const $ = selector => document.querySelector(selector);
@@ -18,6 +18,7 @@ function setPigState(next, label) {
   const pig = $('#pig-companion');
   if (!pig) return;
   pig.dataset.pigState = next;
+  pig.dataset.state = next;
   pig.setAttribute('aria-label', `Compass flying ceramic piggy bank companion, ${label}`);
   const status = pig.querySelector('.pig-companion-status');
   if (status) status.textContent = label;
@@ -132,7 +133,8 @@ function render() {
   renderAnswer();
 }
 function renderWrapped(summary) {
-  const progress = loadWrappedProgress(localStorage, selectedMonth);
+  const wrappedState = loadWrappedStory(localStorage, selectedMonth);
+  const progress = wrappedState.completed ? 7 : wrappedState.active;
   const eligible = summary.expenseRows;
   const merchantGroups = Object.groupBy ? Object.groupBy(eligible, row => row.description) : eligible.reduce((groups, row) => ((groups[row.description] ??= []).push(row), groups), {});
   const topMerchant = Object.entries(merchantGroups).sort((a, b) => b[1].reduce((n, row) => n - row.amount_cents, 0) - a[1].reduce((n, row) => n - row.amount_cents, 0))[0];
@@ -151,8 +153,8 @@ function renderWrapped(summary) {
     { key: 'award', title: 'Ask Compass', body: `<p>Ask a supported follow-up about this month and keep the current context in view.</p><a class="secondary wrapped-chat-handoff" href="#ask" data-card-key="award" data-insight-context="${escape(monthName(selectedMonth))} Money Wrapped">Ask Compass <span aria-hidden="true">→</span></a>`, rows: eligible },
     { key: 'next_step', title: 'Time in money', body: `<p>Finish with a playful reflection on where your time and money went this month.</p><p class="small muted">Your evidence remains available beneath every reveal.</p>`, rows: eligible }
   ];
-  const completed = progress === stories.length;
-  const active = Math.min(progress, stories.length - 1);
+  const completed = wrappedState.completed;
+  const active = Math.min(wrappedState.active, stories.length - 1);
   const entryCopy = completed ? 'You’ve completed this month’s seven story cards. Revisit any time.' : 'A seven-card story built from the selected month and its source activity.';
   if ($('#wrapped-entry-copy')) $('#wrapped-entry-copy').textContent = entryCopy;
   if ($('#wrapped-entry-progress')) $('#wrapped-entry-progress').textContent = completed ? 'Complete · 7 of 7' : progress ? `Resume · ${progress} of 7` : 'Not started · 7 cards';
@@ -262,9 +264,16 @@ $('#wrapped-empty-demo').onclick = loadDemo;
 $('#wrapped-story').addEventListener('click', event => {
   const action = event.target.closest('[data-wrapped-action]')?.dataset.wrappedAction;
   if (!action || !selectedMonth) return;
-  const current = loadWrappedProgress(localStorage, selectedMonth);
+  const current = loadWrappedStory(localStorage, selectedMonth);
   try {
-    saveWrappedProgress(localStorage, selectedMonth, action === 'restart' ? 0 : Math.min(7, current + 1));
+    const next = action === 'restart'
+      ? { active: 0, seen: [true, false, false, false, false, false, false], completed: false }
+      : {
+          active: Math.min(6, current.active + 1),
+          seen: current.seen.map((seen, index) => seen || index === Math.min(6, current.active + 1)),
+          completed: current.active === 6
+        };
+    saveWrappedStory(localStorage, selectedMonth, next);
     render();
     // Keep keyboard and assistive-technology users at the updated story control.
     $('#wrapped-story [data-wrapped-action]')?.focus();

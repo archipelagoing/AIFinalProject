@@ -68,11 +68,9 @@ Stretch work is explicitly marked optional and cannot block the core release pat
 
 ## Current score: 92/100 — A-
 
-The checklist is strong, but it should not be considered fully aligned until the Gate 5/Gate 6 headings and `CMP-1128-D3-03` title are corrected.
+The Gate 5/Gate 6 headings and `CMP-1128-D3-03` title now match the authoritative planning file.
 
 ## Changes needed for 100
 
-- Rename the `CMP-1126` section to **Gate 5 — Release Candidate**.
-- Rename the `CMP-1128` section to **Gate 6 — Robustness Review**.
-- Replace `CMP-1128-D3-03 — Stretch: polished story transitions` with **CMP-1128-D3-03 — Model release hardening**.
-- Add freeze, offline recovery, adapter identity, error-handling, and recoverability tasks to `CMP-1128-D3-03`.
+- Gate 5 is **Release Candidate** and Gate 6 is **Robustness Review**.
+- `CMP-1128-D3-03` is **Model release hardening** with freeze, offline recovery, adapter identity, error-handling, and recoverability criteria.

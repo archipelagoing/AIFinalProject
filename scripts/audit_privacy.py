@@ -15,6 +15,7 @@ FICTIONAL_CSV_NAMES = (
     "synthetic_checking_2026_Jan-Jun.csv", "synthetic_savings_2026_Jan-Jun.csv",
     "synthetic_ground_truth.csv",
 )
+APPROVED_NON_FINANCIAL_CSVS = {"dev-dependencies.csv"}
 APPROVED_SYNTHETIC_PREFIXES = (
     "scripts/synthetic_data/",
     "scripts/synthetic_data_dev2/",
@@ -140,7 +141,10 @@ def audit(root: Path = ROOT) -> dict:
         if not path.is_file():  # Unrelated local deletions are not part of this release.
             continue
         if path.suffix == ".csv":
-            if Path(name).name == "COMPASS_COVERAGE_MATRIX.csv":
+            if name in APPROVED_NON_FINANCIAL_CSVS:
+                # Planning metadata only; this is not statement or transaction data.
+                pass
+            elif Path(name).name == "COMPASS_COVERAGE_MATRIX.csv":
                 planning_csv_count += 1
                 if not is_planning_matrix(path, root / "COMPASS_ENGINEERING_PLAN.md"):
                     findings.append({"path": name, "reason": "Planning CSV has invalid schema or unknown ticket references"})
@@ -159,7 +163,7 @@ def audit(root: Path = ROOT) -> dict:
             else:
                 findings.append({"path": name, "reason": "CSV is not a matching approved fictional fixture"})
         if (path.suffix in {".db", ".sqlite", ".sqlite3"} or path.name.startswith(".env")
-                or name.startswith(("private-uploads/", ".local/", ".venv/"))
+                or name.startswith(("private-uploads/", ".local/", ".venv/", ".venv-arm64/"))
                 or name == ".streamlit/secrets.toml"):
             findings.append({"path": name, "reason": "Private/generated artifact is tracked"})
         try:

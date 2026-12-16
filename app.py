@@ -17,8 +17,37 @@ from compass import analytics, classification, db, importer, ollama, pig, questi
 from compass.contracts import Transaction, TransactionType, format_money, parse_amount_cents
 from compass.charts import guess_actual_chart
 from compass.mapping import ColumnMapping
+from OmApp.app import (
+    show_awards as om_show_awards,
+    show_guess as om_show_guess,
+    show_overview as om_show_overview,
+    show_trends as om_show_trends,
+    show_what_if as om_show_what_if,
+    show_wrapped_cards as om_show_wrapped_cards,
+)
+
+# Public compatibility name used by the overview AppTest harness and by
+# downstream integrations that patch the active app renderer.
+def show_overview(connection: sqlite3.Connection) -> None:
+    """Active Gate 4 overview adapter, sourced from OmApp."""
+    return om_show_overview(connection)
+
+
+def show_overview_coverage(data: dict) -> None:
+    from OmApp.app import show_overview_coverage as render_coverage
+    return render_coverage(data)
+
+
+def show_overview_error(error: dict, month: str) -> None:
+    from OmApp.app import show_overview_error as render_error
+    return render_error(error, month)
 
 ROOT = Path(__file__).resolve().parent
+FROZEN_ADAPTER_REVISION = ollama.FROZEN_ADAPTER_REVISION
+
+def accessible_chart_rows(chart) -> tuple[dict[str, str], ...]:
+    """Return exact chart values as a screen-reader/table fallback."""
+    return chart.accessible_rows
 
 
 def show_import_report(result: importer.ImportResult) -> None:
@@ -63,37 +92,18 @@ def evidence_rows(rows: tuple[Transaction, ...] | list[Transaction], imports: di
     } for row in rows]
 
 
-def accessible_chart_rows(chart) -> tuple[dict[str, str], ...]:
-    """Render exact-cent chart data as a screen-reader table fallback."""
-    return chart.accessible_rows
-
-
-def show_snapshot(connection: sqlite3.Connection) -> None:
+def show_snapshot(connection: sqlite3.Connection, include_legacy_trend: bool = True,
+                  include_legacy_charts: bool = True) -> None:
     transactions = db.list_transactions(connection)
     if not transactions:
         st.info("No transactions imported yet. Load the fictional checking statement or import a supported CSV to see a snapshot.")
         return
     imports = {record["id"]: record for record in db.list_imports(connection)}
     months = sorted({row.posted_date[:7] for row in transactions})
-    default_month = "2026-05" if "2026-05" in months else months[-1]
-    if st.session_state.get("overview_month") not in months:
-        st.session_state["overview_month"] = st.session_state.get("summary_month", default_month)
-    if st.session_state["overview_month"] not in months:
-        st.session_state["overview_month"] = default_month
     if st.session_state.get("summary_month") not in months:
-        st.session_state["summary_month"] = st.session_state["overview_month"]
-
-    def sync_legacy_month() -> None:
-        st.session_state["overview_month"] = st.session_state["summary_month"]
-
-    def sync_overview_month() -> None:
-        st.session_state["summary_month"] = st.session_state["overview_month"]
-
+        st.session_state["summary_month"] = "2026-05" if "2026-05" in months else months[-1]
     st.subheader("Monthly snapshot")
-    month = st.selectbox("Statement month", months, key="overview_month", on_change=sync_overview_month)
-    with st.expander("Alternate month selector", expanded=False):
-        st.caption("This selector mirrors the snapshot month for compatibility with earlier Compass integrations.")
-        st.selectbox("Statement month (alternate)", months, key="summary_month", on_change=sync_legacy_month)
+    month = st.selectbox("Statement month", months, key="summary_month")
     summary = analytics.summarize_month(transactions, month)
     totals = summary.totals
     columns = st.columns(3)
@@ -131,23 +141,26 @@ def show_snapshot(connection: sqlite3.Connection) -> None:
     st.dataframe(evidence_rows(summary.rows, imports), hide_index=True)
     st.subheader("Net spending by category")
     category_chart = analytics.category_bar_chart(summary)
-    if category_chart:
+    if category_chart and include_legacy_charts:
         st.bar_chart([{"Category": row.label, "Dollars": row.value_cents / 100} for row in category_chart.rows],
                      x="Category", y="Dollars", horizontal=True, y_label="Dollars; zero baseline")
-        st.caption(category_chart.accessible_label + (" Exclusions: " + "; ".join(category_chart.exclusions) + "." if category_chart.exclusions else ""))
+        st.caption(category_chart.description + (" Exclusions: " + "; ".join(category_chart.exclusions) + "." if category_chart.exclusions else ""))
+        st.caption(category_chart.accessible_label)
         st.dataframe(accessible_chart_rows(category_chart), hide_index=True)
     daily_chart = analytics.daily_heatmap(summary)
-    if daily_chart:
+    if daily_chart and include_legacy_charts:
         st.subheader("Daily spending · accessible detail")
-        st.caption(daily_chart.accessible_label + (" Exclusions: " + "; ".join(daily_chart.exclusions) + "." if daily_chart.exclusions else ""))
+        st.caption(daily_chart.description + (" Exclusions: " + "; ".join(daily_chart.exclusions) + "." if daily_chart.exclusions else ""))
+        st.caption("Accessible detail table follows with exact daily values.")
         st.dataframe(accessible_chart_rows(daily_chart), hide_index=True)
     imported_months = sorted({row.posted_date[:7] for row in transactions})
-    if len(imported_months) > 1:
+    if include_legacy_trend and len(imported_months) > 1:
         slope = analytics.monthly_surplus_slope(transactions, imported_months[-6:])
         st.subheader("Monthly surplus comparison")
         st.line_chart([{"Month": row.label, "Classified surplus": row.value_cents / 100} for row in slope.rows],
                       x="Month", y="Classified surplus", y_label="Dollars; zero baseline")
-        st.caption(slope.accessible_label + (" Exclusions: " + "; ".join(slope.exclusions) + "." if slope.exclusions else ""))
+        st.caption(slope.description + (" Exclusions: " + "; ".join(slope.exclusions) + "." if slope.exclusions else ""))
+        st.caption(slope.accessible_label)
         st.dataframe(accessible_chart_rows(slope), hide_index=True)
     show_review(connection, summary)
     with st.expander("Inspect original row and classification rule"):
@@ -192,6 +205,7 @@ def show_wrapped(transactions, imports: dict, month: str) -> None:
         if estimate is not None:
             chart = guess_actual_chart(estimate, totals.net_expenses_cents)
             st.bar_chart([{"Estimate vs actual": row.label, "Dollars": row.value_cents / 100} for row in chart.rows], x="Estimate vs actual", y="Dollars", y_label="Dollars; zero baseline")
+            st.caption(chart.accessible_label)
             st.dataframe(accessible_chart_rows(chart), hide_index=True)
         st.caption("Surplus describes classified imported activity, not an account balance or available cash.")
         with st.expander("Reveal source rows"):
@@ -233,7 +247,8 @@ def show_wrapped(transactions, imports: dict, month: str) -> None:
     elif card == "Daily heatmap":
         chart = analytics.daily_heatmap(summary)
         if chart:
-            st.caption(chart.accessible_label + " Blank days mean no included source rows; statement coverage remains unverified.")
+            st.caption("Daily heatmap summary; statement coverage remains unverified.")
+            st.caption(chart.accessible_label)
             st.dataframe(accessible_chart_rows(chart), hide_index=True)
         else:
             st.info("No classified expense or refund activity is available for this month.")
@@ -243,15 +258,11 @@ def show_wrapped(transactions, imports: dict, month: str) -> None:
         st.warning("Statement coverage is unverified. Transfers and unresolved rows remain excluded. This is not a bank-balance reconciliation or financial recommendation.")
         st.markdown("**Compass narration**")
         enabled = st.checkbox("Use local adapter for approved non-numeric wording", key=f"wrapped_narration_enabled_{month}")
-        model = st.text_input("Release-frozen local adapter revision", value=ollama.FROZEN_ADAPTER_REVISION,
-                              max_chars=120, key=f"wrapped_narration_model_{month}")
+        model = st.text_input("Installed local model name", max_chars=120, key=f"wrapped_narration_model_{month}")
         confirmed = st.checkbox("I disabled cloud features in the local Ollama server", key=f"wrapped_narration_local_{month}")
-        if not ollama.release_adapter_is_frozen(model):
-            st.warning(f"Release hardening allows only {ollama.FROZEN_ADAPTER_REVISION}; narration will use deterministic wording.")
         if st.button("Get narration", key=f"wrapped_narration_button_{month}"):
             wording, status = ollama.narrate(questions.Request("get_expenses", month), model=model,
-                                             enabled=enabled and ollama.release_adapter_is_frozen(model),
-                                             local_only_confirmed=confirmed)
+                                             enabled=enabled, local_only_confirmed=confirmed)
             st.session_state[f"wrapped_narration_{month}"] = wording
             st.session_state[f"wrapped_narration_status_{month}"] = status
         st.info(st.session_state.get(f"wrapped_narration_{month}", "This story reflects classified imported activity for the selected month."))
@@ -387,10 +398,11 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
     with st.expander("Optional local Ollama routing"):
         enabled = st.checkbox("Use local Ollama intent routing", key="ollama_enabled")
         narration_enabled = st.checkbox("Use local adapter for non-numeric chat wording", key="ollama_narration_enabled")
-        model = st.text_input("Release-frozen local adapter revision", value=ollama.FROZEN_ADAPTER_REVISION,
-                              max_chars=120, key="ollama_model")
+        model = st.text_input("Installed local model name", max_chars=120, key="ollama_model")
         confirmed = st.checkbox("I disabled cloud features in the local Ollama server", key="ollama_local_only")
-        st.caption(f"Release adapter is frozen at {ollama.FROZEN_ADAPTER_REVISION}. Set OLLAMA_NO_CLOUD=1 for the Ollama server and restart it before enabling. Requests use only 127.0.0.1:11434; remote models are rejected. Routing sends the question and validated intent. Narration sends only the validated tool name and selects an approved non-numeric line. The model does no arithmetic. Unsupported questions still require clarification; failures fall back within a 4-second deadline.")
+        release_enabled = enabled and ollama.release_adapter_is_frozen(model)
+        routing_model = model if ollama.release_adapter_is_frozen(model) else ""
+        st.caption("Set OLLAMA_NO_CLOUD=1 for the Ollama server and restart it before enabling. Requests use only 127.0.0.1:11434; remote models are rejected. Routing sends the question and validated intent. Narration sends only the validated tool name and selects an approved non-numeric line. The model does no arithmetic. Unsupported questions still require clarification; failures fall back within a 4-second deadline.")
     with st.form("ask_compass"):
         question = st.text_input("Your question", max_chars=500, key="ask_input")
         submitted = st.form_submit_button("Ask Compass")
@@ -404,10 +416,10 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
         st.session_state["pig_state"] = pig.transition(st.session_state["pig_state"], "submit")
         with st.status("Checking the local calculation route…", expanded=False) as progress:
             try:
-                release_enabled = enabled and ollama.release_adapter_is_frozen(model)
-                routing_model = model if ollama.release_adapter_is_frozen(model) else ""
                 _, status = ollama.route(question, transactions, selected_month, model=routing_model,
-                                         enabled=enabled, local_only_confirmed=confirmed)
+                                         enabled=release_enabled, local_only_confirmed=confirmed)
+                if enabled and not release_enabled:
+                    status = "Deterministic fallback: the configured adapter is not the frozen release revision."
                 st.session_state["routing_status"] = status
                 validated_request = questions.parse_question(question, transactions, selected_month)
                 answer = questions.execute(transactions, validated_request)
@@ -418,7 +430,7 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
                     st.session_state["pig_state"] = pig.transition(st.session_state["pig_state"], "partial")
                 if narration_enabled:
                     wording, narration_status = ollama.narrate(
-                        validated_request, model=model, enabled=release_enabled,
+                        validated_request, model=model, enabled=True,
                         local_only_confirmed=confirmed,
                     )
                     st.session_state["adapter_narration"] = (wording, narration_status)
@@ -455,16 +467,19 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
         narration, narration_status = st.session_state.get(
             "adapter_narration", (None, "Local narration disabled")
         )
-        assistant_text_candidate = st.session_state.get("assistant_answer_text")
-        answer_text = assistant_text_candidate or ((narration or introductions[tone]) + " " + questions.answer_sentence(answer))
-        verified = questions.display_text(answer_text, [questions.answer_tool_output(answer)],
-                                          f"{request.tool}:{request.month}")
-        if verified.used_fallback:
-            st.session_state["blocked_claim_count"] = 1
+        answer_text = st.session_state.get("assistant_answer_text") or (
+            (narration or introductions[tone]) + " " + questions.answer_sentence(answer)
+        )
+        verified = questions.display_text(
+            answer_text,
+            [questions.answer_tool_output(answer)],
+            turn_id=f"ask:{request.tool}:{request.month}",
+        )
+        if not verified.ok:
+            st.session_state["blocked_claim_count"] = 1 if verified.unsupported else 0
             st.warning(verified.display_text)
         else:
-            st.session_state["blocked_claim_count"] = 0
-            st.caption(verified.display_text if assistant_text_candidate else
+            st.caption(verified.display_text if "assistant_answer_text" in st.session_state else
                        verified.display_text + " Exact values come from deterministic tools. " + narration_status)
         st.metric("Ask Compass result", format_money(answer.amount_cents))
         if request.tool in {"get_expenses", "get_category_spending"}:
@@ -474,8 +489,9 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
                                        exclusions=tuple(answer.formula.split("; ")[1:]))
             st.bar_chart([{"Comparison": row.label, "Dollars": row.value_cents / 100} for row in chart.rows],
                          x="Comparison", y="Dollars", horizontal=True, y_label="Dollars; zero baseline")
+            st.caption(chart.accessible_label)
             st.dataframe(accessible_chart_rows(chart), hide_index=True)
-            st.caption(chart.accessible_label + (" Exclusions: " + "; ".join(chart.exclusions) + "." if chart.exclusions else ""))
+            st.caption(chart.description + (" Exclusions: " + "; ".join(chart.exclusions) + "." if chart.exclusions else ""))
     filters = f"Tool: {request.tool}; month: {request.month}; accounts: all imported accounts"
     if request.category is not None:
         filters += f"; category: {request.category}"
@@ -736,7 +752,20 @@ def main() -> None:
                 st.success(st.session_state.pop("review_notice"))
             transactions = db.list_transactions(connection)
             if page == "Home":
-                show_snapshot(connection)
+                # Reuse OmApp's Gate 3/4 deterministic renderers in the active
+                # shell. The overview selector establishes the canonical month
+                # used by every downstream Wrapped/X-Ray surface.
+                if transactions:
+                    show_overview(connection)
+                else:
+                    st.info("No transactions imported yet. Load a fictional fixture or import a supported CSV.")
+                if transactions:
+                    imports = {record["id"]: record for record in db.list_imports(connection)}
+                    months = sorted({row.posted_date[:7] for row in transactions})
+                    month = st.session_state.get("overview_month", months[-1])
+                    if month not in months:
+                        month = months[-1]
+                    show_snapshot(connection, include_legacy_trend=False, include_legacy_charts=False)
             elif page == "Wrapped":
                 if not transactions:
                     st.info("No imported activity is available yet. Load a fictional fixture or import a supported CSV to start the story.")

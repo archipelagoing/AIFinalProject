@@ -36,6 +36,18 @@ Compass never sends financial data to a cloud model. The SLM may choose an
 approved tool and explain its result; deterministic tools remain authoritative
 for amounts and evidence.
 
+### Optional Ollama developer mode
+
+Ollama is disabled during the normal launch. To intentionally use the separate
+loopback router, start Compass with:
+
+```sh
+COMPASS_ENABLE_OLLAMA=1 streamlit run app.py
+```
+
+The Ollama controls then become available. Use only a local adapter and disable
+cloud features in the Ollama server.
+
 ## Verify
 
 ```sh

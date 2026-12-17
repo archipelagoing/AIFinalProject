@@ -424,12 +424,14 @@ def show_questions(transactions, imports: dict, selected_month: str,
         for example in questions.EXAMPLES:
             st.write(example)
         st.caption("Use exact categories from the table. Largest expenses defaults to 5, accepts 1–20, and ranks expense outflows without refunds.")
-    with st.expander("Optional local Ollama routing"):
-        enabled = st.checkbox("Use local Ollama intent routing", key="ollama_enabled")
-        narration_enabled = st.checkbox("Use local adapter for non-numeric chat wording", key="ollama_narration_enabled")
+    ollama_mode = os.environ.get("COMPASS_ENABLE_OLLAMA") == "1"
+    with st.expander("Optional Ollama developer mode"):
+        st.caption("Ollama is disabled by default. Start Compass with COMPASS_ENABLE_OLLAMA=1 to enable this alternate local router.")
+        enabled = st.checkbox("Use Ollama intent routing", key="ollama_enabled", disabled=not ollama_mode)
+        narration_enabled = st.checkbox("Use Ollama for non-numeric wording", key="ollama_narration_enabled", disabled=not ollama_mode)
         model = st.text_input("Installed local model name", max_chars=120, key="ollama_model")
         confirmed = st.checkbox("I disabled cloud features in the local Ollama server", key="ollama_local_only")
-        release_enabled = enabled and ollama.release_adapter_is_frozen(model)
+        release_enabled = ollama_mode and enabled and ollama.release_adapter_is_frozen(model)
         routing_model = model if ollama.release_adapter_is_frozen(model) else ""
         st.caption("Set OLLAMA_NO_CLOUD=1 for the Ollama server and restart it before enabling. Requests use only 127.0.0.1:11434; remote models are rejected. Routing sends the question and validated intent. Narration sends only the validated tool name and selects an approved non-numeric line. The model does no arithmetic. Unsupported questions still require clarification; failures fall back within a 4-second deadline.")
     with st.form("ask_compass"):
@@ -446,7 +448,7 @@ def show_questions(transactions, imports: dict, selected_month: str,
         with st.status("Checking the local calculation route…", expanded=False) as progress:
             try:
                 _, status = ollama.route(question, transactions, selected_month, model=routing_model,
-                                         enabled=enabled, local_only_confirmed=confirmed)
+                                         enabled=ollama_mode and enabled, local_only_confirmed=confirmed)
                 st.session_state["routing_status"] = status
                 validated_request = questions.parse_question(question, transactions, selected_month)
                 answer = questions.execute(transactions, validated_request)

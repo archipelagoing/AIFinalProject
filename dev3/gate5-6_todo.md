@@ -160,7 +160,7 @@ Notes/evidence:
 
 - [x] Attach suggestion examples, safety tests, and JSON evidence in
   `model/gate6_followup_suggestions_evidence.json`.
-- [x] Commit: pending commit for follow-up suggestions and story transitions.
+- [x] Commit: [902dd03](https://github.com/archipelagoing/AIFinalProject/commit/902dd03)
 
 ### CMP-1128-D3-03 — Stretch: polished story transitions
 
@@ -175,12 +175,11 @@ Notes/evidence:
 
 - [x] Attach screenshots/recording and accessibility test output in
   `model/gate6_story_transitions_evidence.json`.
-- [x] Commit: pending commit for follow-up suggestions and story transitions.
+- [x] Commit: [902dd03](https://github.com/archipelagoing/AIFinalProject/commit/902dd03)
 
 ## Gate 5–6 closeout
 
-- [x] Ticket-to-commit links recorded above; the new Gate 6 stretch work will
-  be linked after its commit is created.
+- [x] Ticket-to-commit links recorded above.
 - [x] Store benchmark, usability-rehearsal, privacy, offline, regression, and
   ablation artifacts with reproducible commands.
 - [x] Run the complete suite with:

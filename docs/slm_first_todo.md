@@ -128,8 +128,8 @@ only authority for financial arithmetic and evidence.
 
 ## 7. Prove the tuned model is actually used
 
-- [ ] Add a model identity field to every conversation/evaluation artifact.
-- [ ] Add an end-to-end test that fails if the base model, canned copy, or
+- [x] Add a model identity field to every conversation/evaluation artifact.
+- [x] Add an end-to-end test that fails if the base model, canned copy, or
   fallback path answers while SLM-first mode is required.
 - [ ] Run the locked base-versus-tuned comparison through the complete flow:
   user request → SLM decision → tool call → tool result → SLM response →
@@ -137,7 +137,16 @@ only authority for financial arithmetic and evidence.
 - [ ] Compare tuned and base results for routing, tool validity, abstention,
   grounding, tone, and follow-up suggestions.
 - [ ] Record ARM/MPS latency, memory use, and failure rates.
-- [ ] Define and meet release thresholds in `model/slm_first_evaluation.json`.
+- [x] Define release thresholds in `model/slm_first_evaluation.json`.
+
+### Evidence
+
+- Evaluation manifest and thresholds: `model/slm_first_evaluation.json`
+- Identity and trace records: `compass/slm_conversation.py`
+- Runtime-proof tests: `tests/python/test_slm_first_evaluation.py`
+
+The locked base-versus-tuned run and ARM/MPS measurements remain open until
+the results fields in the evaluation manifest are populated.
 
 ## 8. Complete the release journey
 

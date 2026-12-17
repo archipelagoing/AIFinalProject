@@ -28,6 +28,11 @@ class LocalSLMConversation:
     adapter_revision: str
     trace: list[dict[str, Any]]
 
+    @property
+    def model_identity(self) -> dict[str, str]:
+        return {"runtime": "direct-local-peft", "adapter_revision": self.adapter_revision,
+                "prompt_revision": "slm_orchestrator_v1"}
+
     @classmethod
     def load(cls) -> "LocalSLMConversation":
         try:
@@ -79,6 +84,7 @@ class LocalSLMConversation:
 
     def _record(self, request: Request, result_status: str, evidence_ids: tuple[str, ...], validation: str) -> None:
         self.trace.append({"model_revision": self.adapter_revision, "tool": request.tool,
+                           "model_identity": self.model_identity,
                            "arguments": asdict(request), "result_status": result_status,
                            "evidence_ids": list(evidence_ids), "validation": validation})
 

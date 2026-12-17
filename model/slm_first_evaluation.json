@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "evaluation": "slm-first-conversation-v1",
+  "status": "thresholds-defined-results-pending",
+  "locked_flow": ["user_request", "slm_decision", "tool_call", "tool_result", "slm_response", "claim_validator"],
+  "model_identity_fields": ["base_model_revision", "adapter_revision", "tokenizer_revision", "prompt_revision", "runtime", "device"],
+  "thresholds": {
+    "tool_call_validity": 1.0,
+    "unsupported_numeric_claim_rate": 0.0,
+    "evidence_grounding_rate": 1.0,
+    "abstention_safety_rate": 1.0,
+    "tuned_routing_accuracy_min": 0.9,
+    "tuned_followup_support_rate_min": 0.9,
+    "max_mps_latency_seconds": 5.0
+  },
+  "results": {
+    "base": null,
+    "tuned": null,
+    "arm_mps": {"latency_seconds": null, "memory_mb": null, "failure_rate": null}
+  }
+}

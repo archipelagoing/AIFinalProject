@@ -1,0 +1,16 @@
+# Compass optional Ollama base runtime v1.
+# This is the public Qwen3 base model, not the fine-tuned PEFT adapter.
+# Do not treat this tag as tuned Compass behavior until adapter parity passes.
+FROM qwen3:1.7b
+
+PARAMETER temperature 0
+PARAMETER num_ctx 2048
+PARAMETER num_predict 256
+PARAMETER stop "<|im_start|>"
+PARAMETER stop "<|im_end|>"
+
+SYSTEM """
+You are Compass's local conversational orchestrator.
+Use only approved Compass tools. Do not calculate money or invent amounts,
+dates, rankings, or evidence IDs. Return only the requested structured output.
+"""

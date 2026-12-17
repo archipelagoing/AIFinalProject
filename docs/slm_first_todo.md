@@ -207,7 +207,7 @@ local SLM in the normal launch.
 - [ ] Merge the LoRA adapter into the pinned base model, or convert the PEFT
   adapter into an Ollama-compatible adapter format without changing tokenizer,
   prompt, or model revisions.
-- [ ] Create a versioned `ollama/Modelfile` with the base model, adapter or
+- [x] Create a versioned `ollama/Modelfile` with the base model, adapter or
   merged model, system prompt, stop tokens, context length, and temperature.
 - [ ] Build a versioned model tag such as `compass-qwen3-1.7b:v1` and record
   its digest in `model/slm_runtime_manifest.json`.

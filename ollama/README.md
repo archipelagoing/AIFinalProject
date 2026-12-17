@@ -14,6 +14,10 @@ The checked-in adapter is `adapter_model.safetensors`, which Ollama cannot
 consume directly as an `ADAPTER` input. A PEFT-to-GGUF conversion and parity
 check are required before building `compass-qwen3-1.7b:v1`.
 
+The versioned [`Modelfile`](Modelfile) is valid for the Qwen3 base runtime. It
+does not include the Compass fine-tune and must not be presented as the tuned
+release model.
+
 Run the preflight check with:
 
 ```sh

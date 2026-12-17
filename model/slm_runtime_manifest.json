@@ -16,6 +16,8 @@
     "client_version_observed": "0.40.22",
     "model_tag": "compass-qwen3-1.7b:v1",
     "digest": null,
-    "modelfile": "ollama/Modelfile.template"
+    "modelfile": "ollama/Modelfile",
+    "base_tag": "qwen3:1.7b",
+    "base_digest": null
   }
 }

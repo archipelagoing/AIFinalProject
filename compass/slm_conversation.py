@@ -91,6 +91,21 @@ class LocalSLMConversation:
         self._record(request, "available", evidence_ids, "tool_result_valid")
         return result
 
+    def validate_response(self, text: str, answer: Any, tool_outputs: tuple[Any, ...],
+                          coverage: dict | None = None):
+        """Run the shared numeric/evidence validator before model text is shown."""
+        from compass import grounding
+        result = grounding.ground(text, tool_outputs, coverage=coverage)
+        if result.state != grounding.SOURCE_BACKED:
+            self._record(answer.request, "rejected",
+                         tuple(result.claims[0].evidence_ids if result.claims else ()),
+                         f"grounding_{result.state}")
+            raise SLMConversationError("The local SLM response failed financial grounding.")
+        self._record(answer.request, "validated",
+                     tuple(result.claims[0].evidence_ids if result.claims else ()),
+                     "grounding_source_backed")
+        return result
+
     def narrate(self, request: Request, tool_result: dict[str, Any], tone: str) -> str:
         result = self._generate_json(
             "Write concise non-numeric narration for the verified tool result. Never add facts or amounts.",

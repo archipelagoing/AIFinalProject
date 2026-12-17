@@ -68,18 +68,25 @@ only authority for financial arithmetic and evidence.
 
 ## 4. Preserve financial grounding
 
-- [ ] Ensure the SLM cannot authoritatively calculate amounts, totals, dates,
+- [x] Ensure the SLM cannot authoritatively calculate amounts, totals, dates,
   rankings, or balances.
-- [ ] Add a response validator that compares every numeric claim with the
+- [x] Add a response validator that compares every numeric claim with the
   deterministic tool result before display.
-- [ ] Require evidence IDs for factual responses when supporting rows exist.
-- [ ] Reject responses containing unsupported numeric claims.
-- [ ] Return explicit abstention copy for empty, partial, stale, unavailable,
+- [x] Require evidence IDs for factual responses when supporting rows exist.
+- [x] Reject responses containing unsupported numeric claims.
+- [x] Return explicit abstention copy for empty, partial, stale, unavailable,
   or conflicting data.
-- [ ] Confirm that What If? outputs are generated from deterministic scenario
+- [x] Confirm that What If? outputs are generated from deterministic scenario
   results, not model arithmetic.
-- [ ] Add regression coverage in `tests/python/` for hallucinated amounts,
+- [x] Add regression coverage in `tests/python/` for hallucinated amounts,
   unsupported surplus conclusions, missing evidence, and partial coverage.
+
+### Evidence
+
+- Numeric/evidence validator: `compass/claims.py` and `compass/grounding.py`
+- Model response boundary: `compass/slm_conversation.py`
+- Regression tests: `tests/python/test_claims.py` and
+  `tests/python/test_grounding.py`
 
 ## 5. Make Wrapped SLM-driven
 

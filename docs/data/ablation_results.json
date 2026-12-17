@@ -1,0 +1,1458 @@
+{
+  "meta": {
+    "git_commit": "69cf187283fa40b417dd5ea6a70c9ccab97a495c",
+    "uncommitted_changes": true,
+    "data_sha256": "fb6ae25808f12e7c09ca310c2e885439f1161c6d1940b405e52041723ba27d7f",
+    "month_pairs": 21,
+    "warnings": [
+      "unverified_period"
+    ],
+    "python": "3.14.8",
+    "os": "Windows",
+    "machine": "AMD64",
+    "generated_at": "2026-12-17T03:42:55+00:00"
+  },
+  "configs": {
+    "A_full": {
+      "label": "A: full rules",
+      "weights": [
+        "0.5",
+        "0.3",
+        "0.2"
+      ],
+      "min_evidence": 3,
+      "diversity": true
+    },
+    "B_no_diversity": {
+      "label": "B: no duplicate removal",
+      "weights": [
+        "0.5",
+        "0.3",
+        "0.2"
+      ],
+      "min_evidence": 3,
+      "diversity": false
+    },
+    "C_no_evidence_min": {
+      "label": "C: no evidence minimum",
+      "weights": [
+        "0.5",
+        "0.3",
+        "0.2"
+      ],
+      "min_evidence": 1,
+      "diversity": true
+    },
+    "D_size_only": {
+      "label": "D: size of change only",
+      "weights": [
+        "1",
+        "0",
+        "0"
+      ],
+      "min_evidence": 3,
+      "diversity": true
+    }
+  },
+  "summary": {
+    "A_full": {
+      "duplicate_pairs": {
+        "average": "0.00",
+        "worst": "0.00",
+        "worst_month": "2025-02"
+      },
+      "same_merchant_repeats": {
+        "average": "0.00",
+        "worst": "0.00",
+        "worst_month": "2025-02"
+      },
+      "weak_cards": {
+        "average": "0.00",
+        "worst": "0.00",
+        "worst_month": "2025-02"
+      },
+      "agreement_with_a": {
+        "average": "1.00",
+        "worst": "1.00",
+        "worst_month": "2025-02"
+      },
+      "cards_shown": {
+        "average": "4.43",
+        "worst": "2.00",
+        "worst_month": "2025-10"
+      },
+      "months_with_different_cards": 0,
+      "months_reordered_only": 0
+    },
+    "B_no_diversity": {
+      "duplicate_pairs": {
+        "average": "2.29",
+        "worst": "4.00",
+        "worst_month": "2025-10"
+      },
+      "same_merchant_repeats": {
+        "average": "2.00",
+        "worst": "2.00",
+        "worst_month": "2025-02"
+      },
+      "weak_cards": {
+        "average": "0.00",
+        "worst": "0.00",
+        "worst_month": "2025-02"
+      },
+      "agreement_with_a": {
+        "average": "0.44",
+        "worst": "0.33",
+        "worst_month": "2025-12"
+      },
+      "cards_shown": {
+        "average": "5.00",
+        "worst": "5.00",
+        "worst_month": "2025-02"
+      },
+      "months_with_different_cards": 21,
+      "months_reordered_only": 0
+    },
+    "C_no_evidence_min": {
+      "duplicate_pairs": {
+        "average": "0.00",
+        "worst": "0.00",
+        "worst_month": "2025-02"
+      },
+      "same_merchant_repeats": {
+        "average": "0.00",
+        "worst": "0.00",
+        "worst_month": "2025-02"
+      },
+      "weak_cards": {
+        "average": "0.29",
+        "worst": "2.00",
+        "worst_month": "2025-10"
+      },
+      "agreement_with_a": {
+        "average": "0.92",
+        "worst": "0.40",
+        "worst_month": "2026-10"
+      },
+      "cards_shown": {
+        "average": "4.71",
+        "worst": "4.00",
+        "worst_month": "2025-03"
+      },
+      "months_with_different_cards": 5,
+      "months_reordered_only": 0
+    },
+    "D_size_only": {
+      "duplicate_pairs": {
+        "average": "0.00",
+        "worst": "0.00",
+        "worst_month": "2025-02"
+      },
+      "same_merchant_repeats": {
+        "average": "0.00",
+        "worst": "0.00",
+        "worst_month": "2025-02"
+      },
+      "weak_cards": {
+        "average": "0.00",
+        "worst": "0.00",
+        "worst_month": "2025-02"
+      },
+      "agreement_with_a": {
+        "average": "1.00",
+        "worst": "1.00",
+        "worst_month": "2025-02"
+      },
+      "cards_shown": {
+        "average": "4.43",
+        "worst": "2.00",
+        "worst_month": "2025-10"
+      },
+      "months_with_different_cards": 0,
+      "months_reordered_only": 8
+    }
+  },
+  "by_month": [
+    {
+      "month": "2025-02",
+      "candidates": 9,
+      "configs": {
+        "A_full": {
+          "cards": [
+            "total_change: All",
+            "category_change: Groceries",
+            "category_change: Restaurants",
+            "category_change: Shopping"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "4.00"
+        },
+        "B_no_diversity": {
+          "cards": [
+            "total_change: All",
+            "category_change: Groceries",
+            "merchant_change: Whole Foods",
+            "category_change: Restaurants",
+            "merchant_change: Starbucks"
+          ],
+          "duplicate_pairs": "2.00",
+          "same_merchant_repeats": "2.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "0.50",
+          "cards_shown": "5.00"
+        },
+        "C_no_evidence_min": {
+          "cards": [
+            "total_change: All",
+            "category_change: Groceries",
+            "category_change: Transportation",
+            "category_change: Shopping",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "1.00",
+          "agreement_with_a": "0.80",
+          "cards_shown": "5.00"
+        },
+        "D_size_only": {
+          "cards": [
+            "total_change: All",
+            "category_change: Groceries",
+            "category_change: Shopping",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "4.00"
+        }
+      }
+    },
+    {
+      "month": "2025-03",
+      "candidates": 9,
+      "configs": {
+        "A_full": {
+          "cards": [
+            "category_change: Groceries",
+            "total_change: All",
+            "category_change: Shopping",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "4.00"
+        },
+        "B_no_diversity": {
+          "cards": [
+            "category_change: Groceries",
+            "merchant_change: Whole Foods",
+            "total_change: All",
+            "category_change: Shopping",
+            "merchant_change: Amazon"
+          ],
+          "duplicate_pairs": "2.00",
+          "same_merchant_repeats": "2.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "0.50",
+          "cards_shown": "5.00"
+        },
+        "C_no_evidence_min": {
+          "cards": [
+            "category_change: Groceries",
+            "total_change: All",
+            "category_change: Shopping",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "4.00"
+        },
+        "D_size_only": {
+          "cards": [
+            "category_change: Groceries",
+            "total_change: All",
+            "category_change: Shopping",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "4.00"
+        }
+      }
+    },
+    {
+      "month": "2025-04",
+      "candidates": 9,
+      "configs": {
+        "A_full": {
+          "cards": [
+            "category_change: Shopping",
+            "total_change: All",
+            "category_change: Groceries",
+            "category_change: Transportation",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "B_no_diversity": {
+          "cards": [
+            "category_change: Shopping",
+            "merchant_change: Amazon",
+            "total_change: All",
+            "category_change: Groceries",
+            "merchant_change: Whole Foods"
+          ],
+          "duplicate_pairs": "2.00",
+          "same_merchant_repeats": "2.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "0.43",
+          "cards_shown": "5.00"
+        },
+        "C_no_evidence_min": {
+          "cards": [
+            "category_change: Shopping",
+            "total_change: All",
+            "category_change: Groceries",
+            "category_change: Transportation",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "D_size_only": {
+          "cards": [
+            "category_change: Shopping",
+            "total_change: All",
+            "category_change: Groceries",
+            "category_change: Transportation",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        }
+      }
+    },
+    {
+      "month": "2025-05",
+      "candidates": 9,
+      "configs": {
+        "A_full": {
+          "cards": [
+            "category_change: Groceries",
+            "total_change: All",
+            "category_change: Shopping",
+            "category_change: Restaurants",
+            "category_change: Transportation"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "B_no_diversity": {
+          "cards": [
+            "category_change: Groceries",
+            "merchant_change: Whole Foods",
+            "total_change: All",
+            "category_change: Shopping",
+            "merchant_change: Amazon"
+          ],
+          "duplicate_pairs": "2.00",
+          "same_merchant_repeats": "2.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "0.43",
+          "cards_shown": "5.00"
+        },
+        "C_no_evidence_min": {
+          "cards": [
+            "category_change: Groceries",
+            "total_change: All",
+            "category_change: Shopping",
+            "category_change: Restaurants",
+            "category_change: Transportation"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "D_size_only": {
+          "cards": [
+            "category_change: Groceries",
+            "total_change: All",
+            "category_change: Shopping",
+            "category_change: Restaurants",
+            "category_change: Transportation"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        }
+      }
+    },
+    {
+      "month": "2025-06",
+      "candidates": 9,
+      "configs": {
+        "A_full": {
+          "cards": [
+            "total_change: All",
+            "category_change: Groceries",
+            "category_change: Shopping",
+            "category_change: Restaurants",
+            "category_change: Transportation"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "B_no_diversity": {
+          "cards": [
+            "total_change: All",
+            "category_change: Groceries",
+            "merchant_change: Whole Foods",
+            "category_change: Shopping",
+            "merchant_change: Amazon"
+          ],
+          "duplicate_pairs": "2.00",
+          "same_merchant_repeats": "2.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "0.43",
+          "cards_shown": "5.00"
+        },
+        "C_no_evidence_min": {
+          "cards": [
+            "total_change: All",
+            "category_change: Groceries",
+            "category_change: Shopping",
+            "category_change: Restaurants",
+            "category_change: Transportation"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "D_size_only": {
+          "cards": [
+            "total_change: All",
+            "category_change: Groceries",
+            "category_change: Shopping",
+            "category_change: Restaurants",
+            "category_change: Transportation"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        }
+      }
+    },
+    {
+      "month": "2025-07",
+      "candidates": 9,
+      "configs": {
+        "A_full": {
+          "cards": [
+            "total_change: All",
+            "category_change: Groceries",
+            "category_change: Restaurants",
+            "category_change: Shopping",
+            "category_change: Transportation"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "B_no_diversity": {
+          "cards": [
+            "total_change: All",
+            "category_change: Groceries",
+            "merchant_change: Whole Foods",
+            "category_change: Restaurants",
+            "merchant_change: Starbucks"
+          ],
+          "duplicate_pairs": "2.00",
+          "same_merchant_repeats": "2.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "0.43",
+          "cards_shown": "5.00"
+        },
+        "C_no_evidence_min": {
+          "cards": [
+            "total_change: All",
+            "category_change: Groceries",
+            "category_change: Restaurants",
+            "category_change: Shopping",
+            "category_change: Transportation"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "D_size_only": {
+          "cards": [
+            "total_change: All",
+            "category_change: Groceries",
+            "category_change: Shopping",
+            "category_change: Restaurants",
+            "category_change: Transportation"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        }
+      }
+    },
+    {
+      "month": "2025-08",
+      "candidates": 9,
+      "configs": {
+        "A_full": {
+          "cards": [
+            "category_change: Groceries",
+            "total_change: All",
+            "category_change: Shopping",
+            "category_change: Transportation",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "B_no_diversity": {
+          "cards": [
+            "category_change: Groceries",
+            "merchant_change: Whole Foods",
+            "total_change: All",
+            "category_change: Shopping",
+            "merchant_change: Amazon"
+          ],
+          "duplicate_pairs": "2.00",
+          "same_merchant_repeats": "2.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "0.43",
+          "cards_shown": "5.00"
+        },
+        "C_no_evidence_min": {
+          "cards": [
+            "category_change: Groceries",
+            "total_change: All",
+            "category_change: Shopping",
+            "category_change: Transportation",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "D_size_only": {
+          "cards": [
+            "category_change: Groceries",
+            "total_change: All",
+            "category_change: Shopping",
+            "category_change: Restaurants",
+            "category_change: Transportation"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        }
+      }
+    },
+    {
+      "month": "2025-09",
+      "candidates": 9,
+      "configs": {
+        "A_full": {
+          "cards": [
+            "category_change: Groceries",
+            "total_change: All",
+            "category_change: Restaurants",
+            "category_change: Shopping",
+            "category_change: Transportation"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "B_no_diversity": {
+          "cards": [
+            "category_change: Groceries",
+            "merchant_change: Whole Foods",
+            "total_change: All",
+            "category_change: Restaurants",
+            "merchant_change: Starbucks"
+          ],
+          "duplicate_pairs": "2.00",
+          "same_merchant_repeats": "2.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "0.43",
+          "cards_shown": "5.00"
+        },
+        "C_no_evidence_min": {
+          "cards": [
+            "category_change: Groceries",
+            "total_change: All",
+            "category_change: Restaurants",
+            "category_change: Shopping",
+            "category_change: Transportation"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "D_size_only": {
+          "cards": [
+            "category_change: Groceries",
+            "total_change: All",
+            "category_change: Restaurants",
+            "category_change: Shopping",
+            "category_change: Transportation"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        }
+      }
+    },
+    {
+      "month": "2025-10",
+      "candidates": 9,
+      "configs": {
+        "A_full": {
+          "cards": [
+            "category_change: Groceries",
+            "total_change: All"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "2.00"
+        },
+        "B_no_diversity": {
+          "cards": [
+            "category_change: Groceries",
+            "merchant_change: Whole Foods",
+            "total_change: All",
+            "category_change: Restaurants",
+            "merchant_change: Starbucks"
+          ],
+          "duplicate_pairs": "4.00",
+          "same_merchant_repeats": "2.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "0.40",
+          "cards_shown": "5.00"
+        },
+        "C_no_evidence_min": {
+          "cards": [
+            "category_change: Groceries",
+            "total_change: All",
+            "category_change: Shopping",
+            "category_change: Transportation"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "2.00",
+          "agreement_with_a": "0.50",
+          "cards_shown": "4.00"
+        },
+        "D_size_only": {
+          "cards": [
+            "category_change: Groceries",
+            "total_change: All"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "2.00"
+        }
+      }
+    },
+    {
+      "month": "2025-11",
+      "candidates": 9,
+      "configs": {
+        "A_full": {
+          "cards": [
+            "category_change: Transportation",
+            "category_change: Groceries",
+            "total_change: All",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "4.00"
+        },
+        "B_no_diversity": {
+          "cards": [
+            "category_change: Transportation",
+            "merchant_change: Uber",
+            "category_change: Groceries",
+            "merchant_change: Whole Foods",
+            "total_change: All"
+          ],
+          "duplicate_pairs": "2.00",
+          "same_merchant_repeats": "2.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "0.50",
+          "cards_shown": "5.00"
+        },
+        "C_no_evidence_min": {
+          "cards": [
+            "category_change: Transportation",
+            "category_change: Groceries",
+            "total_change: All",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "4.00"
+        },
+        "D_size_only": {
+          "cards": [
+            "category_change: Groceries",
+            "category_change: Transportation",
+            "total_change: All",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "4.00"
+        }
+      }
+    },
+    {
+      "month": "2025-12",
+      "candidates": 9,
+      "configs": {
+        "A_full": {
+          "cards": [
+            "category_change: Shopping",
+            "category_change: Transportation",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "3.00"
+        },
+        "B_no_diversity": {
+          "cards": [
+            "category_change: Shopping",
+            "merchant_change: Amazon",
+            "category_change: Transportation",
+            "merchant_change: Uber",
+            "total_change: All"
+          ],
+          "duplicate_pairs": "4.00",
+          "same_merchant_repeats": "2.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "0.33",
+          "cards_shown": "5.00"
+        },
+        "C_no_evidence_min": {
+          "cards": [
+            "category_change: Shopping",
+            "category_change: Transportation",
+            "category_change: Groceries",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "1.00",
+          "agreement_with_a": "0.75",
+          "cards_shown": "4.00"
+        },
+        "D_size_only": {
+          "cards": [
+            "category_change: Shopping",
+            "category_change: Transportation",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "3.00"
+        }
+      }
+    },
+    {
+      "month": "2026-01",
+      "candidates": 9,
+      "configs": {
+        "A_full": {
+          "cards": [
+            "total_change: All",
+            "category_change: Groceries",
+            "category_change: Shopping",
+            "category_change: Transportation",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "B_no_diversity": {
+          "cards": [
+            "total_change: All",
+            "category_change: Groceries",
+            "merchant_change: Whole Foods",
+            "category_change: Shopping",
+            "merchant_change: Amazon"
+          ],
+          "duplicate_pairs": "2.00",
+          "same_merchant_repeats": "2.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "0.43",
+          "cards_shown": "5.00"
+        },
+        "C_no_evidence_min": {
+          "cards": [
+            "total_change: All",
+            "category_change: Groceries",
+            "category_change: Shopping",
+            "category_change: Transportation",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "D_size_only": {
+          "cards": [
+            "total_change: All",
+            "category_change: Groceries",
+            "category_change: Shopping",
+            "category_change: Transportation",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        }
+      }
+    },
+    {
+      "month": "2026-02",
+      "candidates": 9,
+      "configs": {
+        "A_full": {
+          "cards": [
+            "total_change: All",
+            "category_change: Shopping",
+            "category_change: Transportation",
+            "category_change: Groceries",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "B_no_diversity": {
+          "cards": [
+            "total_change: All",
+            "category_change: Shopping",
+            "merchant_change: Amazon",
+            "category_change: Transportation",
+            "merchant_change: Uber"
+          ],
+          "duplicate_pairs": "2.00",
+          "same_merchant_repeats": "2.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "0.43",
+          "cards_shown": "5.00"
+        },
+        "C_no_evidence_min": {
+          "cards": [
+            "total_change: All",
+            "category_change: Shopping",
+            "category_change: Transportation",
+            "category_change: Groceries",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "D_size_only": {
+          "cards": [
+            "total_change: All",
+            "category_change: Shopping",
+            "category_change: Groceries",
+            "category_change: Transportation",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        }
+      }
+    },
+    {
+      "month": "2026-03",
+      "candidates": 9,
+      "configs": {
+        "A_full": {
+          "cards": [
+            "total_change: All",
+            "category_change: Restaurants",
+            "category_change: Groceries",
+            "category_change: Shopping",
+            "category_change: Transportation"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "B_no_diversity": {
+          "cards": [
+            "total_change: All",
+            "category_change: Restaurants",
+            "merchant_change: Starbucks",
+            "category_change: Groceries",
+            "merchant_change: Whole Foods"
+          ],
+          "duplicate_pairs": "2.00",
+          "same_merchant_repeats": "2.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "0.43",
+          "cards_shown": "5.00"
+        },
+        "C_no_evidence_min": {
+          "cards": [
+            "total_change: All",
+            "category_change: Restaurants",
+            "category_change: Groceries",
+            "category_change: Shopping",
+            "category_change: Transportation"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "D_size_only": {
+          "cards": [
+            "total_change: All",
+            "category_change: Restaurants",
+            "category_change: Groceries",
+            "category_change: Shopping",
+            "category_change: Transportation"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        }
+      }
+    },
+    {
+      "month": "2026-04",
+      "candidates": 9,
+      "configs": {
+        "A_full": {
+          "cards": [
+            "total_change: All",
+            "category_change: Groceries",
+            "category_change: Restaurants",
+            "category_change: Shopping",
+            "category_change: Transportation"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "B_no_diversity": {
+          "cards": [
+            "total_change: All",
+            "category_change: Groceries",
+            "merchant_change: Whole Foods",
+            "category_change: Restaurants",
+            "merchant_change: Starbucks"
+          ],
+          "duplicate_pairs": "2.00",
+          "same_merchant_repeats": "2.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "0.43",
+          "cards_shown": "5.00"
+        },
+        "C_no_evidence_min": {
+          "cards": [
+            "total_change: All",
+            "category_change: Groceries",
+            "category_change: Restaurants",
+            "category_change: Shopping",
+            "category_change: Transportation"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "D_size_only": {
+          "cards": [
+            "category_change: Groceries",
+            "total_change: All",
+            "category_change: Restaurants",
+            "category_change: Shopping",
+            "category_change: Transportation"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        }
+      }
+    },
+    {
+      "month": "2026-05",
+      "candidates": 9,
+      "configs": {
+        "A_full": {
+          "cards": [
+            "category_change: Shopping",
+            "total_change: All",
+            "category_change: Restaurants",
+            "category_change: Transportation",
+            "category_change: Groceries"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "B_no_diversity": {
+          "cards": [
+            "category_change: Shopping",
+            "merchant_change: Amazon",
+            "total_change: All",
+            "category_change: Restaurants",
+            "merchant_change: Starbucks"
+          ],
+          "duplicate_pairs": "2.00",
+          "same_merchant_repeats": "2.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "0.43",
+          "cards_shown": "5.00"
+        },
+        "C_no_evidence_min": {
+          "cards": [
+            "category_change: Shopping",
+            "total_change: All",
+            "category_change: Restaurants",
+            "category_change: Transportation",
+            "category_change: Groceries"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "D_size_only": {
+          "cards": [
+            "category_change: Shopping",
+            "total_change: All",
+            "category_change: Transportation",
+            "category_change: Groceries",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        }
+      }
+    },
+    {
+      "month": "2026-06",
+      "candidates": 9,
+      "configs": {
+        "A_full": {
+          "cards": [
+            "total_change: All",
+            "category_change: Transportation",
+            "category_change: Groceries",
+            "category_change: Shopping",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "B_no_diversity": {
+          "cards": [
+            "total_change: All",
+            "category_change: Transportation",
+            "merchant_change: Uber",
+            "category_change: Groceries",
+            "merchant_change: Whole Foods"
+          ],
+          "duplicate_pairs": "2.00",
+          "same_merchant_repeats": "2.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "0.43",
+          "cards_shown": "5.00"
+        },
+        "C_no_evidence_min": {
+          "cards": [
+            "total_change: All",
+            "category_change: Transportation",
+            "category_change: Groceries",
+            "category_change: Shopping",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "D_size_only": {
+          "cards": [
+            "total_change: All",
+            "category_change: Transportation",
+            "category_change: Groceries",
+            "category_change: Shopping",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        }
+      }
+    },
+    {
+      "month": "2026-07",
+      "candidates": 9,
+      "configs": {
+        "A_full": {
+          "cards": [
+            "category_change: Groceries",
+            "category_change: Shopping",
+            "category_change: Transportation",
+            "total_change: All",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "B_no_diversity": {
+          "cards": [
+            "category_change: Groceries",
+            "merchant_change: Whole Foods",
+            "category_change: Shopping",
+            "merchant_change: Amazon",
+            "category_change: Transportation"
+          ],
+          "duplicate_pairs": "2.00",
+          "same_merchant_repeats": "2.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "0.43",
+          "cards_shown": "5.00"
+        },
+        "C_no_evidence_min": {
+          "cards": [
+            "category_change: Groceries",
+            "category_change: Shopping",
+            "category_change: Transportation",
+            "total_change: All",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        },
+        "D_size_only": {
+          "cards": [
+            "category_change: Groceries",
+            "category_change: Shopping",
+            "category_change: Transportation",
+            "total_change: All",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "5.00"
+        }
+      }
+    },
+    {
+      "month": "2026-08",
+      "candidates": 9,
+      "configs": {
+        "A_full": {
+          "cards": [
+            "category_change: Transportation",
+            "category_change: Groceries",
+            "total_change: All",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "4.00"
+        },
+        "B_no_diversity": {
+          "cards": [
+            "category_change: Transportation",
+            "merchant_change: Uber",
+            "category_change: Groceries",
+            "merchant_change: Whole Foods",
+            "total_change: All"
+          ],
+          "duplicate_pairs": "2.00",
+          "same_merchant_repeats": "2.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "0.50",
+          "cards_shown": "5.00"
+        },
+        "C_no_evidence_min": {
+          "cards": [
+            "category_change: Shopping",
+            "category_change: Transportation",
+            "category_change: Groceries",
+            "total_change: All",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "1.00",
+          "agreement_with_a": "0.80",
+          "cards_shown": "5.00"
+        },
+        "D_size_only": {
+          "cards": [
+            "category_change: Transportation",
+            "category_change: Groceries",
+            "total_change: All",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "4.00"
+        }
+      }
+    },
+    {
+      "month": "2026-09",
+      "candidates": 9,
+      "configs": {
+        "A_full": {
+          "cards": [
+            "total_change: All",
+            "category_change: Groceries",
+            "category_change: Restaurants",
+            "category_change: Transportation"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "4.00"
+        },
+        "B_no_diversity": {
+          "cards": [
+            "total_change: All",
+            "category_change: Groceries",
+            "merchant_change: Whole Foods",
+            "category_change: Restaurants",
+            "merchant_change: Starbucks"
+          ],
+          "duplicate_pairs": "2.00",
+          "same_merchant_repeats": "2.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "0.50",
+          "cards_shown": "5.00"
+        },
+        "C_no_evidence_min": {
+          "cards": [
+            "total_change: All",
+            "category_change: Groceries",
+            "category_change: Restaurants",
+            "category_change: Transportation"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "4.00"
+        },
+        "D_size_only": {
+          "cards": [
+            "category_change: Groceries",
+            "total_change: All",
+            "category_change: Transportation",
+            "category_change: Restaurants"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "4.00"
+        }
+      }
+    },
+    {
+      "month": "2026-10",
+      "candidates": 9,
+      "configs": {
+        "A_full": {
+          "cards": [
+            "total_change: All",
+            "category_change: Transportation",
+            "category_change: Shopping"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "3.00"
+        },
+        "B_no_diversity": {
+          "cards": [
+            "total_change: All",
+            "category_change: Restaurants",
+            "merchant_change: Starbucks",
+            "category_change: Transportation",
+            "merchant_change: Uber"
+          ],
+          "duplicate_pairs": "4.00",
+          "same_merchant_repeats": "2.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "0.33",
+          "cards_shown": "5.00"
+        },
+        "C_no_evidence_min": {
+          "cards": [
+            "category_change: Groceries",
+            "category_change: Restaurants",
+            "category_change: Transportation",
+            "category_change: Shopping"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "1.00",
+          "agreement_with_a": "0.40",
+          "cards_shown": "4.00"
+        },
+        "D_size_only": {
+          "cards": [
+            "total_change: All",
+            "category_change: Transportation",
+            "category_change: Shopping"
+          ],
+          "duplicate_pairs": "0.00",
+          "same_merchant_repeats": "0.00",
+          "weak_cards": "0.00",
+          "agreement_with_a": "1.00",
+          "cards_shown": "3.00"
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "User relevance was not tested: Compass stores no relevance signal (no pins or dismissals), so there is nothing to switch off.",
+    "This data cannot show whether the weights change which cards appear. After duplicates are removed, no month has more than 5 different stories, and there are 5 card slots, so every story is shown whatever its score.",
+    "The data is fictional: 22 monthly statements, 21 month pairs, 4 categories with exactly one merchant each. Every merchant card therefore repeats its category card, so duplicates are more common than in real spending.",
+    "The weights, the minimum of 3 transactions and the 50% overlap limit were set by hand. This compares them with one alternative each; it does not show they are the best values.",
+    "The metrics describe the cards, not whether people find them useful. No users were asked.",
+    "CSV import records no coverage, so every month pair carries the warning unverified_period.",
+    "Averages have no confidence intervals yet; those are Gate 6 work (CMP-1128-D2-01)."
+  ]
+}

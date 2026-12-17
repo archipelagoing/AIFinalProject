@@ -1,0 +1,4 @@
+date,description,account,transaction_id,debit,credit
+2026-01-01,OAK TERRACE APARTMENTS RENT,Checking,T1001,1275.00,
+2026-01-03,ALDI GROCERY,Checking,T1002,28.02,
+2026-01-05,ACME PAYROLL,Checking,T1003,,3700.00

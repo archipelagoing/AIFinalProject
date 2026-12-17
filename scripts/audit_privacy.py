@@ -13,7 +13,7 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[1]
 FICTIONAL_CSV_NAMES = (
     "synthetic_checking_2026_Jan-Jun.csv", "synthetic_savings_2026_Jan-Jun.csv",
-    "synthetic_ground_truth.csv",
+    "synthetic_ground_truth.csv", "synthetic_debit_credit_2026_Jan-Jun.csv",
 )
 APPROVED_NON_FINANCIAL_CSVS = {"dev-dependencies.csv"}
 APPROVED_SYNTHETIC_PREFIXES = (

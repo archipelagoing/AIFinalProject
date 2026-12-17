@@ -1,0 +1,34 @@
+{
+  "ticket": "CMP-1126-D3-03",
+  "status": "source-audit-and-runtime-smoke-passed",
+  "source_evidence": "model/gate4/privacy_offline_report.json",
+  "privacy_audit": {
+    "command": "./.venv-arm64/bin/python scripts/audit_privacy.py --json",
+    "ok": true,
+    "tracked_text_files_scanned": 503,
+    "findings": [],
+    "user_context_privacy_contract": true
+  },
+  "runtime_smoke": {
+    "report": "artifacts/release/smoke-report.json",
+    "ok": true,
+    "import_calculation_chat_wrapped_xray": true,
+    "deletion_survived_reload": true,
+    "external_browser_hosts_attempted": [],
+    "external_backend_attempts": false,
+    "browser_errors": []
+  },
+  "offline_scope": {
+    "runtime_remote_api_calls_in_app_code": false,
+    "third_party_scripts_fonts_cdns": false,
+    "telemetry_or_analytics": false,
+    "same_origin_demo_fetch_only": true,
+    "model_download_or_dependency_install_exception": "Allowed during setup only; not part of runtime inference and not covered by the offline smoke."
+  },
+  "limitations": [
+    "Browser localStorage is not encrypted.",
+    "Hosting providers can observe normal web-request metadata when the static demo is hosted.",
+    "This is an engineering audit and runtime smoke, not a security certification.",
+    "Dev 2 review and final reviewer sign-off remain pending."
+  ]
+}

@@ -43,61 +43,82 @@ Notes/evidence:
 
 ### CMP-1126-D3-02 — Usability pilot
 
-- [ ] Run 3–5 consented sessions using fictional financial data.
+- [ ] Run 3–5 consented sessions using fictional financial data. Human sessions
+  remain pending; no participants are being fabricated.
+- [x] Complete one automated browser rehearsal covering all seven protocol tasks.
 - [ ] Measure task completion, comfort, comprehension, evidence inspection,
-  uncertainty understanding, and recovery behavior.
-- [ ] Keep participant and statement data local and anonymized.
-- [ ] Do not add telemetry or use participant data for model training.
-- [ ] Document study limitations and avoid claims about irreversible deletion
+  uncertainty understanding, and recovery behavior in human sessions.
+- [x] Keep participant and statement data local and anonymized.
+- [x] Do not add telemetry or use participant data for model training.
+- [x] Document study limitations and avoid claims about irreversible deletion
   from backups.
 
 Notes/evidence:
 
-- [ ] Attach anonymized results, protocol, limitations, screenshots or JSON,
-  test output, and reviewer sign-off.
+- [x] Attach the protocol and anonymized automated-rehearsal evidence in
+  `model/gate5_usability_pilot_evidence.json`.
+- [x] Preserve the existing results template in
+  `model/gate4/usability_pilot_results.json` with human metrics unset.
+- [ ] Attach 3–5 anonymized human-session results and reviewer sign-off.
+- [x] Attach automated engineering screenshots/video and test output from
+  `artifacts/release/`: checkpoint PNGs, `wrapped-story-end-to-end.png`,
+  mobile screenshots, `compass-demo.webm`, `smoke-report.json`,
+  `python-test-output.txt`, and `python-junit.xml`.
 
 ### CMP-1126-D3-03 — Privacy/offline network test
 
-- [ ] Verify no outbound inference requests or raw statement telemetry.
-- [ ] Test import, calculation, chat, Wrapped, deletion, and failure states
-  without unexpected network access.
-- [ ] Document the model-download/dependency-install exception separately.
-- [ ] Verify the application works offline after installation on the target
-  machine.
-- [ ] Coordinate the network review with Dev 2.
+- [x] Verify no outbound inference requests or raw statement telemetry.
+- [x] Test import, calculation, chat, Wrapped, deletion, and failure states
+  without unexpected network access through the runtime smoke.
+- [x] Document the model-download/dependency-install exception separately.
+- [x] Verify runtime behavior after installation with no external browser or
+  backend attempts.
+- [ ] Coordinate the final network review with Dev 2.
 
 Notes/evidence:
 
-- [ ] Attach network logs, offline test output, privacy-audit results,
-  screenshots or JSON, and reviewer sign-off.
+- [x] Attach network/runtime evidence in
+  `model/gate5_privacy_offline_evidence.json` and
+  `model/gate4/privacy_offline_report.json`.
+- [x] Attach `artifacts/release/smoke-report.json`, screenshots, and runtime
+  output.
+- [x] Attach privacy-audit output: `ok: true`, 503 tracked text files scanned,
+  and no findings.
+- [ ] Attach Dev 2 review and final reviewer sign-off.
 
 ### CMP-1126-D3-04 — Failure repair and regression
 
-- [ ] Exercise invalid tools and malformed arguments.
-- [ ] Test context overflow, model failure, timeout, unsupported questions,
+- [x] Exercise invalid tools and malformed arguments.
+- [x] Test context overflow, model failure, timeout, unsupported questions,
   hallucinated numbers, and unsafe humor.
-- [ ] Ensure failures preserve the user question and recovery action.
-- [ ] Ensure no fabricated monetary metric appears in a failure state.
-- [ ] Add regressions and confirm no P0/P1 model issues remain.
+- [x] Ensure failures preserve the user question and recovery action.
+- [x] Ensure no fabricated monetary metric appears in a failure state.
+- [x] Add regressions; automated Python and JavaScript failure suites pass.
+- [ ] Obtain independent P0/P1 model review sign-off.
 
 Notes/evidence:
 
-- [ ] Attach regression test output, failure taxonomy, repaired behavior
-  screenshots or JSON, PR, and reviewer sign-off.
+- [x] Attach regression output in
+  `artifacts/release/failure-regression-output.txt` and
+  `artifacts/release/javascript-failure-regression-output.txt`.
+- [x] Attach failure taxonomy and repaired behavior evidence in
+  `model/gate5_failure_regression_evidence.json`.
+- [ ] Attach PR link and reviewer sign-off.
 
 ### CMP-1126-D3-05 — SLM explanation UI improvement
 
-- [ ] Show whether a response came from a deterministic tool, local model
+- [x] Show whether a response came from a deterministic tool, local model
   routing, or model-generated non-numeric wording.
-- [ ] Explain local processing, evidence, uncertainty, and limitations plainly.
-- [ ] Add unavailable-model and failure-state explanations.
-- [ ] Never imply that the model calculated a financial amount.
-- [ ] Verify the explanation UI across supported tones and accessibility modes.
+- [x] Explain local processing, evidence, uncertainty, and limitations plainly.
+- [x] Add unavailable-model and failure-state explanations.
+- [x] Never imply that the model calculated a financial amount.
+- [x] Verify the explanation UI across supported tones and accessibility modes.
 
 Notes/evidence:
 
-- [ ] Attach UI screenshots, accessibility checks, tests, PR, and reviewer
-  sign-off.
+- [x] Attach UI screenshots, accessibility checks, and test evidence in
+  `model/gate5_explanation_ui_evidence.json`.
+- [ ] Attach PR link and reviewer sign-off.
 
 ## Gate 6 — Robustness Review
 

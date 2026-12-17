@@ -1,0 +1,37 @@
+{
+  "ticket": "CMP-1126-D3-04",
+  "status": "automated-regression-passed",
+  "python_regression": {
+    "command": "./.venv-arm64/bin/python -m pytest -q tests/python/test_gate4_failure_regression.py",
+    "passed": 11,
+    "failed": 0,
+    "output": "artifacts/release/failure-regression-output.txt"
+  },
+  "javascript_regression": {
+    "command": "npm test",
+    "passed": 31,
+    "failed": 0,
+    "output": "artifacts/release/javascript-failure-regression-output.txt"
+  },
+  "failure_taxonomy": {
+    "invalid_tools": "recoverable invalid_tool state",
+    "malformed_arguments": "invalid_tool_arguments envelope",
+    "unsupported_questions": "clarification without tool execution",
+    "timeouts": "retryable timeout with no financial answer",
+    "model_load_failure": "retryable runtime_failure with no financial answer",
+    "context_overflow": "recoverable runtime_failure with no financial answer",
+    "unsupported_numeric_claims": "blocked by claim verifier with deterministic fallback",
+    "fabricated_evidence_ids": "rejected by narration validation",
+    "unsafe_humor_and_shame": "covered by tone-safety tests"
+  },
+  "safeguards_verified": [
+    "Question and recovery state remain available after failure.",
+    "No fabricated monetary metric is displayed in failure states.",
+    "Deterministic calculations remain the source of truth.",
+    "Malformed tool output is not echoed into retry prompts."
+  ],
+  "known_limitations": [
+    "P0/P1 independent reviewer sign-off is still pending.",
+    "The test harness covers context overflow as a recoverable state; it does not measure production context-window capacity."
+  ]
+}

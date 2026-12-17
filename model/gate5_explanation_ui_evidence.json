@@ -1,0 +1,44 @@
+{
+  "ticket": "CMP-1126-D3-05",
+  "status": "implemented-and-tested",
+  "implementation": {
+    "deterministic_tool_disclosure": "Ask Compass labels deterministic source-row calculations and exposes included/excluded evidence expanders.",
+    "local_model_disclosure": "Optional Ollama routing is explicitly labelled local-only and restricted to loopback.",
+    "non_numeric_narration_disclosure": "Model narration is limited to approved non-numeric wording and reports narration status.",
+    "uncertainty_and_limitations": "Coverage, exclusions, reconciliation limits, and financial-advice limitations are shown in the UI.",
+    "failure_states": "Unsupported, timeout, unavailable-model, and runtime failures provide recovery text and no financial answer.",
+    "numeric_safety": "Claim verification blocks unsupported monetary/count claims and falls back to deterministic evidence text."
+  },
+  "verification": {
+    "python_tests": {
+      "command": "./.venv-arm64/bin/python -m pytest -q",
+      "passed": 1592,
+      "failed": 0,
+      "output": "artifacts/release/python-test-output.txt"
+    },
+    "javascript_tests": {
+      "command": "npm test",
+      "passed": 31,
+      "failed": 0,
+      "output": "artifacts/release/javascript-failure-regression-output.txt"
+    },
+    "screenshots": [
+      "artifacts/release/01-checkpoint.png",
+      "artifacts/release/09-checkpoint.png",
+      "artifacts/release/wrapped-story-end-to-end.png",
+      "artifacts/release/mobile-snapshot.png",
+      "artifacts/release/deleted-empty-state.png"
+    ],
+    "accessibility_coverage": [
+      "keyboard and semantic control tests",
+      "reduced-motion behavior tests",
+      "mobile 390x844 smoke viewport",
+      "WCAG AA design-system contrast tests"
+    ]
+  },
+  "limitations": [
+    "Final reviewer sign-off is pending.",
+    "Optional local model wording is not required for deterministic financial answers.",
+    "The model-download/dependency-install network exception remains separate from runtime inference."
+  ]
+}

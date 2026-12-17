@@ -124,16 +124,24 @@ Notes/evidence:
 
 ### CMP-1128-D3-01 — Model ablation and uncertainty
 
-- [ ] Compare base, tuned, and prompt-only baselines where feasible.
-- [ ] Perform error analysis by tool, grounding, uncertainty, tone, and
-  unsupported-claim category.
-- [ ] Report sample sizes, confidence intervals, thresholds, and limitations.
-- [ ] Produce an honest comparison table; do not hide inconclusive results.
+- [x] Compare base, tuned, and prompt-only baselines on the locked synthetic
+  benchmark.
+- [x] Perform error analysis by parse failure, tool mismatch, argument failure,
+  clarification failure, groundedness, and unsupported numeric claims. Tone
+  and memory are explicitly recorded as out of scope for this slice.
+- [x] Report sample sizes, Wilson 95% confidence intervals, thresholds,
+  limitations, and reproducible commands.
+- [x] Produce an honest comparison table and state that overlapping intervals
+  do not establish a causal tuned-model improvement.
 
 Notes/evidence:
 
-- [ ] Attach ablation JSON/JSONL, tables, reproducible commands, tests, PR,
-  and reviewer sign-off.
+- [x] Attach ablation JSON/JSONL and comparison tables in
+  `model/gate4/ablation_comparison.json` and
+  `model/gate6_ablation_evidence.json`.
+- [x] Record the reproducible command and test evidence; 14 focused tests
+  passed.
+- [ ] Attach PR link and reviewer sign-off.
 
 ### CMP-1128-D3-02 — Stretch: smarter follow-up suggestions
 

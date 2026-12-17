@@ -27,7 +27,7 @@ function notice(message, error = false) {
 function drawPig(message = PIG_MESSAGES[pigState]) {
   const companion = $('#pig-companion');
   if (!companion) return;
-  const visualReady = Boolean(companion.querySelector('.pig-art .pig-body'));
+  const visualReady = Boolean(companion.querySelector('.pig-art'));
   companion.dataset.visual = visualReady ? 'ceramic' : 'fallback';
   companion.dataset.state = pigState;
   const stateName = $('#pig-state-name');

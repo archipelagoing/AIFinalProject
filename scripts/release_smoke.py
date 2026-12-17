@@ -300,10 +300,10 @@ async def run(record: bool, output: Path):
                 await expect(story_page.locator(".answer-value")).to_be_visible()
                 await expect(story_page.locator(".user-message")).to_contain_text("2026-05")
                 # Verify the ceramic visual, then exercise the neutral fallback
-                # by removing its decorative body. The accessible status copy
+                # by removing its decorative image. The accessible status copy
                 # and deterministic answer must remain available either way.
                 await expect(story_page.locator("#pig-companion[data-visual='ceramic']")).to_be_visible()
-                await story_page.locator("#pig-companion .pig-body").evaluate("node => node.remove()")
+                await story_page.locator("#pig-companion .pig-art").evaluate("node => node.remove()")
                 await story_page.locator("#question").focus()
                 await expect(story_page.locator("#pig-companion[data-visual='fallback'] .pig-fallback")).to_be_visible()
                 await story_page.locator("#question").fill("How much did I spend in May 2026?")

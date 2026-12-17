@@ -1,0 +1,38 @@
+--- TICKET 24: WRAPPED INTEGRATION POLISH ---
+{
+  "heatmap_rows": [
+    {
+      "label": "2026-10-03",
+      "value_cents": 575
+    },
+    {
+      "label": "2026-10-10",
+      "value_cents": 625
+    },
+    {
+      "label": "2026-10-15",
+      "value_cents": 4000
+    },
+    {
+      "label": "2026-10-20",
+      "value_cents": -1500
+    }
+  ],
+  "heatmap_exclusions": [
+    "1 transfer transaction(s) excluded"
+  ],
+  "receipts_result_id": "res_ec4f8e4f4049",
+  "receipts_evidence_ids": [
+    "T1",
+    "T2"
+  ],
+  "receipts_excluded_count": 0,
+  "october_complete": true,
+  "november_complete": false,
+  "november_covered": [
+    "2026-10-01",
+    "2026-11-05"
+  ]
+}
+
+--- ACCEPTANCE PASSED: Heatmap labels, receipts navigation, and source coverage verified ---

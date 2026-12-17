@@ -7,7 +7,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 ADAPTER = ROOT / "training/artifacts/g3d3_qwen3_1_7b_qlora/adapter_model.safetensors"
-CONVERTED = ROOT / "ollama/compass-qwen3-1.7b-v1.gguf"
+CONVERTED = ROOT / "model/ollama/qwen3-1.7b-compass-q4_k_m.gguf"
 
 
 def main() -> int:
@@ -21,10 +21,10 @@ def main() -> int:
         print(f"PEFT adapter missing: {ADAPTER}")
         return 1
     if not CONVERTED.is_file():
-        print("PEFT adapter is not an Ollama-compatible GGUF adapter.")
-        print("Conversion is required before Modelfile.template can be built.")
+        print(f"Merged Compass GGUF missing: {CONVERTED}")
+        print("Run scripts/ollama/merge_peft_adapter.py and the llama.cpp conversion steps.")
         return 2
-    print("Converted adapter found; run parity evaluation before tagging.")
+    print("Merged Compass GGUF found; run parity evaluation before tagging.")
     return 0
 
 

@@ -204,32 +204,34 @@ local SLM in the normal launch.
   target ARM64 machine.
 - [x] Document the supported Ollama base tag `qwen3:1.7b` instead of exporting
   the pinned base snapshot; the tag is Q4_K_M and is not the fine-tuned adapter.
-- [ ] Merge the LoRA adapter into the pinned base model, or convert the PEFT
+- [x] Merge the LoRA adapter into the pinned base model, or convert the PEFT
   adapter into an Ollama-compatible adapter format without changing tokenizer,
   prompt, or model revisions.
 - [x] Create a versioned `ollama/Modelfile` with the base model, adapter or
   merged model, system prompt, stop tokens, context length, and temperature.
-- [ ] Build a versioned model tag such as `compass-qwen3-1.7b:v1` and record
+- [x] Build a versioned model tag such as `compass-qwen3-1.7b:v1` and record
   its digest in `model/slm_runtime_manifest.json`.
-- [ ] Add a conversion script under `scripts/ollama/` that fails closed when
+- [x] Add a conversion script under `scripts/ollama/` that fails closed when
   the base revision, adapter revision, tokenizer, or conversion tool version
   does not match the manifest.
 - [ ] Compare direct PEFT output and Ollama output on the same locked prompts.
   Require matching tool decisions, abstentions, evidence behavior, and
   non-numeric narration policy.
 - [ ] Verify Ollama never receives raw transaction rows or unrestricted tools.
-- [ ] Keep Ollama disabled by default; require
+- [x] Keep Ollama disabled by default; require
   `COMPASS_ENABLE_OLLAMA=1 streamlit run app.py` for the alternate mode.
-- [ ] Show the Ollama model tag and digest in the UI when that mode is active.
+- [x] Show the Ollama model tag and digest in the UI when that mode is active.
 - [ ] Add tests for missing Ollama, wrong model tag, digest mismatch, cloud
   endpoint configuration, invalid tool calls, and conversion reproducibility.
-- [ ] Document that Ollama compatibility is an alternate local runtime, not a
+- [x] Document that Ollama compatibility is an alternate local runtime, not a
   substitute for the verified direct PEFT runtime, until parity evidence passes.
 
-Current evidence: Ollama client `0.40.22` is installed, but its daemon was not
-running and the checked-in PEFT `safetensors` adapter is not directly consumable
-by Ollama. The preflight is in `scripts/ollama/preflight.py`; conversion,
-model-tag digest, and parity remain open.
+Current evidence: Ollama `0.40.23` is running on the isolated local port
+`11435`. The PEFT adapter was merged into the pinned Qwen3 base, converted to
+F16 and Q4_K_M GGUF, and tagged as
+`compass-qwen3-17b-v1:latest`. The digest is recorded in
+`model/slm_runtime_manifest.json`. Direct PEFT/Ollama parity, tool/data
+isolation tests, and UI digest display remain open.
 
 ## Definition of done
 

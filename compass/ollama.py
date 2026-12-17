@@ -4,6 +4,7 @@ from dataclasses import asdict
 import http.client
 import json
 import logging
+import os
 import re
 import time
 
@@ -99,7 +100,15 @@ def _post(path: str, payload: dict, deadline: float) -> dict:
     remaining = deadline - time.monotonic()
     if remaining <= 0:
         raise TimeoutError("Local router timed out.")
-    connection = http.client.HTTPConnection("127.0.0.1", 11434, timeout=remaining)
+    host = os.environ.get("OLLAMA_HOST", "127.0.0.1:11434")
+    if "://" in host:
+        host = host.split("://", 1)[1]
+    hostname, separator, port_text = host.rpartition(":")
+    if not separator:
+        hostname, port_text = host, "11434"
+    if hostname not in {"127.0.0.1", "localhost", "::1"}:
+        raise ValueError("Ollama must use a loopback host.")
+    connection = http.client.HTTPConnection(hostname, int(port_text), timeout=remaining)
     try:
         connection.request("POST", path, json.dumps(payload), {"Content-Type": "application/json"})
         transport_socket = connection.sock

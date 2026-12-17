@@ -12,12 +12,18 @@
   "supported_devices": ["mps", "cpu"],
   "default_device": "mps",
   "ollama": {
-    "status": "optional-conversion-pending",
+    "status": "optional-tag-built; parity-pending",
     "client_version_observed": "0.40.22",
-    "model_tag": "compass-qwen3-1.7b:v1",
-    "digest": null,
+    "model_tag": "compass-qwen3-17b-v1:latest",
+    "digest": "873edaec4c9919cdb0db81d67234f04bcccc0a959f250348b757c1b99cc16143",
     "modelfile": "ollama/Modelfile",
     "base_tag": "qwen3:1.7b",
-    "base_digest": null
+    "base_digest": null,
+    "merged_model": "model/ollama/qwen3-1.7b-compass-merged",
+    "gguf_f16": "model/ollama/qwen3-1.7b-compass-f16.gguf",
+    "gguf_quantized": "model/ollama/qwen3-1.7b-compass-q4_k_m.gguf",
+    "quantization": "Q4_K_M"
+    ,"conversion_tool": "llama.cpp"
+    ,"conversion_tool_revision": "3c7ab9acc22eb04a9bed6729c39138600eed5818"
   }
 }

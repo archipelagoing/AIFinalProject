@@ -233,3 +233,8 @@ playwright-report/
 test-results/
 artifacts/
 .DS_Store
+
+# Large local Ollama conversion artifacts; regenerate with
+# scripts/ollama/merge_peft_adapter.py and llama.cpp.
+model/ollama/qwen3-1.7b-compass-merged/
+model/ollama/*.gguf

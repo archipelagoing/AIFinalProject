@@ -1,7 +1,6 @@
-# Compass optional Ollama base runtime v1.
-# This is the public Qwen3 base model, not the fine-tuned PEFT adapter.
-# Do not treat this tag as tuned Compass behavior until adapter parity passes.
-FROM qwen3:1.7b
+# Compass optional Ollama fine-tuned runtime v1.
+# Ollama 0.40.x requires an absolute local GGUF path.
+FROM /Users/archi/AIFinalProject/model/ollama/qwen3-1.7b-compass-q4_k_m.gguf
 
 PARAMETER temperature 0
 PARAMETER num_ctx 2048

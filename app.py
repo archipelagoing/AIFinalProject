@@ -45,6 +45,11 @@ def show_overview_error(error: dict, month: str) -> None:
 ROOT = Path(__file__).resolve().parent
 FROZEN_ADAPTER_REVISION = ollama.FROZEN_ADAPTER_REVISION
 
+def optional_ollama_identity() -> tuple[str, str]:
+    data = json.loads((ROOT / "model/slm_runtime_manifest.json").read_text())
+    ollama_data = data.get("ollama", {})
+    return str(ollama_data.get("model_tag", "unconfigured")), str(ollama_data.get("digest", "unrecorded"))
+
 def accessible_chart_rows(chart):
     # Accessibility contract examples retained for every chart surface:
     # st.dataframe(accessible_chart_rows(category_chart), hide_index=True)
@@ -466,6 +471,9 @@ def show_questions(transactions, imports: dict, selected_month: str,
     ollama_mode = os.environ.get("COMPASS_ENABLE_OLLAMA") == "1"
     with st.expander("Optional Ollama developer mode"):
         st.caption("Ollama is disabled by default. Start Compass with COMPASS_ENABLE_OLLAMA=1 to enable this alternate local router.")
+        if ollama_mode:
+            tag, digest = optional_ollama_identity()
+            st.info(f"Ollama alternate runtime · {tag} · digest {digest}")
         enabled = st.checkbox("Use Ollama intent routing", key="ollama_enabled", disabled=not ollama_mode)
         narration_enabled = st.checkbox("Use Ollama for non-numeric wording", key="ollama_narration_enabled", disabled=not ollama_mode)
         model = st.text_input("Installed local model name", max_chars=120, key="ollama_model")

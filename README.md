@@ -18,10 +18,9 @@ This branch contains the Gate 2 vertical slice. The current live application is 
 
 ## Run Compass (Gate 2)
 
-Requires Python 3.11+. On Apple Silicon, use the ARM64 environment:
+Requires Python 3.11+. From the repository root, activate the ARM64 environment:
 
 ```sh
-cd /Users/archi/AIFinalProject
 source .venv-arm64/bin/activate
 streamlit run app.py
 ```
@@ -1421,10 +1420,9 @@ The Gate 4 user outcome is: **a new user can install or open Compass, complete t
 
 The current application is a **Streamlit Python application**, not the static repository website. It runs locally and uses the local SQLite database plus the optional loopback-only Ollama route.
 
-Use the arm64 environment on Apple Silicon:
+From the repository root, activate the ARM64 environment (for other machines, see [Run Compass](#run-compass-gate-2)):
 
 ```bash
-cd /Users/archi/AIFinalProject
 source .venv-arm64/bin/activate
 streamlit run app.py
 ```

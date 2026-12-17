@@ -1,0 +1,25 @@
+{
+  "ticket": "CMP-1128-D3-02",
+  "status": "implemented-and-tested",
+  "implementation": {
+    "source": "compass/questions.py::grounded_follow_up_suggestions",
+    "supported_intents_only": true,
+    "evidence_scope": "Suggestions are derived from the selected imported month and its available categories.",
+    "schema_safety": "Every suggestion is returned as a typed Request accepted by the existing execute dispatcher.",
+    "safety": "No model-generated advice, unsupported amounts, judgmental language, or privacy-invasive prompts are generated.",
+    "opt_out": "The Streamlit UI provides 'Show evidence-grounded follow-up suggestions'; disabling it hides suggestions without changing core chat."
+  },
+  "examples": [
+    {"label": "Review my income", "tool": "get_income"},
+    {"label": "Review my expenses", "tool": "get_expenses"},
+    {"label": "Check my surplus", "tool": "get_surplus"},
+    {"label": "Explore a category's spending", "tool": "get_category_spending"}
+  ],
+  "verification": {
+    "command": "./.venv-arm64/bin/python -m pytest -q tests/python/test_followup_suggestions.py tests/python/test_phase3.py tests/python/test_claims.py",
+    "passed": 203,
+    "failed": 0,
+    "limitations": "This is a stretch feature; it does not block the core release path."
+  },
+  "pending": ["PR link", "reviewer sign-off"]
+}

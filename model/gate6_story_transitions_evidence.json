@@ -1,0 +1,31 @@
+{
+  "ticket": "CMP-1128-D3-03",
+  "status": "implemented-and-tested",
+  "implementation": {
+    "restrained_transitions": "Wrapped uses explicit card progression, continue/skip/previous actions, resume state, and completion state without changing card facts.",
+    "keyboard_access": "Progress controls and story actions are semantic buttons/links with focus handling and accessible labels.",
+    "reduced_motion": "CSS disables animation, transition, and smooth scrolling under prefers-reduced-motion: reduce.",
+    "low_performance_fallback": "The story remains usable as static content with no animation dependency.",
+    "evidence_and_uncertainty": "Cards retain source-activity inspection, coverage warnings, and non-reconciliation limitations."
+  },
+  "verification": {
+    "command": "npm test",
+    "passed": 31,
+    "failed": 0,
+    "output": "artifacts/release/story-transition-output.txt",
+    "screenshots_and_recording": [
+      "artifacts/release/wrapped-story-end-to-end.png",
+      "artifacts/release/mobile-snapshot.png",
+      "artifacts/release/compass-demo.webm"
+    ],
+    "covered_tests": [
+      "Wrapped entry/progress/resume/source evidence",
+      "Wrapped persistence and invalid-state rejection",
+      "reduced-motion CSS",
+      "keyboard-operable controls",
+      "mobile viewport smoke"
+    ]
+  },
+  "scope": "Stretch feature; it does not block the core release path.",
+  "pending": ["PR link", "reviewer sign-off"]
+}

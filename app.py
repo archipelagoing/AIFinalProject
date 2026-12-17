@@ -428,6 +428,18 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
     state_name = st.session_state["pig_state"]
     st.markdown(f"🐷 **Compass companion · {state_name.title()}**")
     st.caption(pig.MESSAGES[state_name])
+    suggestions_enabled = st.checkbox(
+        "Show evidence-grounded follow-up suggestions",
+        value=True,
+        key="followup_suggestions_enabled",
+        help="Suggestions use only supported questions and categories present in the selected month. They do not add advice or change calculations.",
+    )
+    if suggestions_enabled:
+        suggestions = questions.grounded_follow_up_suggestions(transactions, selected_month)
+        if suggestions:
+            st.caption("Suggested next questions · supported tools only")
+            for label, request in suggestions:
+                st.caption(f"• {label} · {request.tool} · {request.month}")
     if "asked_question" not in st.session_state:
         st.info("No question yet. Choose an example or ask about supported data.")
         return

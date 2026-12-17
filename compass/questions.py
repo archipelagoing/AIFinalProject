@@ -22,6 +22,30 @@ EXAMPLES = (
 )
 
 
+def grounded_follow_up_suggestions(transactions, selected_month: str) -> tuple[tuple[str, "Request"], ...]:
+    """Return safe next questions derived only from available rows and intents.
+
+    Suggestions are data-backed navigation hints, not model-generated advice.
+    Each returned request is one of the same typed requests accepted by
+    ``execute``; callers may offer an opt-out without affecting core chat.
+    """
+    months = {row.posted_date[:7] for row in transactions}
+    if selected_month not in months:
+        return ()
+    suggestions = [
+        ("Review my income", Request("get_income", selected_month)),
+        ("Review my expenses", Request("get_expenses", selected_month)),
+        ("Check my surplus", Request("get_surplus", selected_month)),
+    ]
+    categories = sorted({row.effective_category for row in transactions
+                         if row.posted_date.startswith(selected_month + "-")
+                         and row.effective_type in {Kind.EXPENSE, Kind.REFUND}})
+    if categories:
+        suggestions.append((f"Explore {categories[0]} spending",
+                            Request("get_category_spending", selected_month, categories[0])))
+    return tuple(suggestions)
+
+
 @dataclass(frozen=True, slots=True)
 class Request:
     tool: str

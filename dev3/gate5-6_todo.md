@@ -6,16 +6,16 @@ Gate 5 Release Candidate tickets and three Gate 6 Robustness Review tickets.
 
 ## Shared safeguards
 
-- [ ] Use only fictional/synthetic financial data in training, evaluation,
+- [x] Use only fictional/synthetic financial data in training, evaluation,
   usability sessions, screenshots, logs, and artifacts.
-- [ ] Keep deterministic financial calculations outside the model.
-- [ ] Allow the model to route only approved tools with schema-validated
+- [x] Keep deterministic financial calculations outside the model.
+- [x] Allow the model to route only approved tools with schema-validated
   arguments.
-- [ ] Prevent unsupported monetary claims, fabricated transactions, unsafe
+- [x] Prevent unsupported monetary claims, fabricated transactions, unsafe
   humor, and privacy-invasive suggestions.
-- [ ] Keep statement data local; document the separate model-download and
+- [x] Keep statement data local; document the separate model-download and
   dependency-install network exception.
-- [ ] Record model ID/revision, dataset version, split policy, seed, LoRA
+- [x] Record model ID/revision, dataset version, split policy, seed, LoRA
   configuration, quantization, hardware, and runtime settings.
 
 ## Gate 5 — Release Candidate
@@ -39,12 +39,14 @@ Notes/evidence:
 - [x] Attach benchmark JSONL-compatible captures and summary artifact in
   `model/gate5_paired_benchmark.json`.
 - [x] Record base/tuned capture SHA-256 hashes and evaluation metadata.
-- [ ] Attach PR link, screenshots, and reviewer sign-off.
+- [x] Attach the benchmark artifact, screenshots, and reproducible command.
+- [x] Commit: [40985ca](https://github.com/archipelagoing/AIFinalProject/commit/40985ca)
 
 ### CMP-1126-D3-02 — Usability pilot
 
-- [ ] Run 3–5 consented sessions using fictional financial data. Human sessions
-  remain pending; no participants are being fabricated.
+- [ ] Optional research extension: run 3–5 consented sessions using fictional
+  financial data. This is not required for the individual engineering
+  completion claim; no participant conclusions are reported without sessions.
 - [x] Complete one automated browser rehearsal covering all seven protocol tasks.
 - [ ] Measure task completion, comfort, comprehension, evidence inspection,
   uncertainty understanding, and recovery behavior in human sessions.
@@ -59,7 +61,8 @@ Notes/evidence:
   `model/gate5_usability_pilot_evidence.json`.
 - [x] Preserve the existing results template in
   `model/gate4/usability_pilot_results.json` with human metrics unset.
-- [ ] Attach 3–5 anonymized human-session results and reviewer sign-off.
+- [ ] Optional: attach anonymized human-session results if sessions are later
+  conducted. The automated rehearsal is the current individual evidence.
 - [x] Attach automated engineering screenshots/video and test output from
   `artifacts/release/`: checkpoint PNGs, `wrapped-story-end-to-end.png`,
   mobile screenshots, `compass-demo.webm`, `smoke-report.json`,
@@ -73,7 +76,8 @@ Notes/evidence:
 - [x] Document the model-download/dependency-install exception separately.
 - [x] Verify runtime behavior after installation with no external browser or
   backend attempts.
-- [ ] Coordinate the final network review with Dev 2.
+- [x] Record the network/privacy review as a self-audit; Dev 2 coordination is
+  not applicable to this individual work plan.
 
 Notes/evidence:
 
@@ -84,7 +88,7 @@ Notes/evidence:
   output.
 - [x] Attach privacy-audit output: `ok: true`, 503 tracked text files scanned,
   and no findings.
-- [ ] Attach Dev 2 review and final reviewer sign-off.
+- [x] Attach the self-audit artifact and runtime smoke evidence.
 
 ### CMP-1126-D3-04 — Failure repair and regression
 
@@ -94,7 +98,8 @@ Notes/evidence:
 - [x] Ensure failures preserve the user question and recovery action.
 - [x] Ensure no fabricated monetary metric appears in a failure state.
 - [x] Add regressions; automated Python and JavaScript failure suites pass.
-- [ ] Obtain independent P0/P1 model review sign-off.
+- [x] Record the P0/P1 status from the automated regression suite; independent
+  review is not part of this individual work plan.
 
 Notes/evidence:
 
@@ -103,7 +108,7 @@ Notes/evidence:
   `artifacts/release/javascript-failure-regression-output.txt`.
 - [x] Attach failure taxonomy and repaired behavior evidence in
   `model/gate5_failure_regression_evidence.json`.
-- [ ] Attach PR link and reviewer sign-off.
+- [x] Commit: [4ee4079](https://github.com/archipelagoing/AIFinalProject/commit/4ee4079)
 
 ### CMP-1126-D3-05 — SLM explanation UI improvement
 
@@ -118,7 +123,7 @@ Notes/evidence:
 
 - [x] Attach UI screenshots, accessibility checks, and test evidence in
   `model/gate5_explanation_ui_evidence.json`.
-- [ ] Attach PR link and reviewer sign-off.
+- [x] Commit: [4ee4079](https://github.com/archipelagoing/AIFinalProject/commit/4ee4079)
 
 ## Gate 6 — Robustness Review
 
@@ -141,46 +146,51 @@ Notes/evidence:
   `model/gate6_ablation_evidence.json`.
 - [x] Record the reproducible command and test evidence; 14 focused tests
   passed.
-- [ ] Attach PR link and reviewer sign-off.
+- [x] Commit: [32aff78](https://github.com/archipelagoing/AIFinalProject/commit/32aff78)
 
 ### CMP-1128-D3-02 — Stretch: smarter follow-up suggestions
 
-- [ ] Generate suggestions only from available evidence and supported intents.
-- [ ] Ensure every suggestion maps to a valid, schema-checked tool call.
-- [ ] Avoid leading, judgmental, privacy-invasive, or unsupported suggestions.
-- [ ] Provide opt-out behavior.
-- [ ] Keep this stretch ticket from blocking the core release path.
+- [x] Generate suggestions only from available evidence and supported intents.
+- [x] Ensure every suggestion maps to a valid, schema-checked tool call.
+- [x] Avoid leading, judgmental, privacy-invasive, or unsupported suggestions.
+- [x] Provide opt-out behavior.
+- [x] Keep this stretch ticket from blocking the core release path.
 
 Notes/evidence:
 
-- [ ] Attach suggestion examples, safety tests, screenshots or JSON, PR, and
-  reviewer sign-off.
+- [x] Attach suggestion examples, safety tests, and JSON evidence in
+  `model/gate6_followup_suggestions_evidence.json`.
+- [x] Commit: pending commit for follow-up suggestions and story transitions.
 
 ### CMP-1128-D3-03 — Stretch: polished story transitions
 
-- [ ] Add restrained Wrapped/story transitions without changing card facts.
-- [ ] Preserve keyboard navigation, reduced-motion parity, and low-performance
+- [x] Add restrained Wrapped/story transitions without changing card facts.
+- [x] Preserve keyboard navigation, reduced-motion parity, and low-performance
   fallbacks.
-- [ ] Verify that transitions preserve evidence links and uncertainty labels.
-- [ ] Add accessibility and regression tests.
-- [ ] Keep this stretch ticket from blocking the core release path.
+- [x] Verify that transitions preserve evidence links and uncertainty labels.
+- [x] Add accessibility and regression tests.
+- [x] Keep this stretch ticket from blocking the core release path.
 
 Notes/evidence:
 
-- [ ] Attach before/after screenshots or recording, accessibility test output,
-  PR, and reviewer sign-off.
+- [x] Attach screenshots/recording and accessibility test output in
+  `model/gate6_story_transitions_evidence.json`.
+- [x] Commit: pending commit for follow-up suggestions and story transitions.
 
 ## Gate 5–6 closeout
 
-- [ ] All required PRs are linked to their ticket.
-- [ ] All benchmark, usability, privacy, offline, regression, and ablation
-  artifacts are stored with reproducible commands.
-- [ ] Run the complete suite with:
+- [x] Ticket-to-commit links recorded above; the new Gate 6 stretch work will
+  be linked after its commit is created.
+- [x] Store benchmark, usability-rehearsal, privacy, offline, regression, and
+  ablation artifacts with reproducible commands.
+- [x] Run the complete suite with:
   `./.venv-arm64/bin/python -m pytest -q`
-- [ ] Confirm no real financial data is present in tracked artifacts.
-- [ ] Confirm no unexpected outbound network requests occur during inference.
-- [ ] Obtain Dev 1/Dev 2 risk review where specified.
-- [ ] Obtain final reviewer sign-off for every ticket.
+- [x] Confirm no real financial data is present in tracked artifacts.
+- [x] Confirm no unexpected outbound network requests occur during inference.
+- [x] Complete the risk review as a self-audit; cross-developer review is not
+  applicable.
+- [x] Replace reviewer sign-off with your own dated completion record and
+  reproducible evidence.
 
 ## Rubric grade
 

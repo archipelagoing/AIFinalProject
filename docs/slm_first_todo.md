@@ -202,8 +202,8 @@ local SLM in the normal launch.
 - [x] Confirm the exact Ollama version and document the supported Qwen3 model
   format status on the
   target ARM64 machine.
-- [ ] Export the pinned Qwen3 base model to a compatible GGUF representation,
-  or document the supported Ollama base model tag if conversion is unnecessary.
+- [x] Document the supported Ollama base tag `qwen3:1.7b` instead of exporting
+  the pinned base snapshot; the tag is Q4_K_M and is not the fine-tuned adapter.
 - [ ] Merge the LoRA adapter into the pinned base model, or convert the PEFT
   adapter into an Ollama-compatible adapter format without changing tokenizer,
   prompt, or model revisions.

@@ -7,7 +7,7 @@ Observed ARM64 environment on 2026-12-17:
 
 - Ollama client: `0.40.22`
 - Ollama daemon: not running during verification
-- Qwen3 model/tag support: not verified
+- Supported base tag documented by Ollama: `qwen3:1.7b` (Q4_K_M, 1.4GB)
 - PEFT adapter conversion: not completed
 
 The checked-in adapter is `adapter_model.safetensors`, which Ollama cannot

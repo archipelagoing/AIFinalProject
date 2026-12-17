@@ -49,7 +49,7 @@ def is_planning_matrix(path: Path, plan: Path) -> bool:
             candidate = plan.parent / "planning" / plan.name
             if candidate.is_file():
                 plan = candidate
-        tickets = set(re.findall(r"^- \[[ xX]\] \*\*(CMP-\d{4}-D[1-4]-\d{2})\b", plan.read_text(), re.M))
+        tickets = set(re.findall(r"^- \[[ xX]\] \*\*(CMP-\d{4}-D[1-4]-\d{2})\b", plan.read_text(encoding="utf-8"), re.M))
         with path.open(encoding="utf-8-sig", newline="") as source:
             reader = csv.DictReader(source, strict=True)
             if reader.fieldnames != fields:
@@ -68,8 +68,8 @@ def is_planning_matrix(path: Path, plan: Path) -> bool:
 
 def context_privacy_contract(root: Path = ROOT) -> bool:
     """Check the local memory path's consent, separation, deletion, and model boundaries."""
-    database = (root / "compass" / "db.py").read_text()
-    application = (root / "app.py").read_text()
+    database = (root / "compass" / "db.py").read_text(encoding="utf-8")
+    application = (root / "app.py").read_text(encoding="utf-8")
     tree = ast.parse(application)
     save_start = database.find("def save_user_context(")
     save_end = database.find("\ndef list_user_context(", save_start)
@@ -129,13 +129,13 @@ def audit(root: Path = ROOT) -> dict:
                 or name == ".streamlit/secrets.toml"):
             findings.append({"path": name, "reason": "Private/generated artifact is tracked"})
         try:
-            text = path.read_text()
+            text = path.read_text(encoding="utf-8")
         except (UnicodeError, OSError):
             continue
         scanned += 1
         for number in secret_lines(text):
             findings.append({"path": name, "line": number, "reason": "Possible secret; value redacted"})
-    config = tomllib.loads((root / ".streamlit/config.toml").read_text())
+    config = tomllib.loads((root / ".streamlit/config.toml").read_text(encoding="utf-8"))
     expected = [("browser", "gatherUsageStats", False), ("server", "address", "127.0.0.1"),
                 ("server", "enableCORS", True), ("server", "enableXsrfProtection", True),
                 ("client", "showErrorDetails", "none")]
@@ -143,7 +143,7 @@ def audit(root: Path = ROOT) -> dict:
         if config.get(section, {}).get(key) != value:
             findings.append({"path": ".streamlit/config.toml", "reason": f"Check {section}.{key}"})
     for path in [root / "app.py", *(root / "compass").glob("*.py")]:
-        for node in ast.walk(ast.parse(path.read_text())):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             names = ([alias.name for alias in node.names] if isinstance(node, ast.Import)
                      else [node.module or ""] if isinstance(node, ast.ImportFrom) else [])
             if path.name != "ollama.py" and any(name.split(".")[0] in {"socket", "requests", "http", "urllib", "httpx", "boto3", "openai"} for name in names):

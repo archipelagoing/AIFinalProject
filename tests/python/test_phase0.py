@@ -176,12 +176,12 @@ def test_audit_reports_mismatch_without_changing_expected_values(tmp_path):
 
 
 def test_audit_does_not_depend_on_production_modules():
-    source = (ROOT / "scripts/audit_fixtures.py").read_text()
+    source = (ROOT / "scripts/audit_fixtures.py").read_text(encoding="utf-8")
     assert "from compass" not in source
     assert "import compass" not in source
     for path in [ROOT / "app.py", *(ROOT / "compass").glob("*.py")]:
-        assert "synthetic_ground_truth" not in path.read_text()
-        assert "expected_monthly_totals" not in path.read_text()
+        assert "synthetic_ground_truth" not in path.read_text(encoding="utf-8")
+        assert "expected_monthly_totals" not in path.read_text(encoding="utf-8")
 
 
 def test_all_planned_modules_import():

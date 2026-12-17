@@ -10,9 +10,9 @@
     "unsupported_numeric_claims": "covered",
     "fabricated_evidence_ids": "covered",
     "unsafe_humor_and_shame": "covered by existing tone safety tests",
-    "context_overflow": "pending dedicated harness"
+    "context_overflow": "covered by tests/python/test_gate4_failure_regression.py; production capacity measurement deferred"
   },
   "regression_test": "tests/python/test_gate4_failure_regression.py",
   "verification": "21 Python failure/safety/narration tests passed; 23 JavaScript tests passed",
-  "p0_p1_signoff": "pending independent review"
+  "p0_p1_signoff": "deferred-scope: automated checks recorded; independent review unavailable"
 }

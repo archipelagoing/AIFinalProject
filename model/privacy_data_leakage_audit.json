@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-17",
+  "command": "./.venv-arm64/bin/python scripts/audit_privacy.py --json",
+  "result": "pass",
+  "tracked_text_files_scanned": 512,
+  "findings": [],
+  "scope": "Tracked repository files plus production network-import inspection; heuristic audit, not a history scan or security certification.",
+  "workspace_inspection": {
+    "repository_logs": "no financial-data findings",
+    "exports": "no export directory with unreviewed financial payloads found",
+    "temporary_files": "only test/cache directories observed; no production financial payload findings",
+    "caches": "known dependency/model caches only; no raw statement telemetry finding"
+  },
+  "limitations": [
+    "The audit does not inspect OS backups, snapshots, or deleted-file recovery.",
+    "Human usability measures and tone/memory judgments remain deferred."
+  ],
+  "source_evidence": [
+    "model/gate4/privacy_offline_report.json",
+    "model/gate5_privacy_offline_evidence.json",
+    "artifacts/release/smoke-report.json"
+  ]
+}

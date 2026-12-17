@@ -10,8 +10,8 @@
     "model/benchmark_report.json": "c9b00ffdb1d4b5a925d59b35845b9d1f9c13d86183d8e91b82eafc931fa0c300"
   },
   "comparison": {
-    "base_results": "pending",
-    "tuned_results": "pending",
-    "independent_review": "pending"
+    "base_results": "model/gate4/base_results.jsonl",
+    "tuned_results": "model/gate4/tuned_results.jsonl",
+    "independent_review": "deferred-scope: requires independent reviewer"
   }
 }

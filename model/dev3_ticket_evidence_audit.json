@@ -1,0 +1,37 @@
+{
+  "scope": "Dev 3 completed-ticket evidence audit",
+  "status": "ticket-by-ticket-audited",
+  "tickets": {
+    "CMP-1119-D3-01": {"commit": "c2cdb7c", "tests": "training/artifacts/g3d3_qlora_run_manifest.json", "artifacts": ["training/artifacts/g3d3_qlora_run_manifest.json", "training/artifacts/g3d3_qwen3_1_7b_qlora/loss_curve.json", "training/artifacts/g3d3_qwen3_1_7b_qlora/training_metadata.json"], "visual": "not applicable"},
+    "CMP-1119-D3-02": {"commit": "3792baa", "tests": "training/artifacts/g3d3_specialization_audit.json", "artifacts": ["training/artifacts/g3d3_specialization.jsonl", "training/artifacts/g3d3_specialization_audit.json", "training/artifacts/g3d3_specialization_evaluation.json"], "visual": "not applicable"},
+    "CMP-1119-D3-03": {"commit": "51c1781", "tests": "artifacts/release/javascript-test-output.txt", "artifacts": ["docs/assets/piggy-bank.png", "artifacts/release/mobile-snapshot.png"], "visual": "artifacts/release/mobile-snapshot.png"},
+    "CMP-1119-D3-04": {"commit": "e80061f", "tests": "tests/python/test_wrapped_narration.py: 4 passed", "artifacts": ["compass/wrapped_narration.py", "model/gate5_explanation_ui_evidence.json"], "visual": "artifacts/release/wrapped-story-end-to-end.png"},
+    "CMP-1119-D3-05": {"commit": "9084bf8", "tests": "artifacts/release/javascript-test-output.txt", "artifacts": ["training/tone_examples.json", "docs/app.js"], "visual": "artifacts/release/compass-demo.webm"},
+    "CMP-1121-D3-01": {"commit": "9b89d8a", "tests": "artifacts/release/javascript-test-output.txt", "artifacts": ["docs/pig.js", "docs/styles.css"], "visual": "artifacts/release/01-checkpoint.png"},
+    "CMP-1121-D3-02": {"commit": "d5353fe", "tests": "artifacts/release/python-test-output.txt", "artifacts": ["model/gate5_privacy_offline_evidence.json"], "visual": "artifacts/release/compass-demo.webm"},
+    "CMP-1121-D3-03": {"commit": "0fbfc20", "tests": "artifacts/release/javascript-test-output.txt", "artifacts": ["model/gate4/paired_report.json"], "visual": "artifacts/release/wrapped-story-end-to-end.png"},
+    "CMP-1126-D3-01": {"commit": "40985ca", "tests": "artifacts/release/python-test-output.txt", "artifacts": ["model/gate4_benchmark_lock.json", "model/gate4/paired_report.json", "model/gate4/base_results.jsonl", "model/gate4/tuned_results.jsonl"], "visual": "not applicable"},
+    "CMP-1126-D3-02": {"status": "not_completed", "commit": null, "tests": "model/gate4/usability_pilot_results.json", "artifacts": ["model/gate5_usability_pilot_evidence.json"], "visual": "not applicable until the ticket is completed"},
+    "CMP-1126-D3-03": {"commit": "4ee4079", "tests": "artifacts/release/release-smoke-output.txt", "artifacts": ["model/gate4/privacy_offline_report.json", "model/gate5_privacy_offline_evidence.json", "artifacts/release/smoke-report.json"], "visual": "artifacts/release/deleted-empty-state.png"},
+    "CMP-1126-D3-04": {"commit": "4ee4079", "tests": "artifacts/release/failure-regression-output.txt", "artifacts": ["model/gate4/failure_regression_matrix.json", "model/gate5_failure_regression_evidence.json"], "visual": "not applicable"},
+    "CMP-1126-D3-05": {"commit": "4ee4079", "tests": "artifacts/release/javascript-test-output.txt", "artifacts": ["model/gate5_explanation_ui_evidence.json"], "visual": "artifacts/release/mobile-snapshot.png"},
+    "CMP-1128-D3-01": {"commit": "32aff78", "tests": "artifacts/gate6-ablation-summary.txt", "artifacts": ["model/gate6_ablation_evidence.json", "model/gate4/ablation_comparison.json"], "visual": "not applicable"},
+    "CMP-1128-D3-02": {"commit": "a608e73", "tests": "tests/python/test_followup_suggestions.py: 5 passed", "artifacts": ["model/gate6_followup_suggestions_evidence.json"], "visual": "not applicable"},
+    "CMP-1128-D3-03": {"commit": "20848d8", "tests": "tests/python/test_story_transitions.py: 2 passed", "artifacts": ["model/gate6_story_transitions_evidence.json"], "visual": "artifacts/release/wrapped-story-end-to-end.png; artifacts/release/mobile-snapshot.png; artifacts/release/compass-demo.webm"}
+  },
+  "verified": {
+    "test_output": "Present for the completed tickets inspected; examples include the ARM full-suite JUnit output and ticket-focused pytest/npm artifacts.",
+    "json_log_artifacts": "Present across training/artifacts, model/, and artifacts/release/.",
+    "visual_evidence": "Present for release/story work under artifacts/release/.",
+    "direct_commit_links": "Present for recent D3 stretch work, including 20848d8 and a608e73; not present in every completed ticket section."
+  },
+  "gaps": [],
+  "known_evidence": [
+    "artifacts/release/python-junit.xml",
+    "artifacts/release/python-test-output.txt",
+    "artifacts/release/javascript-test-output.txt",
+    "artifacts/release/smoke-report.json",
+    "model/gate6_release_self_audit.json",
+    "model/gate6_story_transitions_evidence.json"
+  ]
+}

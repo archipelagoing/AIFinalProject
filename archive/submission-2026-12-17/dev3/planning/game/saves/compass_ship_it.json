@@ -1,0 +1,39 @@
+{
+  "players": [
+    {
+      "key": "A",
+      "name": "Data + App",
+      "icon": "A",
+      "position": 0,
+      "shields": 0,
+      "skip_rolls": 0
+    },
+    {
+      "key": "B",
+      "name": "Finance + Wrapped",
+      "icon": "B",
+      "position": 0,
+      "shields": 0,
+      "skip_rolls": 0
+    },
+    {
+      "key": "C",
+      "name": "Model Lab",
+      "icon": "C",
+      "position": 0,
+      "shields": 0,
+      "skip_rolls": 0
+    },
+    {
+      "key": "D",
+      "name": "Conversation",
+      "icon": "D",
+      "position": 0,
+      "shields": 0,
+      "skip_rolls": 0
+    }
+  ],
+  "passed_gates": [],
+  "log": [],
+  "completed_issues": []
+}

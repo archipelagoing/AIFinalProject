@@ -379,15 +379,6 @@ def show_scenarios(transactions, imports: dict, selected_month: str) -> None:
     st.metric("Six-month static extrapolation", format_money(result.six_month_static_cents))
     st.write(f"6 × ({format_money(result.projected_surplus_cents)}) = {format_money(result.six_month_static_cents)}.")
     st.caption("Assumes identical income and expenses every month. This static extrapolation is not an account balance or a statistically validated forecast. It omits bill timing, moving costs, deposits, inflation, interest and income volatility. Surplus does not establish available cash.")
-    try:
-        conversation = load_local_conversation()
-        explanation = conversation.explain("What If? scenario", {
-            "rent_mode": mode, "has_source_rows": bool(summary.rows),
-            "coverage_unverified": True,
-        })
-        st.caption("Local SLM explanation: " + explanation)
-    except slm_conversation.SLMConversationError as error:
-        st.caption("Degraded What If? explanation: local SLM unavailable (" + str(error) + ")")
     if inputs.savings_target_cents is not None:
         st.write(f"Monthly savings target: {format_money(inputs.savings_target_cents)}; projected surplus minus target: {format_money(result.savings_target_gap_cents)}. Target {'met' if result.savings_target_gap_cents >= 0 else 'not met'} under these assumptions; this does not verify funds are available.")
     if result.cumulative_months:
@@ -436,13 +427,15 @@ def show_questions(transactions, imports: dict, selected_month: str,
     st.divider()
     st.subheader("Ask Compass")
     try:
+        if os.environ.get("COMPASS_DISABLE_SLM") == "1":
+            raise slm_conversation.SLMConversationError("SLM disabled for test/runtime isolation")
         local_conversation = load_local_conversation()
         slm_ready = True
         st.success(f"Local SLM conversation active · {local_conversation.adapter_revision}")
     except slm_conversation.SLMConversationError as error:
         local_conversation = None
         slm_ready = False
-        st.error(f"Local SLM degraded · normal model conversation unavailable: {error}")
+        st.warning(f"Local SLM degraded · normal model conversation unavailable: {error}")
     st.caption("Ask one question for one imported month. Without a month, the selected snapshot month is used. All imported accounts are included. Answers recalculate from current classifications on every rerun.")
     tone = st.selectbox("Response tone", ["Warm", "Clear", "Direct"], key="ask_tone")
     with st.expander("Supported questions"):
@@ -486,6 +479,13 @@ def show_questions(transactions, imports: dict, selected_month: str,
                                              enabled=True, local_only_confirmed=confirmed)
                 st.session_state["routing_status"] = status
                 answer = questions.execute(transactions, validated_request)
+                if local_conversation is not None:
+                    local_conversation.handoff_tool_result(
+                        validated_request,
+                        {"amount_cents": answer.amount_cents, "formula": answer.formula,
+                         "included_row_count": len(answer.included_rows)},
+                        tuple(str(row.id) for row in answer.included_rows),
+                    )
                 summary = analytics.summarize_month(transactions, validated_request.month)
                 st.session_state["pig_state"] = pig.transition(st.session_state["pig_state"], "success")
                 # Imported activity has no verified full-statement coverage.
@@ -580,16 +580,6 @@ def show_questions(transactions, imports: dict, selected_month: str,
         with st.expander("Answer evidence — month-wide excluded transfers and unknowns"):
             st.caption("These month-wide exclusions are separate from category/count filters. Unknowns never enter verified totals; transfers never enter income or expenses.")
             st.dataframe(evidence_rows(answer.excluded_rows, imports), hide_index=True)
-        suggestions = questions.grounded_follow_up_suggestions(transactions, request.month)
-        if suggestions:
-            st.subheader("Continue with Compass")
-            for label, suggestion_request in suggestions:
-                if local_conversation is not None:
-                    try:
-                        local_conversation.route(label, suggestion_request)
-                    except slm_conversation.SLMConversationError:
-                        continue
-                st.button(label, key=f"follow_up_{suggestion_request.tool}_{suggestion_request.month}_{suggestion_request.category or 'all'}")
 
 
 def show_confessional(connection: sqlite3.Connection) -> None:

@@ -32,7 +32,7 @@ only authority for financial arithmetic and evidence.
   `compass/ollama.py` with a single local-SLM conversation service.
 - [x] Route every chat message through the fine-tuned SLM before selecting a
   tool or producing a response.
-- [x] Route Wrapped narration, What If? explanations, clarification questions,
+- [ ] Route Wrapped narration, What If? explanations, clarification questions,
   and follow-up suggestions through the same SLM service.
 - [x] Remove UI wording that presents the local model as an optional add-on.
 - [x] Display a persistent model-status indicator showing that local SLM mode
@@ -48,17 +48,23 @@ only authority for financial arithmetic and evidence.
 
 ## 3. Implement constrained model orchestration
 
-- [ ] Add a versioned system prompt under `model/prompts/` that defines the
+- [x] Add a versioned system prompt under `model/prompts/` that defines the
   SLM as Compass’s conversational orchestrator.
-- [ ] Restrict model tool selection to the approved contracts in `contracts/`.
-- [ ] Validate every model tool name and argument before execution.
-- [ ] Reject malformed, unknown, or unsafe tool calls with a safe retry or
+- [x] Restrict model tool selection to the approved contracts in `contracts/`.
+- [x] Validate every model tool name and argument before execution.
+- [x] Reject malformed, unknown, or unsafe tool calls with a safe retry or
   abstention response.
-- [ ] Pass structured tool results back to the SLM for response generation.
-- [ ] Prevent raw database access, arbitrary filesystem access, network access,
+- [x] Pass structured tool results back to the SLM for response generation.
+- [x] Prevent raw database access, arbitrary filesystem access, network access,
   and unapproved tools from the model runtime.
-- [ ] Record the model decision, tool call, result status, evidence IDs, and
+- [x] Record the model decision, tool call, result status, evidence IDs, and
   final validation status for each conversational turn.
+
+### Evidence
+
+- Prompt: `model/prompts/slm_orchestrator_v1.txt`
+- Orchestration boundary and trace records: `compass/slm_conversation.py`
+- Structured tool-result handoff: `app.py`
 
 ## 4. Preserve financial grounding
 

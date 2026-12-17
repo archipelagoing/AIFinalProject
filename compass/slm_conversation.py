@@ -8,10 +8,13 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 import json
+from pathlib import Path
 from typing import Any
 
 from compass import slm_runtime
 from compass.questions import Request, SUPPORTED_INTENTS
+
+PROMPT_PATH = Path(__file__).resolve().parent.parent / "model" / "prompts" / "slm_orchestrator_v1.txt"
 
 
 class SLMConversationError(RuntimeError):
@@ -23,6 +26,7 @@ class LocalSLMConversation:
     model: Any
     tokenizer: Any
     adapter_revision: str
+    trace: list[dict[str, Any]]
 
     @classmethod
     def load(cls) -> "LocalSLMConversation":
@@ -31,10 +35,16 @@ class LocalSLMConversation:
             status = slm_runtime.status()
         except slm_runtime.SLMRuntimeError as error:
             raise SLMConversationError(str(error)) from error
-        return cls(model, tokenizer, status.adapter_revision)
+        return cls(model, tokenizer, status.adapter_revision, [])
+
+    def _system_prompt(self) -> str:
+        try:
+            return PROMPT_PATH.read_text(encoding="utf-8")
+        except OSError as error:
+            raise SLMConversationError("The versioned SLM system prompt is unavailable.") from error
 
     def _generate_json(self, system: str, payload: dict[str, Any]) -> dict[str, Any]:
-        prompt = system + "\nReturn one JSON object only.\n" + json.dumps(payload, separators=(",", ":"))
+        prompt = self._system_prompt() + "\n" + system + "\nReturn one JSON object only.\n" + json.dumps(payload, separators=(",", ":"))
         try:
             content = slm_runtime.generate(prompt, model=self.model, tokenizer=self.tokenizer)
             result = json.loads(content)
@@ -45,14 +55,41 @@ class LocalSLMConversation:
         return result
 
     def route(self, question: str, validated_request: Request) -> Request:
+        self._validate_tool_call(validated_request)
         result = self._generate_json(
             "Choose one approved Compass tool. Do not calculate money. Preserve the validated request exactly.",
             {"question": question, "validated_request": asdict(validated_request),
              "allowed_tools": list(SUPPORTED_INTENTS)},
         )
         if result != asdict(validated_request):
+            self._record(validated_request, "rejected", (), "model_changed_request")
             raise SLMConversationError("The local SLM changed the validated request.")
+        self._record(validated_request, "validated", (), "tool_call_valid")
         return validated_request
+
+    def _validate_tool_call(self, request: Request) -> None:
+        if request.tool not in SUPPORTED_INTENTS:
+            raise SLMConversationError("The requested tool is not approved.")
+        if not isinstance(request.month, str) or not request.month:
+            raise SLMConversationError("The tool month argument is invalid.")
+        if request.category is not None and not isinstance(request.category, str):
+            raise SLMConversationError("The tool category argument is invalid.")
+        if type(request.limit) is not int or not 1 <= request.limit <= 20:
+            raise SLMConversationError("The tool limit argument is invalid.")
+
+    def _record(self, request: Request, result_status: str, evidence_ids: tuple[str, ...], validation: str) -> None:
+        self.trace.append({"model_revision": self.adapter_revision, "tool": request.tool,
+                           "arguments": asdict(request), "result_status": result_status,
+                           "evidence_ids": list(evidence_ids), "validation": validation})
+
+    def handoff_tool_result(self, request: Request, result: dict[str, Any], evidence_ids: tuple[str, ...] = ()) -> dict[str, Any]:
+        """Accept only structured, evidence-labelled results for generation."""
+        self._validate_tool_call(request)
+        if not isinstance(result, dict) or any(not isinstance(item, str) for item in evidence_ids):
+            self._record(request, "rejected", evidence_ids, "invalid_tool_result")
+            raise SLMConversationError("The deterministic tool result is invalid.")
+        self._record(request, "available", evidence_ids, "tool_result_valid")
+        return result
 
     def narrate(self, request: Request, tool_result: dict[str, Any], tone: str) -> str:
         result = self._generate_json(

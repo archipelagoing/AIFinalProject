@@ -45,6 +45,21 @@ def show_overview_error(error: dict, month: str) -> None:
 ROOT = Path(__file__).resolve().parent
 
 
+def show_story_transition(label: str, key: str) -> None:
+    """Add a visual-only handoff between story surfaces.
+
+    Streamlit reruns the script for every control interaction, so the marker
+    provides continuity without owning any card state or financial payload.
+    Native controls remain the keyboard-accessible navigation mechanism.
+    """
+    safe_label = label.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    st.markdown(
+        f'<div class="compass-story-transition" data-transition="{key}" '
+        f'aria-hidden="true"><span></span><small>{safe_label}</small><span></span></div>',
+        unsafe_allow_html=True,
+    )
+
+
 def show_import_report(result: importer.ImportResult) -> None:
     if result.review_required:
         st.warning("Possible overlap needs source review. No rows were imported. Confirm distinct activity only after verifying that these are separate transactions.")
@@ -174,6 +189,7 @@ def show_wrapped(transactions, imports: dict, month: str) -> None:
     if not summary.rows:
         st.info("This month has no imported rows. No story totals are available.")
         return
+    show_story_transition("Story cards", "wrapped-to-card")
     st.caption("Seven story cards use current local classifications. Coverage is unverified; totals are not reconciled to a bank balance or financial advice.")
     cards = ["Estimate", "Reveal", "Income sources", "Category award", "Largest expense", "Daily heatmap", "Coverage and narration"]
     card = st.radio("Story progression", cards, horizontal=True, key=f"wrapped_card_{month}")
@@ -263,6 +279,7 @@ def show_wrapped(transactions, imports: dict, month: str) -> None:
 
 
 def show_scenarios(transactions, imports: dict, selected_month: str) -> None:
+    show_story_transition("What If?", "evidence-to-what-if")
     st.divider()
     st.subheader("What If?")
     months = sorted({row.posted_date[:7] for row in transactions})
@@ -377,6 +394,7 @@ def show_quality(summary: analytics.MonthSummary) -> None:
 def show_questions(transactions, imports: dict, selected_month: str) -> None:
     if st.session_state.get("pig_state") not in pig.STATES:
         st.session_state["pig_state"] = "idle"
+    show_story_transition("Ask Compass", "cards-to-chat")
     st.divider()
     st.subheader("Ask Compass")
     st.caption("Ask one question for one imported month. Without a month, the selected snapshot month is used. All imported accounts are included. Answers recalculate from current classifications on every rerun.")
@@ -692,6 +710,40 @@ def mapping_controls(upload) -> tuple[ColumnMapping | None, bool, str]:
 
 def main() -> None:
     st.set_page_config(page_title="Compass — local financial snapshot", page_icon="🧭")
+    st.markdown("""
+    <style>
+      .compass-story-transition {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        margin: 1.25rem 0 .5rem;
+        color: var(--compass-muted, #43584d);
+        font-size: .68rem;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+      }
+      .compass-story-transition span {
+        height: 1px;
+        flex: 1;
+        background: linear-gradient(90deg, transparent, var(--compass-border, #6d7f74));
+      }
+      .compass-story-transition span:last-child {
+        background: linear-gradient(90deg, var(--compass-border, #6d7f74), transparent);
+      }
+      .compass-story-transition small { white-space: nowrap; }
+      @keyframes compass-story-arrive {
+        from { opacity: 0; transform: translateY(4px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .compass-story-transition { animation: compass-story-arrive .24s ease-out both; }
+      @media (prefers-reduced-motion: reduce) {
+        .compass-story-transition { animation: none; }
+      }
+      @media (max-width: 700px) {
+        .compass-story-transition { margin-top: 1rem; }
+      }
+    </style>
+    """, unsafe_allow_html=True)
     st.title("Compass Alpha 0.1")
     st.caption("Private, local-first financial assistant · Phase 5 release candidate")
     st.warning("All bundled demo statements are fictional. This experimental app is not financial advice.")

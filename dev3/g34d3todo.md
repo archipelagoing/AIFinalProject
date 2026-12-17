@@ -299,14 +299,22 @@ It is derived from the authoritative engineering plan and complements [`g2d3todo
 
 ### CMP-1128-D3-02 — Stretch: smarter follow-up suggestions
 
-- [ ] Generate next-question suggestions only from available evidence and supported tools.
-- [ ] Validate every suggestion before display or execution.
-- [ ] Prevent suggestions from implying unsupported financial conclusions.
-- [ ] Add tests for empty, partial, and unavailable data.
+- [x] Generate next-question suggestions only from available evidence and supported tools.
+- [x] Validate every suggestion before display or execution.
+- [x] Prevent suggestions from implying unsupported financial conclusions.
+- [x] Add tests for empty, partial, and unavailable data.
 
 #### Notes
 
 - Suggestions are optional and cannot block core release readiness.
+- Evidence: `tests/python/test_followup_suggestions.py` covers empty, unavailable,
+  expense-only, and income-only data; focused result: **5 passed**.
+- Implementation: suggestions require classified source rows, surplus requires
+  both income and expense evidence, and each candidate is validated through
+  `questions.execute()` with contributing evidence before display.
+- Commit: [a608e73](https://github.com/archipelagoing/AIFinalProject/commit/a608e73)
+- ARM verification: full suite **1,599 passed** after installing `pydantic 2.14.4`
+  in `.venv-arm64`.
 
 ### CMP-1128-D3-03 — Stretch: polished story transitions
 

@@ -90,16 +90,22 @@ only authority for financial arithmetic and evidence.
 
 ## 5. Make Wrapped SLM-driven
 
-- [ ] Pass each Wrapped card to the SLM as structured insight metadata rather
+- [x] Pass each Wrapped card to the SLM as structured insight metadata rather
   than raw transaction rows.
-- [ ] Generate narration for all seven cards through the fine-tuned SLM.
-- [ ] Preserve deterministic card values and source-row links independently of
+- [x] Generate narration for all seven cards through the fine-tuned SLM.
+- [x] Preserve deterministic card values and source-row links independently of
   generated narration.
-- [ ] Show a clear “local SLM narration” status on the Wrapped experience.
-- [ ] Reject or replace narration that changes a card fact, amount, ranking,
+- [x] Show a clear “local SLM narration” status on the Wrapped experience.
+- [x] Reject or replace narration that changes a card fact, amount, ranking,
   date, or evidence reference.
-- [ ] Add tests proving the same tool result produces identical facts across
+- [x] Add tests proving the same tool result produces identical facts across
   Gentle, Direct, and Roast tones.
+
+### Evidence
+
+- Structured card metadata: `compass/wrapped_slm.py`
+- Wrapped UI integration: `app.py`
+- Card metadata tests: `tests/python/test_wrapped_slm.py`
 
 ## 6. Make model failure explicit and recoverable
 

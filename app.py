@@ -13,7 +13,7 @@ if sys.version_info < (3, 11):
 
 import streamlit as st
 
-from compass import analytics, classification, db, grounding, importer, ollama, pig, questions, scenarios, slm_conversation, slm_runtime
+from compass import analytics, classification, db, grounding, importer, ollama, pig, questions, scenarios, slm_conversation, slm_runtime, wrapped_slm
 from compass.contracts import Transaction, TransactionType, format_money, parse_amount_cents
 from compass.charts import dollar_bars, guess_actual_chart
 from compass.mapping import ColumnMapping
@@ -196,6 +196,23 @@ def show_wrapped(transactions, imports: dict, month: str) -> None:
     st.caption("Seven story cards use current local classifications. Coverage is unverified; totals are not reconciled to a bank balance or financial advice.")
     cards = ["Estimate", "Reveal", "Income sources", "Category award", "Largest expense", "Daily heatmap", "Coverage and narration"]
     card = st.radio("Story progression", cards, horizontal=True, key=f"wrapped_card_{month}")
+    card_key = {"Estimate": "estimate", "Reveal": "reveal", "Income sources": "income_sources",
+                "Category award": "category_award", "Largest expense": "largest_expense",
+                "Daily heatmap": "daily_heatmap", "Coverage and narration": "coverage_narration"}[card]
+    st.caption("Local SLM narration status: ready when the fine-tuned model is loaded; card facts and source rows remain deterministic.")
+    if st.button("Generate local SLM narration", key=f"wrapped_slm_narrate_{month}_{card_key}"):
+        try:
+            conversation = load_local_conversation()
+            wording = conversation.narrate(questions.Request("get_expenses", month),
+                                            wrapped_slm.card_metadata(card_key, summary), "Clear")
+            st.session_state[f"wrapped_narration_{month}"] = wording
+            st.session_state[f"wrapped_narration_status_{month}"] = "Fine-tuned local SLM · structured card metadata"
+        except (slm_conversation.SLMConversationError, ValueError) as error:
+            st.session_state[f"wrapped_narration_{month}"] = None
+            st.session_state[f"wrapped_narration_status_{month}"] = f"Degraded: narration rejected ({error})"
+    if st.session_state.get(f"wrapped_narration_{month}"):
+        st.info(st.session_state[f"wrapped_narration_{month}"])
+        st.caption(st.session_state.get(f"wrapped_narration_status_{month}", "Local SLM narration"))
     if card == "Estimate":
         with st.form(f"wrapped_guess_{month}"):
             guess_text = st.text_input("Estimate classified net expenses ($)", key=f"wrapped_guess_input_{month}")

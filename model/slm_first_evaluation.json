@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "evaluation": "slm-first-conversation-v1",
-  "status": "thresholds-defined-results-pending",
+  "status": "frozen-comparison-recorded-arm-rerun-pending",
   "locked_flow": ["user_request", "slm_decision", "tool_call", "tool_result", "slm_response", "claim_validator"],
   "model_identity_fields": ["base_model_revision", "adapter_revision", "tokenizer_revision", "prompt_revision", "runtime", "device"],
   "thresholds": {
@@ -14,8 +14,13 @@
     "max_mps_latency_seconds": 5.0
   },
   "results": {
-    "base": null,
-    "tuned": null,
-    "arm_mps": {"latency_seconds": null, "memory_mb": null, "failure_rate": null}
-  }
+    "source": "model/gate4/base_report.json and model/gate4/tuned_report.json",
+    "cases_per_condition": 80,
+    "synthetic_data_only": true,
+    "base": {"tool_match_rate": 0.6, "valid_argument_rate": 0.375, "abstention_rate": 0.7375, "groundedness_rate": 1.0, "possible_numeric_invention_count": 0, "mean_latency_seconds": 1.83920875},
+    "tuned": {"tool_match_rate": 0.6, "valid_argument_rate": 0.375, "abstention_rate": 0.7375, "groundedness_rate": 1.0, "possible_numeric_invention_count": 0, "mean_latency_seconds": 1.92405},
+    "comparison": {"tool_match_delta": 0.0, "valid_argument_delta": 0.0, "abstention_delta": 0.0, "groundedness_delta": 0.0, "numeric_invention_delta": 0, "conclusion": "No measurable base-versus-tuned improvement on the frozen paired run."},
+    "arm_mps": {"latency_seconds": null, "memory_mb": null, "failure_rate": null, "status": "rerun-interrupted-during-generation", "command": "PYTORCH_ENABLE_MPS_FALLBACK=1 python model/run_paired_evaluation.py --mode run --base <pinned-snapshot> --adapter training/artifacts/g3d3_qwen3_1_7b_qlora --max-new-tokens 160"}
+  },
+  "limitations": ["The frozen paired benchmark measures routing, arguments, abstention, and numeric grounding; tone and follow-up quality require a separate locked evaluation.", "The fresh ARM/MPS rerun was interrupted during generation and has no latency, memory, or failure-rate result."]
 }

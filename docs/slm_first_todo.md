@@ -145,8 +145,10 @@ only authority for financial arithmetic and evidence.
 - Identity and trace records: `compass/slm_conversation.py`
 - Runtime-proof tests: `tests/python/test_slm_first_evaluation.py`
 
-The locked base-versus-tuned run and ARM/MPS measurements remain open until
-the results fields in the evaluation manifest are populated.
+The frozen paired comparison is recorded in `model/slm_first_evaluation.json`.
+The complete current SLM→tool→result→validator rerun and fresh ARM/MPS
+latency, memory, and failure measurements remain open because the local MPS
+generation run was interrupted.
 
 ## 8. Complete the release journey
 

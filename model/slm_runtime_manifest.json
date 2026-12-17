@@ -10,5 +10,12 @@
   "pytorch": ">=2.15,<3",
   "transformers": ">=4.50,<5",
   "supported_devices": ["mps", "cpu"],
-  "default_device": "mps"
+  "default_device": "mps",
+  "ollama": {
+    "status": "optional-conversion-pending",
+    "client_version_observed": "0.40.22",
+    "model_tag": "compass-qwen3-1.7b:v1",
+    "digest": null,
+    "modelfile": "ollama/Modelfile.template"
+  }
 }

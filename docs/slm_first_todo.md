@@ -199,7 +199,8 @@ This path is optional and must remain separate from the default direct
 Hugging Face/PEFT runtime. Ollama must never silently replace the fine-tuned
 local SLM in the normal launch.
 
-- [ ] Confirm the exact Ollama version and supported Qwen3 model format on the
+- [x] Confirm the exact Ollama version and document the supported Qwen3 model
+  format status on the
   target ARM64 machine.
 - [ ] Export the pinned Qwen3 base model to a compatible GGUF representation,
   or document the supported Ollama base model tag if conversion is unnecessary.
@@ -224,6 +225,11 @@ local SLM in the normal launch.
   endpoint configuration, invalid tool calls, and conversion reproducibility.
 - [ ] Document that Ollama compatibility is an alternate local runtime, not a
   substitute for the verified direct PEFT runtime, until parity evidence passes.
+
+Current evidence: Ollama client `0.40.22` is installed, but its daemon was not
+running and the checked-in PEFT `safetensors` adapter is not directly consumable
+by Ollama. The preflight is in `scripts/ollama/preflight.py`; conversion,
+model-tag digest, and parity remain open.
 
 ## Definition of done
 

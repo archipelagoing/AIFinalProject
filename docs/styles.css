@@ -271,6 +271,7 @@ button:disabled { opacity: 1; cursor: progress; }
 }
 
 /* Wrapped entry and resumable local story. */
+.product-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px, .9fr);gap:2rem;align-items:center;margin:1.5rem 0 2rem;padding:1.5rem 1.75rem;overflow:hidden}.product-intro img{width:100%;max-height:250px;object-fit:cover;object-position:top;border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 30px rgba(28,54,43,.12)}.product-points{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}.product-points span{font-size:.75rem;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:.25rem}@media(max-width:760px){.product-intro{grid-template-columns:1fr}.product-intro img{max-height:210px}}
 .wrapped-entry{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 0 23px}
 .wrapped-entry h2{font-size:20px}.wrapped-entry .eyebrow{margin-bottom:8px}.wrapped-entry p{margin:8px 0 0;font-size:11px;line-height:1.6}
 .wrapped-entry-action,.wrapped-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.wrapped-entry-action .primary{text-decoration:none}

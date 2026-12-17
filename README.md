@@ -5,6 +5,11 @@ statements into understandable, evidence-backed stories. Deterministic tools
 calculate every financial fact; the local SLM handles conversational routing,
 explanations, Wrapped narration, and follow-up questions.
 
+![Compass Financial X-Ray](docs/demo/cmp-1114-d4-03-xray.png)
+
+Compass makes the source behind a result visible: inspect the rows, understand
+the calculation, then explore a story or scenario from the same local data.
+
 ## What is included
 
 - CSV import, classification, corrections, duplicate detection, and deletion
@@ -75,4 +80,5 @@ state, but cannot erase backups or operating-system snapshots.
 - Static presentation demo: [`docs/`](docs/)
 - Release notes: [`docs/RELEASE_NOTES.md`](docs/RELEASE_NOTES.md)
 - SLM-first implementation plan: [`docs/slm_first_todo.md`](docs/slm_first_todo.md)
+- Product website: [Compass on GitHub Pages](https://archipelagoing.github.io/AIFinalProject/)
 - Archived planning and historical documentation: [`archive/submission-2026-12-17/`](archive/submission-2026-12-17/)

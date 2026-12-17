@@ -7,6 +7,18 @@ explanations, Wrapped narration, and follow-up questions.
 
 ![Compass Financial X-Ray](docs/demo/cmp-1114-d4-03-xray.png)
 
+### Product screens
+
+![Compass overview](docs/assets/screenshots/02-checkpoint.png)
+![Ask Compass and evidence](docs/assets/screenshots/04-checkpoint.png)
+![Wrapped story](docs/assets/screenshots/wrapped-story-end-to-end.png)
+![What If? scenario](docs/assets/screenshots/05-checkpoint.png)
+
+Captured from the current app with:
+`python scripts/release_smoke.py --output docs/assets/screenshots`
+using fictional data, a temporary database, desktop/mobile checks, and reduced
+motion.
+
 Compass makes the source behind a result visible: inspect the rows, understand
 the calculation, then explore a story or scenario from the same local data.
 

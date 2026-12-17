@@ -178,17 +178,20 @@ generation run was interrupted.
 - [x] Add a polished product-introduction section to the GitHub Pages site.
 - [x] Include a verified Financial X-Ray application screenshot in both
   README and the website.
-- [ ] Capture verified Overview, Ask Compass, Wrapped, and What If? screenshots
+- [x] Capture verified Overview, Ask Compass, Wrapped, and What If? screenshots
   from the current app using the browser smoke environment.
-- [ ] Replace any stale screenshots after UI changes and record the commit and
+- [x] Replace any stale screenshots after UI changes and record the commit and
   capture command beside each asset.
-- [ ] Check desktop, mobile, contrast, and reduced-motion presentation before
+- [x] Check desktop, mobile, contrast, and reduced-motion presentation before
   publishing the screenshots.
 
 ### Evidence
 
 - README screenshot: `docs/demo/cmp-1114-d4-03-xray.png`
 - Website product section: `docs/index.html` and `docs/styles.css`
+- Smoke capture directory: `docs/assets/screenshots/`
+- Capture command: `python scripts/release_smoke.py --output docs/assets/screenshots`
+- Smoke report: `docs/assets/screenshots/smoke-report.json`
 
 ## 9. Optional Ollama compatibility path
 

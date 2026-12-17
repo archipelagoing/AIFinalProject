@@ -1,4 +1,5 @@
 {
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv-arm64/bin/python",
     "python.analysis.extraPaths": [
         "/Users/archi/.vscode/extensions/benpaddlejones.pico-bridge-2.3.46/emulator/mock/typings",
         "/Users/archi/.vscode/extensions/benpaddlejones.pico-bridge-2.3.46/emulator/mock/micropython"

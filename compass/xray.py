@@ -314,8 +314,11 @@ def build_xray(con: sqlite3.Connection, target: dict, *, page: int = 1,
     # Ceiling division with integers only: 4 rows, 50 per page -> 1 page; 101 -> 3.
     page = min(page, pages)
     ex_rows = [_excluded_row(r, reason) for r, reason in excluded]
-    activity = sorted(date.fromisoformat(r["posted_date"]) for r in included)
     start, end = period.start, period.end
+    # Every row of the month, as on the overview card, so both show the same activity dates.
+    activity = [date.fromisoformat(r[0]) for r in con.execute(
+        "SELECT posted_date FROM transactions WHERE posted_date >= ? AND posted_date < ? ORDER BY posted_date",
+        (start.isoformat(), end.isoformat()))]
     out.update(
         state="ready",
         included=rows[(page - 1) * page_size: page * page_size],

@@ -13,10 +13,10 @@ if sys.version_info < (3, 11):
 
 import streamlit as st
 
-from compass import analytics, classification, db, importer, ollama, pig, questions, scenarios, slm_runtime
+from compass import analytics, classification, db, grounding, importer, ollama, pig, questions, scenarios, slm_runtime
 from compass.contracts import Transaction, TransactionType, format_money, parse_amount_cents
-from compass.charts import guess_actual_chart
-from compass.mapping import ColumnMapping, SUPPORTED_MAPPINGS
+from compass.charts import dollar_bars, guess_actual_chart
+from compass.mapping import ColumnMapping
 from OmApp.app import (
     show_awards as om_show_awards,
     show_guess as om_show_guess,
@@ -43,26 +43,6 @@ def show_overview_error(error: dict, month: str) -> None:
     return render_error(error, month)
 
 ROOT = Path(__file__).resolve().parent
-FROZEN_ADAPTER_REVISION = ollama.FROZEN_ADAPTER_REVISION
-
-def accessible_chart_rows(chart) -> tuple[dict[str, str], ...]:
-    """Return exact chart values as a screen-reader/table fallback."""
-    return chart.accessible_rows
-
-
-def show_story_transition(label: str, key: str) -> None:
-    """Add a visual-only handoff between story surfaces.
-
-    Streamlit reruns the script for every control interaction, so the marker
-    provides continuity without owning any card state or financial payload.
-    Native controls remain the keyboard-accessible navigation mechanism.
-    """
-    safe_label = label.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    st.markdown(
-        f'<div class="compass-story-transition" data-transition="{key}" '
-        f'aria-hidden="true"><span></span><small>{safe_label}</small><span></span></div>',
-        unsafe_allow_html=True,
-    )
 
 
 def show_import_report(result: importer.ImportResult) -> None:
@@ -160,14 +140,12 @@ def show_snapshot(connection: sqlite3.Connection, include_legacy_trend: bool = T
         st.bar_chart([{"Category": row.label, "Dollars": row.value_cents / 100} for row in category_chart.rows],
                      x="Category", y="Dollars", horizontal=True, y_label="Dollars; zero baseline")
         st.caption(category_chart.description + (" Exclusions: " + "; ".join(category_chart.exclusions) + "." if category_chart.exclusions else ""))
-        st.caption(category_chart.accessible_label)
-        st.dataframe(accessible_chart_rows(category_chart), hide_index=True)
+        st.dataframe([{"Category": row.label, "Net spending": format_money(row.value_cents)} for row in category_chart.rows], hide_index=True)
     daily_chart = analytics.daily_heatmap(summary)
     if daily_chart and include_legacy_charts:
         st.subheader("Daily spending · accessible detail")
         st.caption(daily_chart.description + (" Exclusions: " + "; ".join(daily_chart.exclusions) + "." if daily_chart.exclusions else ""))
-        st.caption("Accessible detail table follows with exact daily values.")
-        st.dataframe(accessible_chart_rows(daily_chart), hide_index=True)
+        st.dataframe([{"Activity date": row.label, "Net expenses": format_money(row.value_cents), "Detail": row.detail} for row in daily_chart.rows], hide_index=True)
     imported_months = sorted({row.posted_date[:7] for row in transactions})
     if include_legacy_trend and len(imported_months) > 1:
         slope = analytics.monthly_surplus_slope(transactions, imported_months[-6:])
@@ -175,8 +153,7 @@ def show_snapshot(connection: sqlite3.Connection, include_legacy_trend: bool = T
         st.line_chart([{"Month": row.label, "Classified surplus": row.value_cents / 100} for row in slope.rows],
                       x="Month", y="Classified surplus", y_label="Dollars; zero baseline")
         st.caption(slope.description + (" Exclusions: " + "; ".join(slope.exclusions) + "." if slope.exclusions else ""))
-        st.caption(slope.accessible_label)
-        st.dataframe(accessible_chart_rows(slope), hide_index=True)
+        st.dataframe([{"Month": row.label, "Classified surplus": format_money(row.value_cents)} for row in slope.rows], hide_index=True)
     show_review(connection, summary)
     with st.expander("Inspect original row and classification rule"):
         by_id = {row.id: row for row in summary.rows}
@@ -187,7 +164,7 @@ def show_snapshot(connection: sqlite3.Connection, include_legacy_trend: bool = T
         st.write("Predicted classification: " + selected.predicted_type.value + " / " + selected.predicted_category)
         st.write("Rule: " + classification.classify(selected.description, selected.amount_cents).explanation)
         st.caption(f"Stable local record ID: {selected.id}; account identity: {selected.account_id}.")
-    show_questions(transactions, imports, month)
+    show_questions(transactions, imports, month, connection)
     show_scenarios(transactions, imports, month)
 
 
@@ -197,7 +174,6 @@ def show_wrapped(transactions, imports: dict, month: str) -> None:
     if not summary.rows:
         st.info("This month has no imported rows. No story totals are available.")
         return
-    show_story_transition("Story cards", "wrapped-to-card")
     st.caption("Seven story cards use current local classifications. Coverage is unverified; totals are not reconciled to a bank balance or financial advice.")
     cards = ["Estimate", "Reveal", "Income sources", "Category award", "Largest expense", "Daily heatmap", "Coverage and narration"]
     card = st.radio("Story progression", cards, horizontal=True, key=f"wrapped_card_{month}")
@@ -220,9 +196,8 @@ def show_wrapped(transactions, imports: dict, month: str) -> None:
         st.metric("Classified surplus", format_money(totals.surplus_cents))
         if estimate is not None:
             chart = guess_actual_chart(estimate, totals.net_expenses_cents)
-            st.bar_chart([{"Estimate vs actual": row.label, "Dollars": row.value_cents / 100} for row in chart.rows], x="Estimate vs actual", y="Dollars", y_label="Dollars; zero baseline")
-            st.caption(chart.accessible_label)
-            st.dataframe(accessible_chart_rows(chart), hide_index=True)
+            st.altair_chart(dollar_bars(chart, "Estimate vs actual"), width="stretch")
+            st.dataframe([{"Value": row.label, "Amount": format_money(row.value_cents)} for row in chart.rows], hide_index=True)
         st.caption("Surplus describes classified imported activity, not an account balance or available cash.")
         with st.expander("Reveal source rows"):
             st.dataframe(evidence_rows((*summary.income_rows, *summary.expense_rows), imports), hide_index=True)
@@ -263,9 +238,8 @@ def show_wrapped(transactions, imports: dict, month: str) -> None:
     elif card == "Daily heatmap":
         chart = analytics.daily_heatmap(summary)
         if chart:
-            st.caption("Daily heatmap summary; statement coverage remains unverified.")
-            st.caption(chart.accessible_label)
-            st.dataframe(accessible_chart_rows(chart), hide_index=True)
+            st.caption(chart.description + " Blank days mean no included source rows; statement coverage remains unverified.")
+            st.dataframe([{"Activity date": row.label, "Daily net expenses": format_money(row.value_cents), "Source detail": row.detail} for row in chart.rows], hide_index=True)
         else:
             st.info("No classified expense or refund activity is available for this month.")
     else:
@@ -289,7 +263,6 @@ def show_wrapped(transactions, imports: dict, month: str) -> None:
 
 
 def show_scenarios(transactions, imports: dict, selected_month: str) -> None:
-    show_story_transition("What If?", "evidence-to-what-if")
     st.divider()
     st.subheader("What If?")
     months = sorted({row.posted_date[:7] for row in transactions})
@@ -401,10 +374,34 @@ def show_quality(summary: analytics.MonthSummary) -> None:
     st.caption(f"Unresolved value: {format_money(quality.unknown_absolute_cents)} absolute; {format_money(quality.unknown_outflow_cents)} outflows and {format_money(quality.unknown_inflow_cents)} inflows. Covered activity: {quality.covered_start} through {quality.covered_end}.")
 
 
-def show_questions(transactions, imports: dict, selected_month: str) -> None:
+def show_grounding(grounded: grounding.Grounding) -> None:
+    """Render every state except source_backed (ticket 17). All copy comes from grounding.py."""
+    if grounded.state == grounding.MISSING_COVERAGE:
+        st.info(grounded.text)
+    elif grounded.state == grounding.UNSUPPORTED_QUESTION:
+        st.warning(grounded.text + (" " + grounded.detail if grounded.detail else ""))
+        st.info("Try a supported question: " + " · ".join(grounded.examples))
+    else:
+        st.warning(" ".join((grounded.text, *grounded.facts)))
+
+
+def show_claim_sources(grounded: grounding.Grounding, answer, imports: dict) -> None:
+    """One Sources expander per distinct verified amount, listing exactly its rows."""
+    shown = set()
+    for located in grounded.claims:
+        if located.claim.kind != "money" or located.claim.value in shown:
+            continue
+        shown.add(located.claim.value)
+        rows = [row for row in answer.included_rows if row.id in set(located.evidence_ids)]
+        with st.expander(f"Sources for {located.claim.text}"):
+            st.dataframe(evidence_rows(rows, imports), hide_index=True)
+            st.caption(f"These {len(rows)} source rows add up to {format_money(grounding.rows_total_cents(answer))}.")
+
+
+def show_questions(transactions, imports: dict, selected_month: str,
+                   connection: sqlite3.Connection | None = None) -> None:
     if st.session_state.get("pig_state") not in pig.STATES:
         st.session_state["pig_state"] = "idle"
-    show_story_transition("Ask Compass", "cards-to-chat")
     st.divider()
     st.subheader("Ask Compass")
     st.caption("Ask one question for one imported month. Without a month, the selected snapshot month is used. All imported accounts are included. Answers recalculate from current classifications on every rerun.")
@@ -418,8 +415,6 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
         narration_enabled = st.checkbox("Use local adapter for non-numeric chat wording", key="ollama_narration_enabled")
         model = st.text_input("Installed local model name", max_chars=120, key="ollama_model")
         confirmed = st.checkbox("I disabled cloud features in the local Ollama server", key="ollama_local_only")
-        release_enabled = enabled and ollama.release_adapter_is_frozen(model)
-        routing_model = model if ollama.release_adapter_is_frozen(model) else ""
         st.caption("Set OLLAMA_NO_CLOUD=1 for the Ollama server and restart it before enabling. Requests use only 127.0.0.1:11434; remote models are rejected. Routing sends the question and validated intent. Narration sends only the validated tool name and selects an approved non-numeric line. The model does no arithmetic. Unsupported questions still require clarification; failures fall back within a 4-second deadline.")
     with st.form("ask_compass"):
         question = st.text_input("Your question", max_chars=500, key="ask_input")
@@ -434,10 +429,8 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
         st.session_state["pig_state"] = pig.transition(st.session_state["pig_state"], "submit")
         with st.status("Checking the local calculation route…", expanded=False) as progress:
             try:
-                _, status = ollama.route(question, transactions, selected_month, model=routing_model,
-                                         enabled=release_enabled, local_only_confirmed=confirmed)
-                if enabled and not release_enabled:
-                    status = "Deterministic fallback: the configured adapter is not the frozen release revision."
+                _, status = ollama.route(question, transactions, selected_month, model=model,
+                                         enabled=enabled, local_only_confirmed=confirmed)
                 st.session_state["routing_status"] = status
                 validated_request = questions.parse_question(question, transactions, selected_month)
                 answer = questions.execute(transactions, validated_request)
@@ -460,18 +453,6 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
     state_name = st.session_state["pig_state"]
     st.markdown(f"🐷 **Compass companion · {state_name.title()}**")
     st.caption(pig.MESSAGES[state_name])
-    suggestions_enabled = st.checkbox(
-        "Show evidence-grounded follow-up suggestions",
-        value=True,
-        key="followup_suggestions_enabled",
-        help="Suggestions use only supported questions and categories present in the selected month. They do not add advice or change calculations.",
-    )
-    if suggestions_enabled:
-        suggestions = questions.grounded_follow_up_suggestions(transactions, selected_month)
-        if suggestions:
-            st.caption("Suggested next questions · supported tools only")
-            for label, request in suggestions:
-                st.caption(f"• {label} · {request.tool} · {request.month}")
     if "asked_question" not in st.session_state:
         st.info("No question yet. Choose an example or ask about supported data.")
         return
@@ -485,8 +466,7 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
         answer = questions.execute(transactions, request)
     except ValueError as error:
         with st.chat_message("assistant"):
-            st.warning(str(error))
-            st.info("Try a supported question: " + " · ".join(questions.EXAMPLES))
+            show_grounding(grounding.ground_error(error))
         return
     with st.chat_message("assistant"):
         introductions = {
@@ -500,27 +480,27 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
         answer_text = st.session_state.get("assistant_answer_text") or (
             (narration or introductions[tone]) + " " + questions.answer_sentence(answer)
         )
-        verified = questions.display_text(
-            answer_text,
-            [questions.answer_tool_output(answer)],
-            turn_id=f"ask:{request.tool}:{request.month}",
-        )
-        if not verified.ok:
-            st.session_state["blocked_claim_count"] = 1 if verified.unsupported else 0
-            st.warning(verified.display_text)
+        coverage = grounding.month_coverage(connection, request.month) if connection is not None else None
+        grounded = grounding.ground_answer(answer_text, answer, coverage=coverage)
+        if grounded.state == grounding.SOURCE_BACKED:
+            st.caption(grounded.text if "assistant_answer_text" in st.session_state else
+                       grounded.text + " Exact values come from deterministic tools. " + narration_status)
+            show_claim_sources(grounded, answer, imports)
         else:
-            st.caption(verified.display_text if "assistant_answer_text" in st.session_state else
-                       verified.display_text + " Exact values come from deterministic tools. " + narration_status)
+            st.session_state["blocked_claim_count"] = 1 if grounded.blocked_count else 0
+            show_grounding(grounded)
+        if grounded.coverage_note:
+            st.caption(grounded.coverage_note)
+        if grounded.state != grounding.SOURCE_BACKED and not grounded.facts:
+            return  # no evidence rows, or they don't reconcile: show no amount at all
         st.metric("Ask Compass result", format_money(answer.amount_cents))
         if request.tool in {"get_expenses", "get_category_spending"}:
             guess = st.number_input("Your guess before reveal (dollars)", min_value=0.0, step=1.0,
                                     key=f"chart_guess_{request.month}_{request.tool}_{request.category or 'all'}")
             chart = guess_actual_chart(parse_amount_cents(f"{guess:.2f}"), answer.amount_cents,
                                        exclusions=tuple(answer.formula.split("; ")[1:]))
-            st.bar_chart([{"Comparison": row.label, "Dollars": row.value_cents / 100} for row in chart.rows],
-                         x="Comparison", y="Dollars", horizontal=True, y_label="Dollars; zero baseline")
-            st.caption(chart.accessible_label)
-            st.dataframe(accessible_chart_rows(chart), hide_index=True)
+            st.altair_chart(dollar_bars(chart, "Comparison", horizontal=True), width="stretch")
+            st.dataframe([{"Comparison": row.label, "Amount": format_money(row.value_cents)} for row in chart.rows], hide_index=True)
             st.caption(chart.description + (" Exclusions: " + "; ".join(chart.exclusions) + "." if chart.exclusions else ""))
     filters = f"Tool: {request.tool}; month: {request.month}; accounts: all imported accounts"
     if request.category is not None:
@@ -680,15 +660,7 @@ def show_review(connection: sqlite3.Connection, summary: analytics.MonthSummary)
 def mapping_controls(upload) -> tuple[ColumnMapping | None, bool, str]:
     custom = st.checkbox("Map a different CSV layout", key="use_column_mapping")
     if not custom:
-        preset = st.selectbox(
-            "Statement format preset",
-            ["canonical", "debit_credit"],
-            key="mapping_preset",
-        )
-        if preset == "debit_credit":
-            return SUPPORTED_MAPPINGS["debit_credit"], True, "debit_credit"
         return None, True, "canonical"
-
     if upload is None:
         st.info("Choose a CSV before configuring its columns.")
         return None, False, "no-file"
@@ -733,40 +705,6 @@ def mapping_controls(upload) -> tuple[ColumnMapping | None, bool, str]:
 
 def main() -> None:
     st.set_page_config(page_title="Compass — local financial snapshot", page_icon="🧭")
-    st.markdown("""
-    <style>
-      .compass-story-transition {
-        display: flex;
-        align-items: center;
-        gap: .75rem;
-        margin: 1.25rem 0 .5rem;
-        color: var(--compass-muted, #43584d);
-        font-size: .68rem;
-        letter-spacing: .08em;
-        text-transform: uppercase;
-      }
-      .compass-story-transition span {
-        height: 1px;
-        flex: 1;
-        background: linear-gradient(90deg, transparent, var(--compass-border, #6d7f74));
-      }
-      .compass-story-transition span:last-child {
-        background: linear-gradient(90deg, var(--compass-border, #6d7f74), transparent);
-      }
-      .compass-story-transition small { white-space: nowrap; }
-      @keyframes compass-story-arrive {
-        from { opacity: 0; transform: translateY(4px); }
-        to { opacity: 1; transform: translateY(0); }
-      }
-      .compass-story-transition { animation: compass-story-arrive .24s ease-out both; }
-      @media (prefers-reduced-motion: reduce) {
-        .compass-story-transition { animation: none; }
-      }
-      @media (max-width: 700px) {
-        .compass-story-transition { margin-top: 1rem; }
-      }
-    </style>
-    """, unsafe_allow_html=True)
     st.title("Compass Alpha 0.1")
     st.caption("Private, local-first financial assistant · Phase 5 release candidate")
     st.warning("All bundled demo statements are fictional. This experimental app is not financial advice.")
@@ -790,19 +728,6 @@ def main() -> None:
             show_privacy_controls(connection)
             if page in {"Home", "Import"}:
                 st.subheader("Import a statement")
-                with st.expander("Supported statement format"):
-                    st.write(
-                        "CSV files must be UTF-8 and use these exact columns: "
-                         "date, description, amount, account, transaction_id."
-                    )
-                    st.write(
-                         "Dates must be YYYY-MM-DD. Positive amounts are inflows; "
-                        "negative amounts are outflows. Amounts must have at most two decimal places."
-                    )
-                    st.write(
-                         "Use 'Map a different CSV layout' below if your statement uses different column names. "
-                         "Compass never infers amount polarity silently."
-                    )
                 st.caption("Files are processed locally. Unsupported formats are rejected; choose the amount direction and date format explicitly.")
                 if st.button("Load fictional checking statement", key="load_checking"):
                     data = (ROOT / "fixtures" / importer.DEMO_STATEMENTS[0]).read_bytes()
@@ -906,14 +831,6 @@ def show_privacy_controls(connection: sqlite3.Connection) -> None:
         st.write("Imports and classification overrides are stored in the configured local SQLite database. Uploaded CSV copies are not saved to disk by Compass. Questions and scenario controls live in this browser session. Confessional explanations are session-only unless you explicitly consent to save them in a separate local context table.")
         st.caption("Default operation uses no model or external financial API. Optional Ollama uses a loopback endpoint and requires cloud disabled in its server. Dependency installation/model downloads and GitHub Pages hosting have separate network boundaries. This prototype has no app authentication or encryption at rest; use a trusted local machine.")
         st.warning("Clear all local data permanently removes all imported records, source rows, import metadata, classification overrides, and saved confessional context in this configured database. It resets this session's uploads, questions and scenarios. Bundled fictional fixtures and original files elsewhere on your computer are kept. Other open sessions should be closed/reloaded; OS backups, snapshots and memory are outside this deletion guarantee.")
-        export_data = db.export_all_data(connection)
-        st.download_button(
-            label="Export local records as JSON",
-            data=export_data,
-            file_name="compass_export.json",
-            mime="application/json",
-            key="export_data",
-        )
         confirmed = st.checkbox("I understand all imported Compass records will be deleted", key="delete_confirm")
         phrase = st.text_input("Type DELETE to confirm", key="delete_phrase", max_chars=6)
         if st.button("Clear all local data", key="clear_all_data", disabled=not confirmed or phrase != "DELETE"):

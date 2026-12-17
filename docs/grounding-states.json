@@ -1,0 +1,22 @@
+{
+  "states": [
+    "source_backed",
+    "insufficient_evidence",
+    "unsupported_question",
+    "missing_coverage"
+  ],
+  "copy": {
+    "unsupported_question": "I can't answer that from your data yet.",
+    "missing_coverage": "There's no data for {period}.",
+    "insufficient_evidence": "I couldn't verify part of that answer, so here's what your data shows:",
+    "insufficient_evidence_no_facts": "Compass cannot establish a reliable answer from the available evidence. It will not estimate or invent a result.",
+    "partial_note": "Data through {last_day}.",
+    "partial_late_start_note": "Data from {first_day} through {last_day}.",
+    "unknown_note": "Full statement coverage is unverified; this month may be incomplete."
+  },
+  "examples": [
+    "What was my income in May 2026?",
+    "What were my expenses in May 2026?",
+    "How much did I spend on Groceries in April 2026?"
+  ]
+}

@@ -8,7 +8,7 @@ silently rescaling or inferring missing values.
 from dataclasses import dataclass
 from typing import Literal
 
-from compass.contracts import format_money, validate_cents
+from compass.contracts import validate_cents
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,20 +54,6 @@ class Chart:
         if self.maximum_cents is not None and self.maximum_cents < high:
             raise ValueError("Chart maximum must include zero and every value.")
 
-    @property
-    def accessible_label(self) -> str:
-        """A concise screen-reader label for a visual chart and its fallback."""
-        return f"{self.title}. {self.description}"
-
-    @property
-    def accessible_rows(self) -> tuple[dict[str, str], ...]:
-        """Exact, signed-money table rows for users who do not use the visual."""
-        return tuple({
-            "Label": row.label,
-            "Value": format_money(row.value_cents),
-            "Detail": row.detail or self.value_label,
-        } for row in self.rows)
-
 
 def _chart(kind, title, description, rows, *, value_label="Amount (cents)", exclusions=()):
     rows = tuple(rows)
@@ -102,3 +88,25 @@ def guess_actual_chart(guess_cents: int, actual_cents: int, *, actual_label="Act
     validate_cents(actual_cents)
     return _chart("guess_actual", "Your guess and actual", "User estimate compared with transaction-derived actual; zero baseline shown.",
                   (ChartRow("Your guess", guess_cents), ChartRow(actual_label, actual_cents)), exclusions=exclusions)
+
+
+def dollar_bars(chart: Chart, field: str, *, horizontal: bool = False):
+    """Draw a Chart as bars on a dollar axis that includes $0, in the Chart's own row order.
+
+    Values stay integer cents; only the axis label is formatted, as in compass.trends."""
+    import altair as alt
+
+    from compass.contracts import format_money
+    from compass.trends import DOLLAR_LABEL
+
+    values = [{"label": row.label, "cents": row.value_cents, "amount": format_money(row.value_cents)}
+              for row in chart.rows]
+    names = {"field": "label", "type": "nominal", "title": field, "sort": None}
+    money = {"field": "cents", "type": "quantitative", "title": "Dollars",
+             "scale": alt.Scale(zero=True, domain=[chart.minimum_cents, max(chart.maximum_cents, chart.minimum_cents + 100)]),
+             "axis": alt.Axis(labelExpr=DOLLAR_LABEL)}
+    x, y = (money, names) if horizontal else (names, money)
+    return (alt.Chart(alt.Data(values=values)).mark_bar()
+            .encode(x=alt.X(**x), y=alt.Y(**y),
+                    tooltip=[alt.Tooltip("label:N", title=field), alt.Tooltip("amount:N", title="Amount")])
+            .properties(title=chart.title))

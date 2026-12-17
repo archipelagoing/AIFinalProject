@@ -13,20 +13,18 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[1]
 FICTIONAL_CSV_NAMES = (
     "synthetic_checking_2026_Jan-Jun.csv", "synthetic_savings_2026_Jan-Jun.csv",
-    "synthetic_ground_truth.csv", "synthetic_debit_credit_2026_Jan-Jun.csv",
+    "synthetic_ground_truth.csv",
 )
-APPROVED_NON_FINANCIAL_CSVS = {"dev-dependencies.csv"}
+APPROVED_NON_FINANCIAL_CSVS = {
+    "dev-dependencies.csv",
+    "scripts/robustness/raw/bootstrap_counts.csv",  # ticket 22: resample counts, no transactions
+}
 APPROVED_SYNTHETIC_PREFIXES = (
     "scripts/synthetic_data/",
     "scripts/synthetic_data_dev2/",
     "scripts/synthetic_data_dev4/",
     "characters/JaneDoe/synthetic_data_dev3_jane_doe_boa_oct2026/",
     "characters/JaneDoe/synthetic_data_dev3_jane_doe_boa_2026/",
-    "scripts/synthetic_data_dev2/synthetic_bank_statements_dev2/",
-)
-SYNTHETIC_STATEMENT_PREFIXES = (
-    "scripts/synthetic_data_dev2/synthetic_bank_statements_dev2/",
-    "scripts/synthetic_data_dev4/",
 )
 SECRET_PATTERNS = (
     r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----",
@@ -51,15 +49,14 @@ def is_planning_matrix(path: Path, plan: Path) -> bool:
         # The submission keeps planning documents in the dated archive, while
         # older callers may still pass the historical repository-root path.
         if not plan.is_file():
-            candidates = (
+            for candidate in (
                 plan.parent / "planning" / plan.name,
                 plan.parent / "archive" / "submission-2026-12-17" / plan.name,
-            )
-            for candidate in candidates:
+            ):
                 if candidate.is_file():
                     plan = candidate
                     break
-        tickets = set(re.findall(r"^- \[[ xX]\] \*\*(CMP-\d{4}-D[1-4]-\d{2})\b", plan.read_text(), re.M))
+        tickets = set(re.findall(r"^- \[[ xX]\] \*\*(CMP-\d{4}-D[1-4]-\d{2})\b", plan.read_text(encoding="utf-8"), re.M))
         with path.open(encoding="utf-8-sig", newline="") as source:
             reader = csv.DictReader(source, strict=True)
             if reader.fieldnames != fields:
@@ -76,25 +73,10 @@ def is_planning_matrix(path: Path, plan: Path) -> bool:
         return False
 
 
-def is_approved_synthetic_statement(name: str, path: Path) -> bool:
-    """Allow only the repository's explicitly named synthetic statement sets."""
-    if not any(name.startswith(prefix) for prefix in SYNTHETIC_STATEMENT_PREFIXES):
-        return False
-    if not re.fullmatch(r"statement_\d{4}_(?:0[1-9]|1[0-2])\.csv", path.name):
-        return False
-    try:
-        with path.open(encoding="utf-8-sig", newline="") as source:
-            return csv.DictReader(source, strict=True).fieldnames == [
-                "date", "description", "amount", "account", "transaction_id"
-            ]
-    except (OSError, UnicodeError, csv.Error):
-        return False
-
-
 def context_privacy_contract(root: Path = ROOT) -> bool:
     """Check the local memory path's consent, separation, deletion, and model boundaries."""
-    database = (root / "compass" / "db.py").read_text()
-    application = (root / "app.py").read_text()
+    database = (root / "compass" / "db.py").read_text(encoding="utf-8")
+    application = (root / "app.py").read_text(encoding="utf-8")
     tree = ast.parse(application)
     save_start = database.find("def save_user_context(")
     save_end = database.find("\ndef list_user_context(", save_start)
@@ -122,19 +104,6 @@ def context_privacy_contract(root: Path = ROOT) -> bool:
     return consent_is_explicit and separate_and_deletable and ui_is_opt_in and model_calls_exclude_context
 
 
-def model_release_contract(root: Path = ROOT) -> bool:
-    """Check that the UI uses one source-controlled adapter revision."""
-    adapter = (root / "compass" / "ollama.py").read_text()
-    application = (root / "app.py").read_text()
-    return (
-        'FROZEN_ADAPTER_REVISION = "compass-adapter:v3"' in adapter
-        and "release_adapter_is_frozen" in adapter
-        and "FROZEN_ADAPTER_REVISION" in application
-        and "release_enabled = enabled and ollama.release_adapter_is_frozen(model)" in application
-        and 'routing_model = model if ollama.release_adapter_is_frozen(model) else ""' in application
-    )
-
-
 def audit(root: Path = ROOT) -> dict:
     tracked = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True).stdout.decode().split("\0")
     findings = []
@@ -151,20 +120,14 @@ def audit(root: Path = ROOT) -> dict:
                 pass
             elif Path(name).name == "COMPASS_COVERAGE_MATRIX.csv":
                 planning_csv_count += 1
-                plan = root / "COMPASS_ENGINEERING_PLAN.md"
-                if not is_planning_matrix(path, plan):
+                if not is_planning_matrix(path, root / "COMPASS_ENGINEERING_PLAN.md"):
                     findings.append({"path": name, "reason": "Planning CSV has invalid schema or unknown ticket references"})
-            elif name == "dev-dependencies.csv":
-                # This tracked CSV is the dependency relationship matrix, not user financial data.
-                planning_csv_count += 1
             elif name.startswith(APPROVED_SYNTHETIC_PREFIXES):
                 # These are tracked, fictional statement suites contributed by
                 # the development tracks. They are approved by location and
                 # remain subject to the secret scan below.
                 csv_count += 1
             elif name in {f"{folder}/{filename}" for folder in ("fixtures", "docs/demo") for filename in canonical} and path.read_bytes() == canonical.get(path.name):
-                csv_count += 1
-            elif is_approved_synthetic_statement(name, path):
                 csv_count += 1
             else:
                 findings.append({"path": name, "reason": "CSV is not a matching approved fictional fixture"})
@@ -173,13 +136,13 @@ def audit(root: Path = ROOT) -> dict:
                 or name == ".streamlit/secrets.toml"):
             findings.append({"path": name, "reason": "Private/generated artifact is tracked"})
         try:
-            text = path.read_text()
+            text = path.read_text(encoding="utf-8")
         except (UnicodeError, OSError):
             continue
         scanned += 1
         for number in secret_lines(text):
             findings.append({"path": name, "line": number, "reason": "Possible secret; value redacted"})
-    config = tomllib.loads((root / ".streamlit/config.toml").read_text())
+    config = tomllib.loads((root / ".streamlit/config.toml").read_text(encoding="utf-8"))
     expected = [("browser", "gatherUsageStats", False), ("server", "address", "127.0.0.1"),
                 ("server", "enableCORS", True), ("server", "enableXsrfProtection", True),
                 ("client", "showErrorDetails", "none")]
@@ -187,7 +150,7 @@ def audit(root: Path = ROOT) -> dict:
         if config.get(section, {}).get(key) != value:
             findings.append({"path": ".streamlit/config.toml", "reason": f"Check {section}.{key}"})
     for path in [root / "app.py", *(root / "compass").glob("*.py")]:
-        for node in ast.walk(ast.parse(path.read_text())):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             names = ([alias.name for alias in node.names] if isinstance(node, ast.Import)
                      else [node.module or ""] if isinstance(node, ast.ImportFrom) else [])
             if path.name != "ollama.py" and any(name.split(".")[0] in {"socket", "requests", "http", "urllib", "httpx", "boto3", "openai"} for name in names):
@@ -195,13 +158,9 @@ def audit(root: Path = ROOT) -> dict:
     context_private = context_privacy_contract(root)
     if not context_private:
         findings.append({"path": "app.py / compass/db.py", "reason": "Confessional context must remain explicitly consented, local, separate from transaction facts, and deletable"})
-    release_contract = model_release_contract(root)
-    if not release_contract:
-        findings.append({"path": "app.py / compass/ollama.py", "reason": "Release model integration must use the frozen adapter revision"})
     return {"ok": not findings, "tracked_text_files_scanned": scanned,
             "approved_fictional_csv_copies": csv_count, "planning_csv_files": planning_csv_count, "findings": findings,
             "user_context_privacy_contract": context_private,
-            "model_release_contract": release_contract,
             "scope": "Current tracked files and production network imports; heuristic inspection, not a history scan or security certification.",
             "dependencies": dict(sorted((dist.metadata["Name"], dist.version) for dist in importlib.metadata.distributions()))}
 

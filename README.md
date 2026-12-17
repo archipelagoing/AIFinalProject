@@ -1,22 +1,28 @@
-# Compass
+# Compass — Gate 5–6 submission branch
 
 > A local-first, evidence-backed financial companion: deterministic tools calculate the facts; a constrained local SLM explains them.
 
+This `gate-5-6` branch is the unified submission candidate containing the
+`archisa`, `Mandar`, and listed Gate 5–6 D1 branch histories. The current
+application is the Streamlit Python app backed by local SQLite. The static
+browser demo in `docs/` remains available as a separately tested presentation
+surface.
+
 ## Start here
 
-This branch contains the Gate 2 vertical slice. The current live application is a **Streamlit Python app** backed by local SQLite—not the separate static GitHub Pages demo.
+This branch contains the consolidated Gate 5–6 submission candidate. The current live application is a **Streamlit Python app** backed by local SQLite—not the separate static GitHub Pages demo.
 
 | Need | Go to |
 |---|---|
-| Run the application | [Run Compass](#run-compass-gate-2) |
-| Understand Gate 2 | [Gate 2 status](#gate-2-status) |
+| Run the application | [Run Compass](#run-compass-gate-5--6) |
+| Understand current status | [Gate 5–6 status](#gate-5–6-status) |
 | See what is implemented | [Current capabilities](#current-capabilities) |
 | Run verification | [Verification](#verification) |
 | Find project plans | [Planning and rubrics](#planning-and-rubrics) |
 | See the intended final product | [Product definition by gate](#product-definition-by-gate) |
 | View the static website | [GitHub Pages demo](https://archipelagoing.github.io/AIFinalProject/) |
 
-## Run Compass (Gate 2)
+## Run Compass (Gate 5–6)
 
 Requires Python 3.11+. On Apple Silicon, use the ARM64 environment:
 
@@ -50,11 +56,11 @@ The app starts with an empty local SQLite workspace. Use the fictional fixture b
 - Bounded chat routing to approved tools, grounded responses, tone selection, loading state, and fail-closed safety states.
 - Responsive Compass visual styling, charts, mobile browser smoke, synthetic training pipeline, and leakage/near-duplicate checks.
 
-### Gate 2 status
+### Gate 5–6 status
 
-Implemented on `gate2all`: Dev 1 import/correction flows, Dev 2 deterministic finance/X-Ray/contracts, Dev 3 grounded conversation/training/safety, and Dev 4 charts/integrated demo. The last verified Gate 2 run passed **941 Python tests** and the ARM64 browser smoke journey.
+Implemented and unified on `gate-5-6`: deterministic finance and evidence/X-Ray, grounded chat and safety states, Wrapped, What If?, Confessional controls, privacy/deletion flows, accessibility/reduced-motion behavior, failure regression, follow-up suggestions, story transitions, and Gate 5–6 release evidence. The current ARM64 checkout passes **1,614 Python tests**. The base/tuned synthetic evaluation ran 80 cases per condition with 100% groundedness and zero possible numeric inventions.
 
-Remaining Gate 2 work is primarily independent review, screenshots/JSON evidence, PR links, and formal cross-owner sign-off. The detailed checklist is [`dev3/g2Inttodo.md`](dev3/g2Inttodo.md).
+Remaining work is limited to optional human usability research, deferred tone/memory research, and administrative review/sign-off outside the implementation scope. The consolidated checklist is [`dev3/final_todo.md`](dev3/final_todo.md).
 
 ## Verification
 
@@ -80,7 +86,7 @@ The smoke test uses a temporary database/profile and verifies import, correction
 - [Developer 3 planning hub](dev3/)
 - [Gate 1 & 2 integration rubric](dev3/g2Inttodo.md)
 - [Gate 2 Dev 3 rubric](dev3/g2d3todo.md)
-- [Gate 3–4 Dev 3 rubric](dev3/gate3-4_todo.md)
+- [Gate 3–4 Dev 3 rubric](dev3/gate3-4_grading_rubric.md)
 - [Remaining work](dev3/WHAT_REMAINS.md)
 - [Expected final product by gate](dev3/FINAL_PRODUCTS_BY_GATE.md)
 - [96-ticket engineering plan](COMPASS_ENGINEERING_PLAN.md)
@@ -92,10 +98,11 @@ The smoke test uses a temporary database/profile and verifies import, correction
 - **Gate 2 — Vertical Slice:** overview, comparisons, X-Ray, grounded chat, safety states, responsive UI, and a reproducible import-to-evidence journey.
 - **Gate 3 — Wrapped Alpha:** reproducible SFT/QLoRA model work, grounded seven-card Wrapped storytelling, pig companion, insights, tone, and What If? integration.
 - **Gate 4 — End-to-End Beta:** final model evaluation, privacy/offline audits, usability evidence, accessibility, performance, complete beta journey, and release packaging.
+- **Gate 5–6 — Submission candidate:** merged cross-developer release branch, locked benchmark outputs, ARM/MPS verification, evidence matrix, clean-checkout test output, and documented limitations.
 
 ## Run the local Python foundation
 
-The original foundation instructions are retained below for historical context. For the current Gate 2 app, use [Run Compass (Gate 2)](#run-compass-gate-2) above.
+The original foundation instructions are retained below for historical context. For the current app, use [Run Compass (Gate 5–6)](#run-compass-gate-5–6) above.
 
 Requires Python 3.11+. From the repo root:
 

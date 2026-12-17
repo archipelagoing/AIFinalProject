@@ -23,27 +23,50 @@ EXAMPLES = (
 
 
 def grounded_follow_up_suggestions(transactions, selected_month: str) -> tuple[tuple[str, "Request"], ...]:
-    """Return safe next questions derived only from available rows and intents.
+    """Return only executable questions supported by classified source rows.
 
-    Suggestions are data-backed navigation hints, not model-generated advice.
-    Each returned request is one of the same typed requests accepted by
-    ``execute``; callers may offer an opt-out without affecting core chat.
+    A month existing is not enough evidence for every question: an import may
+    contain only income, only expenses, or rows that are excluded from the
+    calculation.  Candidates are therefore filtered by the rows relevant to
+    their tool and then executed as a final validation step.  Suggestions are
+    navigation affordances; they never infer advice, available cash, or a
+    financial conclusion from missing categories.
     """
-    months = {row.posted_date[:7] for row in transactions}
-    if selected_month not in months:
+    try:
+        summary = summarize_month(tuple(transactions), selected_month)
+    except (TypeError, ValueError, KeyError, IndexError, AttributeError):
         return ()
-    suggestions = [
-        ("Review my income", Request("get_income", selected_month)),
-        ("Review my expenses", Request("get_expenses", selected_month)),
-        ("Check my surplus", Request("get_surplus", selected_month)),
-    ]
-    categories = sorted({row.effective_category for row in transactions
-                         if row.posted_date.startswith(selected_month + "-")
-                         and row.effective_type in {Kind.EXPENSE, Kind.REFUND}})
+    if not summary.rows:
+        return ()
+
+    candidates: list[tuple[str, Request]] = []
+    if summary.income_rows:
+        candidates.append(("Review my classified income", Request("get_income", selected_month)))
+    if summary.expense_rows:
+        candidates.append(("Review my classified expenses", Request("get_expenses", selected_month)))
+    # Surplus requires both sides of its deterministic formula.  This avoids
+    # implying a meaningful surplus when one side of a partial import is absent.
+    if summary.income_rows and summary.expense_rows:
+        candidates.append(("Review classified income minus expenses", Request("get_surplus", selected_month)))
+
+    categories = sorted({row.effective_category for row in summary.expense_rows
+                         if row.effective_type in {Kind.EXPENSE, Kind.REFUND}
+                         and row.effective_category})
     if categories:
-        suggestions.append((f"Explore {categories[0]} spending",
-                            Request("get_category_spending", selected_month, categories[0])))
-    return tuple(suggestions)
+        candidates.append((f"Explore {categories[0]} spending",
+                           Request("get_category_spending", selected_month, categories[0])))
+
+    validated: list[tuple[str, Request]] = []
+    for label, request in candidates:
+        try:
+            answer = execute(tuple(transactions), request)
+        except (TypeError, ValueError, KeyError, IndexError, AttributeError):
+            continue
+        # A valid tool call with no contributing evidence is not displayable as
+        # a grounded next question.
+        if answer.included_rows:
+            validated.append((label, request))
+    return tuple(validated)
 
 
 @dataclass(frozen=True, slots=True)

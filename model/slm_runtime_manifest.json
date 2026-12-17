@@ -1,0 +1,14 @@
+{
+  "manifest_version": "1.0",
+  "base_model": "Qwen/Qwen3-1.7B",
+  "base_model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "adapter_path": "training/artifacts/g3d3_qwen3_1_7b_qlora",
+  "adapter_revision": "g3d3-01-qwen3-1.7b-qlora-v1",
+  "tokenizer_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "quantization": "none; LoRA adapter",
+  "python": ">=3.11,<3.15",
+  "pytorch": ">=2.15,<3",
+  "transformers": ">=4.50,<5",
+  "supported_devices": ["mps", "cpu"],
+  "default_device": "mps"
+}

@@ -86,6 +86,7 @@ The smoke test uses a temporary database/profile and verifies import, correction
 - [Repository guide](REPOSITORY_GUIDE.md)
 - [Benchmark notes](benchmarks.md)
 - [Model and release evidence](model/)
+- [Dev 3 SLM-first implementation todo](docs/slm_first_todo.md)
 
 ## Product definition by gate
 

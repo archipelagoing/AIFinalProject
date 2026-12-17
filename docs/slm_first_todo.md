@@ -1,0 +1,132 @@
+# Dev 3 — SLM-First Product Implementation Todo
+
+This is the implementation plan for making Compass require the fine-tuned local
+small language model as its conversational core. Deterministic tools remain the
+only authority for financial arithmetic and evidence.
+
+## 1. Define the model runtime contract
+
+- [x] Add a versioned runtime manifest at `model/slm_runtime_manifest.json`.
+  Include the base-model revision, adapter path/revision, tokenizer revision,
+  quantization, Python version, PyTorch/Transformers versions, and supported
+  devices.
+- [x] Add `compass/slm_runtime.py` with explicit `load()`, `status()`, and
+  `generate()` functions.
+- [x] Make `load()` fail with a typed, user-readable error when the base model,
+  adapter, tokenizer, or required local runtime is missing.
+- [x] Add a startup health check that reports model revision, adapter revision,
+  device (`mps`, `cpu`, or unavailable), and quantization.
+- [x] Add `tests/python/test_slm_runtime.py` for valid configuration, missing
+  model, missing adapter, invalid manifest, and unavailable-device states.
+
+### Evidence
+
+- Runtime implementation: `compass/slm_runtime.py`
+- Pinned contract: `model/slm_runtime_manifest.json`
+- Startup health panel: `app.py`
+- Verification: `./.venv-arm64/bin/python -m pytest -q tests/python/test_slm_runtime.py` — 6 passed
+
+## 2. Make the SLM the normal conversational path
+
+- [ ] Replace the current optional narration path in `app.py` and
+  `compass/ollama.py` with a single local-SLM conversation service.
+- [ ] Route every chat message through the fine-tuned SLM before selecting a
+  tool or producing a response.
+- [ ] Route Wrapped narration, What If? explanations, clarification questions,
+  and follow-up suggestions through the same SLM service.
+- [ ] Remove UI wording that presents the local model as an optional add-on.
+- [ ] Display a persistent model-status indicator showing that local SLM mode
+  is active.
+- [ ] Add an explicit degraded state when the SLM cannot load. Do not silently
+  present fallback copy as model-generated.
+
+## 3. Implement constrained model orchestration
+
+- [ ] Add a versioned system prompt under `model/prompts/` that defines the
+  SLM as Compass’s conversational orchestrator.
+- [ ] Restrict model tool selection to the approved contracts in `contracts/`.
+- [ ] Validate every model tool name and argument before execution.
+- [ ] Reject malformed, unknown, or unsafe tool calls with a safe retry or
+  abstention response.
+- [ ] Pass structured tool results back to the SLM for response generation.
+- [ ] Prevent raw database access, arbitrary filesystem access, network access,
+  and unapproved tools from the model runtime.
+- [ ] Record the model decision, tool call, result status, evidence IDs, and
+  final validation status for each conversational turn.
+
+## 4. Preserve financial grounding
+
+- [ ] Ensure the SLM cannot authoritatively calculate amounts, totals, dates,
+  rankings, or balances.
+- [ ] Add a response validator that compares every numeric claim with the
+  deterministic tool result before display.
+- [ ] Require evidence IDs for factual responses when supporting rows exist.
+- [ ] Reject responses containing unsupported numeric claims.
+- [ ] Return explicit abstention copy for empty, partial, stale, unavailable,
+  or conflicting data.
+- [ ] Confirm that What If? outputs are generated from deterministic scenario
+  results, not model arithmetic.
+- [ ] Add regression coverage in `tests/python/` for hallucinated amounts,
+  unsupported surplus conclusions, missing evidence, and partial coverage.
+
+## 5. Make Wrapped SLM-driven
+
+- [ ] Pass each Wrapped card to the SLM as structured insight metadata rather
+  than raw transaction rows.
+- [ ] Generate narration for all seven cards through the fine-tuned SLM.
+- [ ] Preserve deterministic card values and source-row links independently of
+  generated narration.
+- [ ] Show a clear “local SLM narration” status on the Wrapped experience.
+- [ ] Reject or replace narration that changes a card fact, amount, ranking,
+  date, or evidence reference.
+- [ ] Add tests proving the same tool result produces identical facts across
+  Gentle, Direct, and Roast tones.
+
+## 6. Make model failure explicit and recoverable
+
+- [ ] Add user-visible states for model loading, model unavailable, generation
+  timeout, invalid output, tool failure, and context overflow.
+- [ ] Add a retry action that does not duplicate database writes or tool effects.
+- [ ] Ensure the app never claims that a response was model-generated when a
+  deterministic fallback was used.
+- [ ] Test offline operation with network access disabled.
+- [ ] Test a clean checkout with no cached model and document the expected
+  setup error.
+- [ ] Test a clean checkout with the pinned model and adapter available.
+
+## 7. Prove the tuned model is actually used
+
+- [ ] Add a model identity field to every conversation/evaluation artifact.
+- [ ] Add an end-to-end test that fails if the base model, canned copy, or
+  fallback path answers while SLM-first mode is required.
+- [ ] Run the locked base-versus-tuned comparison through the complete flow:
+  user request → SLM decision → tool call → tool result → SLM response →
+  claim validator.
+- [ ] Compare tuned and base results for routing, tool validity, abstention,
+  grounding, tone, and follow-up suggestions.
+- [ ] Record ARM/MPS latency, memory use, and failure rates.
+- [ ] Define and meet release thresholds in `model/slm_first_evaluation.json`.
+
+## 8. Complete the release journey
+
+- [ ] Verify import → SLM chat → evidence/X-Ray → Wrapped → SLM follow-up →
+  What If? → deletion in the local ARM environment.
+- [ ] Capture a transcript showing model identity, tool calls, evidence IDs,
+  and validated responses.
+- [ ] Add the exact SLM setup command to `docs/RELEASE_NOTES.md`.
+- [ ] Document the supported ARM/MPS hardware, model snapshot, adapter,
+  tokenizer, quantization, and runtime versions.
+- [ ] Update `README.md` so it states that the local SLM is required for normal
+  conversational mode.
+- [ ] Attach the implementation commit, test output, evaluation JSON, and
+  final interaction recording.
+
+## Definition of done
+
+- [ ] A clean ARM checkout loads the pinned fine-tuned local SLM.
+- [ ] A user cannot complete normal chat, Wrapped narration, or What If?
+  explanation without the local SLM being loaded.
+- [ ] The SLM owns conversation, routing, clarification, narration, and tone.
+- [ ] Deterministic tools own all financial facts and evidence.
+- [ ] Invalid or unsupported model output is rejected before display.
+- [ ] The complete local journey passes with recorded evidence.

@@ -13,7 +13,7 @@ if sys.version_info < (3, 11):
 
 import streamlit as st
 
-from compass import analytics, classification, db, importer, ollama, pig, questions, scenarios
+from compass import analytics, classification, db, importer, ollama, pig, questions, scenarios, slm_runtime
 from compass.contracts import Transaction, TransactionType, format_money, parse_amount_cents
 from compass.charts import guess_actual_chart
 from compass.mapping import ColumnMapping, SUPPORTED_MAPPINGS
@@ -770,7 +770,17 @@ def main() -> None:
     st.title("Compass Alpha 0.1")
     st.caption("Private, local-first financial assistant · Phase 5 release candidate")
     st.warning("All bundled demo statements are fictional. This experimental app is not financial advice.")
-    st.caption("CSV files are processed locally and stored in SQLite. No cloud model or API key is required. Use fictional data while evaluating this experimental app.")
+    st.caption("CSV files are processed locally and stored in SQLite. The conversational runtime is local-only. Use fictional data while evaluating this experimental app.")
+    try:
+        runtime = slm_runtime.status()
+        if runtime.available:
+            st.success(f"Local SLM ready · {runtime.adapter_revision} · {runtime.device} · {runtime.quantization}")
+        else:
+            st.error(f"Local SLM unavailable · {runtime.message}")
+        with st.expander("Local SLM runtime details"):
+            st.json(runtime.as_dict())
+    except slm_runtime.SLMRuntimeError as error:
+        st.error(f"Local SLM configuration error · {error}")
     database_path = Path(os.environ.get("COMPASS_DB_PATH", str(ROOT / ".local" / "compass.db")))
     # Native radio navigation is keyboard operable and adapts to narrow screens.
     page = st.radio("Workspace", ["Home", "Import", "Transactions", "Wrapped", "Confessional"], horizontal=True,

@@ -8,6 +8,8 @@ Supported local verification target:
 - Operating system: macOS 26.6.
 - Python: 3.12.2 in `.venv-arm64`.
 - Accelerator: PyTorch MPS and MLX GPU. MPS and MLX were both verified from a normal local Terminal session.
+- SLM setup: `source .venv-arm64/bin/activate && python -m pip install -r requirements.txt`; verify the pinned base snapshot and adapter are available, then run `streamlit run app.py`.
+- Normal conversational mode requires the local Qwen3-1.7B + Compass LoRA adapter. Ollama is an alternate developer mode only: `COMPASS_ENABLE_OLLAMA=1 streamlit run app.py`.
 - Model: `Qwen/Qwen3-1.7B`.
 - Base model revision: `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e`.
 - Tokenizer revision: `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e`.

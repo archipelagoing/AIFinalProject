@@ -156,13 +156,21 @@ generation run was interrupted.
   What If? → deletion in the local ARM environment.
 - [ ] Capture a transcript showing model identity, tool calls, evidence IDs,
   and validated responses.
-- [ ] Add the exact SLM setup command to `docs/RELEASE_NOTES.md`.
-- [ ] Document the supported ARM/MPS hardware, model snapshot, adapter,
+- [x] Add the exact SLM setup command to `docs/RELEASE_NOTES.md`.
+- [x] Document the supported ARM/MPS hardware, model snapshot, adapter,
   tokenizer, quantization, and runtime versions.
-- [ ] Update `README.md` so it states that the local SLM is required for normal
+- [x] Update `README.md` so it states that the local SLM is required for normal
   conversational mode.
 - [ ] Attach the implementation commit, test output, evaluation JSON, and
   final interaction recording.
+
+### Evidence status
+
+- Implementation commits: Git history on `gate-5-6`
+- Test output: current Python and frontend test artifacts
+- Evaluation JSON: `model/slm_first_evaluation.json`
+- Final interaction recording: still open; the ARM/MPS full-model journey has
+  not completed successfully yet.
 
 ## 10. Product presentation and screenshots
 

@@ -22,6 +22,38 @@ EXAMPLES = (
 )
 
 
+def grounded_follow_up_suggestions(transactions, selected_month: str) -> tuple[tuple[str, "Request"], ...]:
+    """Return only executable questions supported by classified source rows."""
+    try:
+        summary = summarize_month(tuple(transactions), selected_month)
+    except (TypeError, ValueError, KeyError, IndexError, AttributeError):
+        return ()
+    if not summary.rows:
+        return ()
+    candidates: list[tuple[str, Request]] = []
+    if summary.income_rows:
+        candidates.append(("Review my classified income", Request("get_income", selected_month)))
+    if summary.expense_rows:
+        candidates.append(("Review my classified expenses", Request("get_expenses", selected_month)))
+    if summary.income_rows and summary.expense_rows:
+        candidates.append(("Review classified income minus expenses", Request("get_surplus", selected_month)))
+    categories = sorted({row.effective_category for row in summary.expense_rows
+                         if row.effective_type in {Kind.EXPENSE, Kind.REFUND}
+                         and row.effective_category})
+    if categories:
+        candidates.append((f"Explore {categories[0]} spending",
+                           Request("get_category_spending", selected_month, categories[0])))
+    validated = []
+    for label, request in candidates:
+        try:
+            answer = execute(tuple(transactions), request)
+        except (TypeError, ValueError, KeyError, IndexError, AttributeError):
+            continue
+        if answer.included_rows:
+            validated.append((label, request))
+    return tuple(validated)
+
+
 @dataclass(frozen=True, slots=True)
 class Request:
     tool: str

@@ -4,7 +4,7 @@
 
 **526 of 528 checks match.** Known and still open: 2. Unexpected: 0.
 
-- Audited code: commit `9ae0b620558d6ca090d8f9ede648c500a9862094` with uncommitted changes. Run this again after committing.
+- Audited code: commit `e8e45306026ef3a4a6e26fda90c02e1a5390bf09` with uncommitted changes. Run this again after committing.
 - Screens: the Streamlit app (`app.py`), the public demo (`docs/index.html`) and the dashboard (`docs/benchmark.html`).
 - Flow: load demo, Wrapped, evidence, correct a transaction, Wrapped again, What If?. Steps 2 to 6 use June 2026, the only demo month with an unresolved row to correct.
 - The correction: ATM CASH WITHDRAWAL, June 27, $80.00, from unknown to expense / Cash.

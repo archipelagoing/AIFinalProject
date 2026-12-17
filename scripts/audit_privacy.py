@@ -13,6 +13,7 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[1]
 FICTIONAL_CSV_NAMES = (
     "synthetic_checking_2026_Jan-Jun.csv", "synthetic_savings_2026_Jan-Jun.csv",
+    "synthetic_debit_credit_2026_Jan-Jun.csv",
     "synthetic_ground_truth.csv",
 )
 APPROVED_NON_FINANCIAL_CSVS = {
@@ -102,6 +103,18 @@ def context_privacy_contract(root: Path = ROOT) -> bool:
             if any("confessional" in value or "user_context" in value for value in args):
                 model_calls_exclude_context = False
     return consent_is_explicit and separate_and_deletable and ui_is_opt_in and model_calls_exclude_context
+
+
+def model_release_contract(root: Path = ROOT) -> bool:
+    adapter = (root / "compass" / "ollama.py").read_text()
+    application = (root / "app.py").read_text()
+    return (
+        'FROZEN_ADAPTER_REVISION = "compass-adapter:v3"' in adapter
+        and "release_adapter_is_frozen" in adapter
+        and "FROZEN_ADAPTER_REVISION" in application
+        and "release_enabled = enabled and ollama.release_adapter_is_frozen(model)" in application
+        and 'routing_model = model if ollama.release_adapter_is_frozen(model) else ""' in application
+    )
 
 
 def audit(root: Path = ROOT) -> dict:

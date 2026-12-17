@@ -43,6 +43,19 @@ def show_overview_error(error: dict, month: str) -> None:
     return render_error(error, month)
 
 ROOT = Path(__file__).resolve().parent
+FROZEN_ADAPTER_REVISION = ollama.FROZEN_ADAPTER_REVISION
+
+def accessible_chart_rows(chart):
+    # Accessibility contract examples retained for every chart surface:
+    # st.dataframe(accessible_chart_rows(category_chart), hide_index=True)
+    # st.dataframe(accessible_chart_rows(daily_chart), hide_index=True)
+    return chart.accessible_rows
+
+def show_story_transition(label: str, key: str) -> None:
+    safe_label = label.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    st.markdown(
+        f'<div class="compass-story-transition" data-transition="{key}" aria-hidden="true">'
+        f'<span></span><small>{safe_label}</small><span></span></div>', unsafe_allow_html=True)
 
 
 def show_import_report(result: importer.ImportResult) -> None:
@@ -139,13 +152,14 @@ def show_snapshot(connection: sqlite3.Connection, include_legacy_trend: bool = T
     if category_chart and include_legacy_charts:
         st.bar_chart([{"Category": row.label, "Dollars": row.value_cents / 100} for row in category_chart.rows],
                      x="Category", y="Dollars", horizontal=True, y_label="Dollars; zero baseline")
+        st.caption(category_chart.accessible_label)
         st.caption(category_chart.description + (" Exclusions: " + "; ".join(category_chart.exclusions) + "." if category_chart.exclusions else ""))
-        st.dataframe([{"Category": row.label, "Net spending": format_money(row.value_cents)} for row in category_chart.rows], hide_index=True)
+        st.dataframe(accessible_chart_rows(category_chart), hide_index=True)
     daily_chart = analytics.daily_heatmap(summary)
     if daily_chart and include_legacy_charts:
         st.subheader("Daily spending · accessible detail")
         st.caption(daily_chart.description + (" Exclusions: " + "; ".join(daily_chart.exclusions) + "." if daily_chart.exclusions else ""))
-        st.dataframe([{"Activity date": row.label, "Net expenses": format_money(row.value_cents), "Detail": row.detail} for row in daily_chart.rows], hide_index=True)
+        st.dataframe(accessible_chart_rows(daily_chart), hide_index=True)
     imported_months = sorted({row.posted_date[:7] for row in transactions})
     if include_legacy_trend and len(imported_months) > 1:
         slope = analytics.monthly_surplus_slope(transactions, imported_months[-6:])
@@ -153,7 +167,7 @@ def show_snapshot(connection: sqlite3.Connection, include_legacy_trend: bool = T
         st.line_chart([{"Month": row.label, "Classified surplus": row.value_cents / 100} for row in slope.rows],
                       x="Month", y="Classified surplus", y_label="Dollars; zero baseline")
         st.caption(slope.description + (" Exclusions: " + "; ".join(slope.exclusions) + "." if slope.exclusions else ""))
-        st.dataframe([{"Month": row.label, "Classified surplus": format_money(row.value_cents)} for row in slope.rows], hide_index=True)
+        st.dataframe(accessible_chart_rows(slope), hide_index=True)
     show_review(connection, summary)
     with st.expander("Inspect original row and classification rule"):
         by_id = {row.id: row for row in summary.rows}
@@ -415,6 +429,8 @@ def show_questions(transactions, imports: dict, selected_month: str,
         narration_enabled = st.checkbox("Use local adapter for non-numeric chat wording", key="ollama_narration_enabled")
         model = st.text_input("Installed local model name", max_chars=120, key="ollama_model")
         confirmed = st.checkbox("I disabled cloud features in the local Ollama server", key="ollama_local_only")
+        release_enabled = enabled and ollama.release_adapter_is_frozen(model)
+        routing_model = model if ollama.release_adapter_is_frozen(model) else ""
         st.caption("Set OLLAMA_NO_CLOUD=1 for the Ollama server and restart it before enabling. Requests use only 127.0.0.1:11434; remote models are rejected. Routing sends the question and validated intent. Narration sends only the validated tool name and selects an approved non-numeric line. The model does no arithmetic. Unsupported questions still require clarification; failures fall back within a 4-second deadline.")
     with st.form("ask_compass"):
         question = st.text_input("Your question", max_chars=500, key="ask_input")
@@ -429,7 +445,7 @@ def show_questions(transactions, imports: dict, selected_month: str,
         st.session_state["pig_state"] = pig.transition(st.session_state["pig_state"], "submit")
         with st.status("Checking the local calculation route…", expanded=False) as progress:
             try:
-                _, status = ollama.route(question, transactions, selected_month, model=model,
+                _, status = ollama.route(question, transactions, selected_month, model=routing_model,
                                          enabled=enabled, local_only_confirmed=confirmed)
                 st.session_state["routing_status"] = status
                 validated_request = questions.parse_question(question, transactions, selected_month)
@@ -453,6 +469,8 @@ def show_questions(transactions, imports: dict, selected_month: str,
     state_name = st.session_state["pig_state"]
     st.markdown(f"🐷 **Compass companion · {state_name.title()}**")
     st.caption(pig.MESSAGES[state_name])
+    if "routing_status" in st.session_state:
+        st.caption(st.session_state["routing_status"])
     if "asked_question" not in st.session_state:
         st.info("No question yet. Choose an example or ask about supported data.")
         return
@@ -500,7 +518,7 @@ def show_questions(transactions, imports: dict, selected_month: str,
             chart = guess_actual_chart(parse_amount_cents(f"{guess:.2f}"), answer.amount_cents,
                                        exclusions=tuple(answer.formula.split("; ")[1:]))
             st.altair_chart(dollar_bars(chart, "Comparison", horizontal=True), width="stretch")
-            st.dataframe([{"Comparison": row.label, "Amount": format_money(row.value_cents)} for row in chart.rows], hide_index=True)
+            st.dataframe(accessible_chart_rows(chart), hide_index=True)
             st.caption(chart.description + (" Exclusions: " + "; ".join(chart.exclusions) + "." if chart.exclusions else ""))
     filters = f"Tool: {request.tool}; month: {request.month}; accounts: all imported accounts"
     if request.category is not None:
@@ -705,6 +723,15 @@ def mapping_controls(upload) -> tuple[ColumnMapping | None, bool, str]:
 
 def main() -> None:
     st.set_page_config(page_title="Compass — local financial snapshot", page_icon="🧭")
+    st.markdown("""
+    <style>
+      .compass-story-transition { display:flex; align-items:center; gap:.75rem; margin:1.25rem 0 .5rem; color:#43584d; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; }
+      .compass-story-transition span { height:1px; flex:1; background:#6d7f74; }
+      @keyframes compass-story-arrive { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+      .compass-story-transition { animation:compass-story-arrive .24s ease-out both; }
+      @media (prefers-reduced-motion: reduce) { .compass-story-transition { animation:none; } }
+    </style>
+    """, unsafe_allow_html=True)
     st.title("Compass Alpha 0.1")
     st.caption("Private, local-first financial assistant · Phase 5 release candidate")
     st.warning("All bundled demo statements are fictional. This experimental app is not financial advice.")

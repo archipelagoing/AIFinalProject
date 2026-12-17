@@ -1,0 +1,40 @@
+--- TICKET 23: PRIVACY ADVERSARIAL CHECK ---
+{
+  "adversarial_imports": [
+    {
+      "filename": "'../../etc/passwd'",
+      "imported_rows": 0,
+      "issues": [
+        "Save the statement as UTF-8 CSV and try again."
+      ]
+    },
+    {
+      "filename": "'huge.csv'",
+      "imported_rows": 0,
+      "issues": [
+        "Choose a CSV no larger than 5 MB."
+      ]
+    },
+    {
+      "filename": "'a\\x00b.csv'",
+      "imported_rows": 0,
+      "issues": [
+        "A source filename cannot contain path separators or control characters."
+      ]
+    }
+  ],
+  "export_contains_expected_sections": true,
+  "remaining_after_delete": {
+    "imports": 0,
+    "import_settings": 0,
+    "transactions": 0,
+    "evidence": 0,
+    "messages": 0,
+    "conversations": 0,
+    "insights": 0,
+    "import_coverage": 0
+  },
+  "log_leaks_found": []
+}
+
+--- ACCEPTANCE PASSED: Adversarial attempts blocked and no sensitive log leakage ---

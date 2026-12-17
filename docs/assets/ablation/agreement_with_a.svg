@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 664 316" width="664" height="316" role="img" aria-label="Agreement with A (1 = same cards). A: full rules: average 1.00, worst 1.00; B: no duplicate removal: average 0.44, worst 0.33; C: no evidence minimum: average 0.92, worst 0.40; D: size of change only: average 1.00, worst 1.00" font-family="system-ui, Segoe UI, Arial, sans-serif">
+<rect width="664" height="316" fill="#ffffff"/>
+<text x="24" y="30" font-size="16" font-weight="600" fill="#191919">Agreement with A (1 = same cards)</text>
+<rect x="24" y="44" width="10" height="10" rx="2" fill="#257de0"/><text x="40" y="53" font-size="12" fill="#666666">Average month</text>
+<rect x="154" y="44" width="10" height="10" rx="2" fill="#f47230"/><text x="170" y="53" font-size="12" fill="#666666">Worst month</text>
+<line x1="48" x2="640" y1="274" y2="274" stroke="#c2c2c2"/><text x="40" y="278" font-size="12" fill="#666666" text-anchor="end">0</text>
+<line x1="48" x2="640" y1="84" y2="84" stroke="#ececec"/><text x="40" y="88" font-size="12" fill="#666666" text-anchor="end">1</text>
+<path d="M97 274v-186q0 -4 4 -4h16q4 0 4 4v186z" fill="#257de0"/>
+<text x="105" y="78" font-size="11" fill="#191919" text-anchor="middle">1.00</text>
+<path d="M123 274v-186q0 -4 4 -4h16q4 0 4 4v186z" fill="#f47230"/>
+<text x="139" y="78" font-size="11" fill="#191919" text-anchor="middle">1.00</text>
+<text x="122" y="294" font-size="12" fill="#666666" text-anchor="middle">A: full rules</text>
+<path d="M245 274v-80q0 -4 4 -4h16q4 0 4 4v80z" fill="#257de0"/>
+<text x="253" y="184" font-size="11" fill="#191919" text-anchor="middle">0.44</text>
+<path d="M271 274v-59q0 -4 4 -4h16q4 0 4 4v59z" fill="#f47230"/>
+<text x="287" y="205" font-size="11" fill="#191919" text-anchor="middle">0.33</text>
+<text x="270" y="294" font-size="12" fill="#666666" text-anchor="middle">B: no duplicate removal</text>
+<path d="M393 274v-171q0 -4 4 -4h16q4 0 4 4v171z" fill="#257de0"/>
+<text x="401" y="93" font-size="11" fill="#191919" text-anchor="middle">0.92</text>
+<path d="M419 274v-72q0 -4 4 -4h16q4 0 4 4v72z" fill="#f47230"/>
+<text x="435" y="192" font-size="11" fill="#191919" text-anchor="middle">0.40</text>
+<text x="418" y="294" font-size="12" fill="#666666" text-anchor="middle">C: no evidence minimum</text>
+<path d="M541 274v-186q0 -4 4 -4h16q4 0 4 4v186z" fill="#257de0"/>
+<text x="549" y="78" font-size="11" fill="#191919" text-anchor="middle">1.00</text>
+<path d="M567 274v-186q0 -4 4 -4h16q4 0 4 4v186z" fill="#f47230"/>
+<text x="583" y="78" font-size="11" fill="#191919" text-anchor="middle">1.00</text>
+<text x="566" y="294" font-size="12" fill="#666666" text-anchor="middle">D: size of change only</text>
+</svg>

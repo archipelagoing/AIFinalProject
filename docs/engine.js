@@ -52,15 +52,16 @@ export function parseCSV(text) {
 export function classify(description, amount) {
   const d = description.toUpperCase();
   const label = (type, category, rule) => ({ predicted_type: type, predicted_category: category, rule });
-  if (/SAVINGS TRANSFER/.test(d)) return label('transfer', 'Transfer', 'Savings transfer description; excluded from spending and income.');
+  if (/SAVINGS TRANSFER|\bTRANSFER (TO|FROM) SAVINGS\b/.test(d)) return label('transfer', 'Transfer', 'Savings transfer description; excluded from spending and income.');
   if (/VENMO FRIEND DINNER (SPLIT|REIMBURSEMENT)/.test(d)) return label('transfer', 'Transfer', 'Peer dinner transfer; not wages. Confirm its treatment during review.');
   if (amount > 0 && /PAYROLL|FREELANCE/.test(d)) return label('income', 'Income', 'Positive payroll or freelance payment.');
   if (amount > 0 && /SHOPRITE RETURN/.test(d)) return label('refund', 'Groceries', 'Grocery return reduces grocery expenses.');
+  if (amount > 0 && /\bAMAZON (REFUND|RETURN)\b/.test(d)) return label('refund', 'Shopping', 'Amazon refund reduces shopping expenses.');
   const rules = [
-    [/APARTMENTS RENT/, 'Housing'], [/ALDI|SHOPRITE|TRADER JOES/, 'Groceries'],
+    [/APARTMENTS RENT/, 'Housing'], [/ALDI|SHOPRITE|TRADER JOES|\bWHOLE FOODS\b/, 'Groceries'],
     [/THAI BASIL|SUSHI MARKET|CHIPOTLE|STARBUCKS/, 'Restaurants'],
     [/UTILITIES/, 'Utilities'], [/VERIZON/, 'Phone'], [/COMCAST/, 'Internet'],
-    [/GEICO/, 'Insurance'], [/WAWA FUEL|SHELL GAS/, 'Transportation'],
+    [/GEICO/, 'Insurance'], [/WAWA FUEL|SHELL GAS|\bUBER\b(?! EATS\b)/, 'Transportation'],
     [/NETFLIX|SPOTIFY/, 'Subscriptions'], [/PLANET FITNESS/, 'Fitness'],
     [/CVS PHARMACY/, 'Health'], [/AMAZON/, 'Shopping'], [/CAR REPAIR/, 'Auto maintenance'],
     [/STUDENT LOAN/, 'Debt payment']

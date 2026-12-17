@@ -112,10 +112,31 @@ def execute(transactions, request: Request) -> Answer:
     return _answer(transactions, request)
 
 
+UNSUPPORTED_TEXT = "Please ask one supported question for one month. Account filters, date ranges, comparisons, forecasts and bank balances are not supported yet."
+
+_SUPPORTED_SHAPE = re.compile(
+    r"income|earn|earned|total income|expenses|net expenses|total expenses|spend|spending"
+    r"|surplus|verified surplus|left over"
+    r"|(?:top \d{1,2}|largest|biggest)(?: expenses| expense)(?: \d{1,2})?"
+    r"|(?:spend on|spending on|spending for|category spending for) .+")
+
+
+class QuestionError(ValueError):
+    """The question can't be answered as asked; the message is safe to show (ticket 17)."""
+
+
+class MissingMonthError(QuestionError):
+    """A supported question about a month with no imported rows."""
+
+    def __init__(self, month: str):
+        super().__init__("That month has no imported activity. Select an imported month.")
+        self.month = month
+
+
 def parse_question(question: str, transactions, selected_month: str) -> Request:
     """Match complete phrases, so trailing filters cannot be silently discarded."""
     if not isinstance(question, str) or not 1 <= len(question.strip()) <= 500:
-        raise ValueError("Enter a question of 1–500 characters.")
+        raise QuestionError("Enter a question of 1–500 characters.")
     rows = tuple(transactions)
     text = " ".join(question.casefold().strip().rstrip("?.!").split())
     month = selected_month
@@ -135,12 +156,15 @@ def parse_question(question: str, transactions, selected_month: str) -> Request:
             elif len(candidates) == 1:
                 month = candidates[0]
             else:
-                raise ValueError("Please specify the year as well as the month.")
+                raise QuestionError("Please specify the year as well as the month.")
             text = text[:suffix.start()]
-    if month not in {row.posted_date[:7] for row in rows}:
-        raise ValueError("That month has no imported activity. Select an imported month.")
     text = re.sub(r"^(?:please )?(?:what (?:was|were|is|are) (?:my |the )?|show (?:me )?(?:my |the )?|how much (?:did i |was )?)", "", text)
     text = re.sub(r"^my ", "", text)
+    if month not in {row.posted_date[:7] for row in rows}:
+        # Only a question Compass could answer is missing data; anything else is unsupported.
+        if _SUPPORTED_SHAPE.fullmatch(text):
+            raise MissingMonthError(month)
+        raise QuestionError(UNSUPPORTED_TEXT)
     if text in {"income", "earn", "earned", "total income"}:
         return Request("get_income", month)
     if text in {"expenses", "net expenses", "total expenses", "spend", "spending"}:
@@ -150,10 +174,10 @@ def parse_question(question: str, transactions, selected_month: str) -> Request:
     largest = re.fullmatch(r"(?:top (\d{1,2})|largest|biggest)(?: expenses| expense)(?: (\d{1,2}))?", text)
     if largest:
         if largest[1] and largest[2]:
-            raise ValueError("Specify one largest-expense count.")
+            raise QuestionError("Specify one largest-expense count.")
         limit = int(largest[1] or largest[2] or 5)
         if not 1 <= limit <= 20:
-            raise ValueError("Choose 1–20 largest expenses.")
+            raise QuestionError("Choose 1–20 largest expenses.")
         return Request("get_largest_expenses", month, limit=limit)
     category = re.fullmatch(r"(?:spend on|spending on|spending for|category spending for) (.+)", text)
     if category:
@@ -162,8 +186,8 @@ def parse_question(question: str, transactions, selected_month: str) -> Request:
                    and row.effective_category.casefold() == category[1]}
         if len(matches) == 1:
             return Request("get_category_spending", month, next(iter(matches)))
-        raise ValueError("Please use an exact category from this month's category table.")
-    raise ValueError("Please ask one supported question for one month. Account filters, date ranges, comparisons, forecasts and bank balances are not supported yet.")
+        raise QuestionError("Please use an exact category from this month's category table.")
+    raise QuestionError(UNSUPPORTED_TEXT)
 
 
 # ---------------------------------------------------------------------------

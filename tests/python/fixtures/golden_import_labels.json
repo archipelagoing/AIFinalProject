@@ -1,0 +1,20 @@
+{
+  "about": "Ticket CMP-1126-D2-04. Expected labels worked out by hand. Read by tests/python/test_bugfixes.py and tests/bugfixes.test.js, so the Python app and the browser demo cannot drift apart.",
+  "cases": [
+    {"bug": "D2-19-01", "description": "Transfer to Savings", "amount_cents": -30000, "type": "transfer", "category": "Transfer"},
+    {"bug": "D2-19-01", "description": "Transfer to Savings", "amount_cents": 30000, "type": "transfer", "category": "Transfer"},
+    {"bug": "D2-19-01", "description": "TRANSFER FROM SAVINGS", "amount_cents": 5000, "type": "transfer", "category": "Transfer"},
+    {"bug": "D2-19-01", "description": "SAVINGS TRANSFER", "amount_cents": -20000, "type": "transfer", "category": "Transfer"},
+    {"bug": "D2-19-01", "description": "Transfer to Landlord", "amount_cents": -90000, "type": "unknown", "category": "Uncategorized"},
+    {"bug": "D2-19-02", "description": "Uber", "amount_cents": -1816, "type": "expense", "category": "Transportation"},
+    {"bug": "D2-19-02", "description": "UBER EATS", "amount_cents": -2500, "type": "unknown", "category": "Uncategorized"},
+    {"bug": "D2-19-02", "description": "Uber", "amount_cents": 1816, "type": "unknown", "category": "Uncategorized"},
+    {"bug": "D2-19-03", "description": "Whole Foods", "amount_cents": -6949, "type": "expense", "category": "Groceries"},
+    {"bug": "D2-19-03", "description": "Whole Foods", "amount_cents": 6949, "type": "unknown", "category": "Uncategorized"},
+    {"bug": "D2-19-04", "description": "AMAZON REFUND", "amount_cents": 1500, "type": "refund", "category": "Shopping"},
+    {"bug": "D2-19-04", "description": "Amazon Return", "amount_cents": 1500, "type": "refund", "category": "Shopping"},
+    {"bug": "D2-19-04", "description": "Amazon", "amount_cents": 1500, "type": "unknown", "category": "Uncategorized"},
+    {"bug": "D2-19-04", "description": "Amazon", "amount_cents": -4000, "type": "expense", "category": "Shopping"},
+    {"bug": "D2-19-04", "description": "TAX REFUND", "amount_cents": 50000, "type": "unknown", "category": "Uncategorized"}
+  ]
+}

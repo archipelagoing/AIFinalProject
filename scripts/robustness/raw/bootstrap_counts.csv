@@ -1,0 +1,13 @@
+group,passed_in_resample,resamples
+overall,100,10000
+monthly_totals,15,10000
+merchant_totals,10,10000
+category_totals,10,10000
+refunds,10,10000
+transfers,10,10000
+unknown_rows,8,10000
+rounding,10,10000
+boundaries,7,10000
+missing_partial,10,10000
+corrections,5,10000
+what_if_guess,5,10000

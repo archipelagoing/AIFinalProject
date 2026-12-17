@@ -18,10 +18,9 @@ This branch contains the Gate 2 vertical slice. The current live application is 
 
 ## Run Compass (Gate 2)
 
-Requires Python 3.11+. On Apple Silicon, use the ARM64 environment:
+Requires Python 3.11+. From the repository root, activate the ARM64 environment:
 
 ```sh
-cd /Users/archi/AIFinalProject
 source .venv-arm64/bin/activate
 streamlit run app.py
 ```
@@ -37,7 +36,26 @@ python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Use `.venv-arm64` exclusively for this Apple Silicon project; do not create or activate an x86 environment.
+On Apple Silicon, use `.venv-arm64` exclusively; do not create or activate an x86 environment there.
+
+The project standard is an ARM64 environment in `.venv-arm64`, on ARM64 macOS or ARM64 Linux. Confirm it before installing:
+
+```sh
+python -c "import platform; print(platform.machine())"   # must print arm64 (macOS) or aarch64 (Linux)
+```
+
+On Windows on ARM, create `.venv-arm64` inside WSL2 (Linux) with the commands above. A native Windows ARM64 environment cannot install the requirements: `pyarrow`, which Streamlit needs, had no `win-arm64` wheel when checked on 2026-12-16.
+
+An Intel/AMD (x64) PC cannot run an ARM64 environment. Use `.venv` there instead (PowerShell):
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+streamlit run app.py
+```
+
+Both folders are Git-ignored; never copy an environment between machines. Wherever this README says `source .venv-arm64/bin/activate`, use your platform's activation command.
 
 The app starts with an empty local SQLite workspace. Use the fictional fixture buttons or import a supported CSV. Do not use real bank data in this repository.
 
@@ -1402,10 +1420,9 @@ The Gate 4 user outcome is: **a new user can install or open Compass, complete t
 
 The current application is a **Streamlit Python application**, not the static repository website. It runs locally and uses the local SQLite database plus the optional loopback-only Ollama route.
 
-Use the arm64 environment on Apple Silicon:
+From the repository root, activate the ARM64 environment (for other machines, see [Run Compass](#run-compass-gate-2)):
 
 ```bash
-cd /Users/archi/AIFinalProject
 source .venv-arm64/bin/activate
 streamlit run app.py
 ```

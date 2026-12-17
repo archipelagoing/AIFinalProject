@@ -13,9 +13,9 @@ if sys.version_info < (3, 11):
 
 import streamlit as st
 
-from compass import analytics, classification, db, importer, ollama, pig, questions, scenarios
+from compass import analytics, classification, db, grounding, importer, ollama, pig, questions, scenarios
 from compass.contracts import Transaction, TransactionType, format_money, parse_amount_cents
-from compass.charts import guess_actual_chart
+from compass.charts import dollar_bars, guess_actual_chart
 from compass.mapping import ColumnMapping
 from OmApp.app import (
     show_awards as om_show_awards,
@@ -164,7 +164,7 @@ def show_snapshot(connection: sqlite3.Connection, include_legacy_trend: bool = T
         st.write("Predicted classification: " + selected.predicted_type.value + " / " + selected.predicted_category)
         st.write("Rule: " + classification.classify(selected.description, selected.amount_cents).explanation)
         st.caption(f"Stable local record ID: {selected.id}; account identity: {selected.account_id}.")
-    show_questions(transactions, imports, month)
+    show_questions(transactions, imports, month, connection)
     show_scenarios(transactions, imports, month)
 
 
@@ -196,7 +196,7 @@ def show_wrapped(transactions, imports: dict, month: str) -> None:
         st.metric("Classified surplus", format_money(totals.surplus_cents))
         if estimate is not None:
             chart = guess_actual_chart(estimate, totals.net_expenses_cents)
-            st.bar_chart([{"Estimate vs actual": row.label, "Dollars": row.value_cents / 100} for row in chart.rows], x="Estimate vs actual", y="Dollars", y_label="Dollars; zero baseline")
+            st.altair_chart(dollar_bars(chart, "Estimate vs actual"), width="stretch")
             st.dataframe([{"Value": row.label, "Amount": format_money(row.value_cents)} for row in chart.rows], hide_index=True)
         st.caption("Surplus describes classified imported activity, not an account balance or available cash.")
         with st.expander("Reveal source rows"):
@@ -374,7 +374,32 @@ def show_quality(summary: analytics.MonthSummary) -> None:
     st.caption(f"Unresolved value: {format_money(quality.unknown_absolute_cents)} absolute; {format_money(quality.unknown_outflow_cents)} outflows and {format_money(quality.unknown_inflow_cents)} inflows. Covered activity: {quality.covered_start} through {quality.covered_end}.")
 
 
-def show_questions(transactions, imports: dict, selected_month: str) -> None:
+def show_grounding(grounded: grounding.Grounding) -> None:
+    """Render every state except source_backed (ticket 17). All copy comes from grounding.py."""
+    if grounded.state == grounding.MISSING_COVERAGE:
+        st.info(grounded.text)
+    elif grounded.state == grounding.UNSUPPORTED_QUESTION:
+        st.warning(grounded.text + (" " + grounded.detail if grounded.detail else ""))
+        st.info("Try a supported question: " + " · ".join(grounded.examples))
+    else:
+        st.warning(" ".join((grounded.text, *grounded.facts)))
+
+
+def show_claim_sources(grounded: grounding.Grounding, answer, imports: dict) -> None:
+    """One Sources expander per distinct verified amount, listing exactly its rows."""
+    shown = set()
+    for located in grounded.claims:
+        if located.claim.kind != "money" or located.claim.value in shown:
+            continue
+        shown.add(located.claim.value)
+        rows = [row for row in answer.included_rows if row.id in set(located.evidence_ids)]
+        with st.expander(f"Sources for {located.claim.text}"):
+            st.dataframe(evidence_rows(rows, imports), hide_index=True)
+            st.caption(f"These {len(rows)} source rows add up to {format_money(grounding.rows_total_cents(answer))}.")
+
+
+def show_questions(transactions, imports: dict, selected_month: str,
+                   connection: sqlite3.Connection | None = None) -> None:
     if st.session_state.get("pig_state") not in pig.STATES:
         st.session_state["pig_state"] = "idle"
     st.divider()
@@ -441,8 +466,7 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
         answer = questions.execute(transactions, request)
     except ValueError as error:
         with st.chat_message("assistant"):
-            st.warning(str(error))
-            st.info("Try a supported question: " + " · ".join(questions.EXAMPLES))
+            show_grounding(grounding.ground_error(error))
         return
     with st.chat_message("assistant"):
         introductions = {
@@ -456,25 +480,26 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
         answer_text = st.session_state.get("assistant_answer_text") or (
             (narration or introductions[tone]) + " " + questions.answer_sentence(answer)
         )
-        verified = questions.display_text(
-            answer_text,
-            [questions.answer_tool_output(answer)],
-            turn_id=f"ask:{request.tool}:{request.month}",
-        )
-        if not verified.ok:
-            st.session_state["blocked_claim_count"] = 1 if verified.unsupported else 0
-            st.warning(verified.display_text)
+        coverage = grounding.month_coverage(connection, request.month) if connection is not None else None
+        grounded = grounding.ground_answer(answer_text, answer, coverage=coverage)
+        if grounded.state == grounding.SOURCE_BACKED:
+            st.caption(grounded.text if "assistant_answer_text" in st.session_state else
+                       grounded.text + " Exact values come from deterministic tools. " + narration_status)
+            show_claim_sources(grounded, answer, imports)
         else:
-            st.caption(verified.display_text if "assistant_answer_text" in st.session_state else
-                       verified.display_text + " Exact values come from deterministic tools. " + narration_status)
+            st.session_state["blocked_claim_count"] = 1 if grounded.blocked_count else 0
+            show_grounding(grounded)
+        if grounded.coverage_note:
+            st.caption(grounded.coverage_note)
+        if grounded.state != grounding.SOURCE_BACKED and not grounded.facts:
+            return  # no evidence rows, or they don't reconcile: show no amount at all
         st.metric("Ask Compass result", format_money(answer.amount_cents))
         if request.tool in {"get_expenses", "get_category_spending"}:
             guess = st.number_input("Your guess before reveal (dollars)", min_value=0.0, step=1.0,
                                     key=f"chart_guess_{request.month}_{request.tool}_{request.category or 'all'}")
             chart = guess_actual_chart(parse_amount_cents(f"{guess:.2f}"), answer.amount_cents,
                                        exclusions=tuple(answer.formula.split("; ")[1:]))
-            st.bar_chart([{"Comparison": row.label, "Dollars": row.value_cents / 100} for row in chart.rows],
-                         x="Comparison", y="Dollars", horizontal=True, y_label="Dollars; zero baseline")
+            st.altair_chart(dollar_bars(chart, "Comparison", horizontal=True), width="stretch")
             st.dataframe([{"Comparison": row.label, "Amount": format_money(row.value_cents)} for row in chart.rows], hide_index=True)
             st.caption(chart.description + (" Exclusions: " + "; ".join(chart.exclusions) + "." if chart.exclusions else ""))
     filters = f"Tool: {request.tool}; month: {request.month}; accounts: all imported accounts"

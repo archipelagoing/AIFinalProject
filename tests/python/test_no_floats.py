@@ -50,6 +50,7 @@ MONEY_FILES = [
     "compass/awards.py",           # ticket 12: award metrics (cents, counts) and overlap shares (Decimal)
     "compass/wrapped.py",          # ticket 13: Wrapped metrics (MoM, shares, streak, ranking, refunds, chart scale)
     "compass/claims.py",           # ticket 14: claim verifier (cents / Decimal percents, exact match only)
+    "compass/grounding.py",        # ticket 17: answer states, claim sources, row totals (cents only)
     "compass/trends.py",           # ticket 16: monthly series, MoM slope (Decimal half-up), cumulative line, chart data
 ]
 # Each path is checked by test_no_floats_in_money_code below (one test per file).

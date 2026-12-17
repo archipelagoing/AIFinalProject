@@ -1,0 +1,1841 @@
+{
+  "ticket": "CMP-1126-D2-01 Finance 100-case benchmark",
+  "data": "Fictional statements only. Deterministic tools only; no language model.",
+  "meta": {
+    "git_commit": "8a0f8d847d96b4049f5cf366c5f41fca5673a176",
+    "uncommitted_changes": false,
+    "data_sha256": "4dc73ae88a4a2c417bd46c2d039fa0008704ef9ab6ffa45c913bcc2cc67a98d1",
+    "cases_sha256": "c2210776734276b90e5881c0e5390d86a0b2a81cc820a53fa741e4322780bf15",
+    "python": "3.14.8",
+    "os": "Windows",
+    "machine": "AMD64",
+    "generated_at": "2026-12-17T04:36:04+00:00"
+  },
+  "setup_notes": [
+    "Import coverage is added by the benchmark; CSV import does not record it yet.",
+    "Merchant aliases for ShopRite and Amazon are added to the extra data set."
+  ],
+  "summary": {
+    "total": 100,
+    "passed": 100,
+    "failed": 0,
+    "failed_import_rule": 0,
+    "failed_unexplained": 0
+  },
+  "by_category": {
+    "monthly_totals": {
+      "passed": 15,
+      "total": 15
+    },
+    "merchant_totals": {
+      "passed": 10,
+      "total": 10
+    },
+    "category_totals": {
+      "passed": 10,
+      "total": 10
+    },
+    "refunds": {
+      "passed": 10,
+      "total": 10
+    },
+    "transfers": {
+      "passed": 10,
+      "total": 10
+    },
+    "unknown_rows": {
+      "passed": 8,
+      "total": 8
+    },
+    "rounding": {
+      "passed": 10,
+      "total": 10
+    },
+    "boundaries": {
+      "passed": 7,
+      "total": 7
+    },
+    "missing_partial": {
+      "passed": 10,
+      "total": 10
+    },
+    "corrections": {
+      "passed": 5,
+      "total": 5
+    },
+    "what_if_guess": {
+      "passed": 5,
+      "total": 5
+    }
+  },
+  "cases": [
+    {
+      "id": "B001",
+      "category": "monthly_totals",
+      "tool": "net_cash_flow",
+      "note": "Income in 2025-01",
+      "pass": true,
+      "expected": {
+        "income_cents": 1146134,
+        "income_count": 3
+      },
+      "actual": {
+        "income_cents": 1146134,
+        "income_count": 3
+      }
+    },
+    {
+      "id": "B002",
+      "category": "monthly_totals",
+      "tool": "net_cash_flow",
+      "note": "Income in 2025-05",
+      "pass": true,
+      "expected": {
+        "income_cents": 1163388,
+        "income_count": 3
+      },
+      "actual": {
+        "income_cents": 1163388,
+        "income_count": 3
+      }
+    },
+    {
+      "id": "B003",
+      "category": "monthly_totals",
+      "tool": "net_cash_flow",
+      "note": "Income in 2025-12",
+      "pass": true,
+      "expected": {
+        "income_cents": 1146526,
+        "income_count": 3
+      },
+      "actual": {
+        "income_cents": 1146526,
+        "income_count": 3
+      }
+    },
+    {
+      "id": "B004",
+      "category": "monthly_totals",
+      "tool": "net_cash_flow",
+      "note": "Income in 2026-04",
+      "pass": true,
+      "expected": {
+        "income_cents": 1165107,
+        "income_count": 3
+      },
+      "actual": {
+        "income_cents": 1165107,
+        "income_count": 3
+      }
+    },
+    {
+      "id": "B005",
+      "category": "monthly_totals",
+      "tool": "net_cash_flow",
+      "note": "Income in 2026-10",
+      "pass": true,
+      "expected": {
+        "income_cents": 1154207,
+        "income_count": 3
+      },
+      "actual": {
+        "income_cents": 1154207,
+        "income_count": 3
+      }
+    },
+    {
+      "id": "B006",
+      "category": "monthly_totals",
+      "tool": "category_summary",
+      "note": "All spending in 2025-03",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 35291
+      },
+      "actual": {
+        "total_spending_cents": 35291
+      }
+    },
+    {
+      "id": "B007",
+      "category": "monthly_totals",
+      "tool": "category_summary",
+      "note": "All spending in 2025-06",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 60909
+      },
+      "actual": {
+        "total_spending_cents": 60909
+      }
+    },
+    {
+      "id": "B008",
+      "category": "monthly_totals",
+      "tool": "category_summary",
+      "note": "All spending in 2025-10",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 34970
+      },
+      "actual": {
+        "total_spending_cents": 34970
+      }
+    },
+    {
+      "id": "B009",
+      "category": "monthly_totals",
+      "tool": "category_summary",
+      "note": "All spending in 2026-02",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 27782
+      },
+      "actual": {
+        "total_spending_cents": 27782
+      }
+    },
+    {
+      "id": "B010",
+      "category": "monthly_totals",
+      "tool": "category_summary",
+      "note": "All spending in 2026-08",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 42436
+      },
+      "actual": {
+        "total_spending_cents": 42436
+      }
+    },
+    {
+      "id": "B011",
+      "category": "monthly_totals",
+      "tool": "net_cash_flow",
+      "note": "Net cash flow in 2025-02",
+      "pass": true,
+      "expected": {
+        "income_cents": 1160158,
+        "spending_cents": 50103,
+        "net_cents": 1110055
+      },
+      "actual": {
+        "income_cents": 1160158,
+        "spending_cents": 50103,
+        "net_cents": 1110055
+      }
+    },
+    {
+      "id": "B012",
+      "category": "monthly_totals",
+      "tool": "net_cash_flow",
+      "note": "Net cash flow in 2025-09",
+      "pass": true,
+      "expected": {
+        "income_cents": 1160872,
+        "spending_cents": 18843,
+        "net_cents": 1142029
+      },
+      "actual": {
+        "income_cents": 1160872,
+        "spending_cents": 18843,
+        "net_cents": 1142029
+      }
+    },
+    {
+      "id": "B013",
+      "category": "monthly_totals",
+      "tool": "net_cash_flow",
+      "note": "Net cash flow in 2026-01",
+      "pass": true,
+      "expected": {
+        "income_cents": 1144034,
+        "spending_cents": 41224,
+        "net_cents": 1102810
+      },
+      "actual": {
+        "income_cents": 1144034,
+        "spending_cents": 41224,
+        "net_cents": 1102810
+      }
+    },
+    {
+      "id": "B014",
+      "category": "monthly_totals",
+      "tool": "net_cash_flow",
+      "note": "Net cash flow in 2026-06",
+      "pass": true,
+      "expected": {
+        "income_cents": 1159310,
+        "spending_cents": 39872,
+        "net_cents": 1119438
+      },
+      "actual": {
+        "income_cents": 1159310,
+        "spending_cents": 39872,
+        "net_cents": 1119438
+      }
+    },
+    {
+      "id": "B015",
+      "category": "monthly_totals",
+      "tool": "net_cash_flow",
+      "note": "Net cash flow in 2026-09",
+      "pass": true,
+      "expected": {
+        "income_cents": 1159133,
+        "spending_cents": 23802,
+        "net_cents": 1135331
+      },
+      "actual": {
+        "income_cents": 1159133,
+        "spending_cents": 23802,
+        "net_cents": 1135331
+      }
+    },
+    {
+      "id": "B016",
+      "category": "merchant_totals",
+      "tool": "merchant_summary",
+      "note": "Starbucks in 2026-10: total, count, average",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 6451,
+        "expense_count": 5,
+        "average_expense_cents": 1290
+      },
+      "actual": {
+        "total_spending_cents": 6451,
+        "expense_count": 5,
+        "average_expense_cents": 1290
+      }
+    },
+    {
+      "id": "B017",
+      "category": "merchant_totals",
+      "tool": "merchant_summary",
+      "note": "Starbucks in 2025-09: total, count, average",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 4303,
+        "expense_count": 5,
+        "average_expense_cents": 861
+      },
+      "actual": {
+        "total_spending_cents": 4303,
+        "expense_count": 5,
+        "average_expense_cents": 861
+      }
+    },
+    {
+      "id": "B018",
+      "category": "merchant_totals",
+      "tool": "merchant_summary",
+      "note": "Starbucks in 2026-03: total, count, average",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 6004,
+        "expense_count": 5,
+        "average_expense_cents": 1201
+      },
+      "actual": {
+        "total_spending_cents": 6004,
+        "expense_count": 5,
+        "average_expense_cents": 1201
+      }
+    },
+    {
+      "id": "B019",
+      "category": "merchant_totals",
+      "tool": "merchant_summary",
+      "note": "Amazon in 2025-06: total, count, average",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 23720,
+        "expense_count": 5,
+        "average_expense_cents": 4744
+      },
+      "actual": {
+        "total_spending_cents": 23720,
+        "expense_count": 5,
+        "average_expense_cents": 4744
+      }
+    },
+    {
+      "id": "B020",
+      "category": "merchant_totals",
+      "tool": "merchant_summary",
+      "note": "Amazon in 2026-01: total, count, average",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 16187,
+        "expense_count": 3,
+        "average_expense_cents": 5396
+      },
+      "actual": {
+        "total_spending_cents": 16187,
+        "expense_count": 3,
+        "average_expense_cents": 5396
+      }
+    },
+    {
+      "id": "B021",
+      "category": "merchant_totals",
+      "tool": "merchant_summary",
+      "note": "Amazon in 2026-04: total, count, average",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 10864,
+        "expense_count": 3,
+        "average_expense_cents": 3621
+      },
+      "actual": {
+        "total_spending_cents": 10864,
+        "expense_count": 3,
+        "average_expense_cents": 3621
+      }
+    },
+    {
+      "id": "B022",
+      "category": "merchant_totals",
+      "tool": "merchant_summary",
+      "note": "Uber in 2026-07: total, count, average",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 5447,
+        "expense_count": 3,
+        "average_expense_cents": 1816
+      },
+      "actual": {
+        "total_spending_cents": 5447,
+        "expense_count": 3,
+        "average_expense_cents": 1816
+      }
+    },
+    {
+      "id": "B023",
+      "category": "merchant_totals",
+      "tool": "merchant_summary",
+      "note": "Whole Foods in 2025-08: total, count, average",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 34743,
+        "expense_count": 5,
+        "average_expense_cents": 6949
+      },
+      "actual": {
+        "total_spending_cents": 34743,
+        "expense_count": 5,
+        "average_expense_cents": 6949
+      }
+    },
+    {
+      "id": "B024",
+      "category": "merchant_totals",
+      "tool": "merchant_summary",
+      "note": "Starbucks over 2025 (a question may cover at most 366 days)",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 34085,
+        "expense_count": 31,
+        "average_expense_cents": 1100
+      },
+      "actual": {
+        "total_spending_cents": 34085,
+        "expense_count": 31,
+        "average_expense_cents": 1100
+      }
+    },
+    {
+      "id": "B025",
+      "category": "merchant_totals",
+      "tool": "merchant_summary",
+      "note": "Uber over 2025 (a question may cover at most 366 days)",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 61564,
+        "expense_count": 27,
+        "average_expense_cents": 2280
+      },
+      "actual": {
+        "total_spending_cents": 61564,
+        "expense_count": 27,
+        "average_expense_cents": 2280
+      }
+    },
+    {
+      "id": "B026",
+      "category": "category_totals",
+      "tool": "category_summary",
+      "note": "Restaurants in 2025-07",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 4386,
+        "expense_count": 4
+      },
+      "actual": {
+        "total_spending_cents": 4386,
+        "expense_count": 4
+      }
+    },
+    {
+      "id": "B027",
+      "category": "category_totals",
+      "tool": "category_summary",
+      "note": "Restaurants in 2026-05",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 2659,
+        "expense_count": 3
+      },
+      "actual": {
+        "total_spending_cents": 2659,
+        "expense_count": 3
+      }
+    },
+    {
+      "id": "B028",
+      "category": "category_totals",
+      "tool": "category_summary",
+      "note": "Shopping in 2025-03",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 16075,
+        "expense_count": 3
+      },
+      "actual": {
+        "total_spending_cents": 16075,
+        "expense_count": 3
+      }
+    },
+    {
+      "id": "B029",
+      "category": "category_totals",
+      "tool": "category_summary",
+      "note": "Shopping in 2026-06",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 11704,
+        "expense_count": 3
+      },
+      "actual": {
+        "total_spending_cents": 11704,
+        "expense_count": 3
+      }
+    },
+    {
+      "id": "B030",
+      "category": "category_totals",
+      "tool": "category_summary",
+      "note": "Transportation in 2025-12",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 9731,
+        "expense_count": 5
+      },
+      "actual": {
+        "total_spending_cents": 9731,
+        "expense_count": 5
+      }
+    },
+    {
+      "id": "B031",
+      "category": "category_totals",
+      "tool": "category_summary",
+      "note": "Groceries in 2026-08",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 32818,
+        "expense_count": 3
+      },
+      "actual": {
+        "total_spending_cents": 32818,
+        "expense_count": 3
+      }
+    },
+    {
+      "id": "B032",
+      "category": "category_totals",
+      "tool": "category_summary",
+      "note": "Restaurants in 2025",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 34085
+      },
+      "actual": {
+        "total_spending_cents": 34085
+      }
+    },
+    {
+      "id": "B033",
+      "category": "category_totals",
+      "tool": "category_summary",
+      "note": "Shopping in 2025",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 116343
+      },
+      "actual": {
+        "total_spending_cents": 116343
+      }
+    },
+    {
+      "id": "B034",
+      "category": "category_totals",
+      "tool": "category_summary",
+      "note": "Biggest category in 2025-07",
+      "pass": true,
+      "expected": {
+        "top_line": [
+          "Shopping",
+          11907
+        ]
+      },
+      "actual": {
+        "top_line": [
+          "Shopping",
+          11907
+        ]
+      }
+    },
+    {
+      "id": "B035",
+      "category": "category_totals",
+      "tool": "category_summary",
+      "note": "Biggest category in 2026-09",
+      "pass": true,
+      "expected": {
+        "top_line": [
+          "Groceries",
+          13284
+        ]
+      },
+      "actual": {
+        "top_line": [
+          "Groceries",
+          13284
+        ]
+      }
+    },
+    {
+      "id": "B036",
+      "category": "refunds",
+      "tool": "merchant_summary",
+      "note": "$82.45 order and $12.45 return, same month",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 7000,
+        "gross_expense_cents": 8245,
+        "refunds_cents": 1245
+      },
+      "actual": {
+        "total_spending_cents": 7000,
+        "gross_expense_cents": 8245,
+        "refunds_cents": 1245
+      }
+    },
+    {
+      "id": "B037",
+      "category": "refunds",
+      "tool": "merchant_summary",
+      "note": "A refund is not a visit and does not lower the average purchase",
+      "pass": true,
+      "expected": {
+        "average_expense_cents": 8245,
+        "expense_count": 1,
+        "refund_count": 1
+      },
+      "actual": {
+        "average_expense_cents": 8245,
+        "expense_count": 1,
+        "refund_count": 1
+      }
+    },
+    {
+      "id": "B038",
+      "category": "refunds",
+      "tool": "merchant_summary",
+      "note": "Net refund month: $30.00 back, $10.00 spent",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": -2000,
+        "gross_expense_cents": 1000,
+        "refunds_cents": 3000
+      },
+      "actual": {
+        "total_spending_cents": -2000,
+        "gross_expense_cents": 1000,
+        "refunds_cents": 3000
+      }
+    },
+    {
+      "id": "B039",
+      "category": "refunds",
+      "tool": "category_summary",
+      "note": "Only a refund, no purchase: average is None, not 0",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": -2500,
+        "gross_expense_cents": 0,
+        "refunds_cents": 2500,
+        "average_expense_cents": null
+      },
+      "actual": {
+        "total_spending_cents": -2500,
+        "gross_expense_cents": 0,
+        "refunds_cents": 2500,
+        "average_expense_cents": null
+      }
+    },
+    {
+      "id": "B040",
+      "category": "refunds",
+      "tool": "category_summary",
+      "note": "The whole month is a net refund",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": -2500
+      },
+      "actual": {
+        "total_spending_cents": -2500
+      }
+    },
+    {
+      "id": "B041",
+      "category": "refunds",
+      "tool": "net_cash_flow",
+      "note": "A refund lowers spending; it is not income",
+      "pass": true,
+      "expected": {
+        "income_cents": 200000,
+        "spending_cents": -2500,
+        "net_cents": 202500
+      },
+      "actual": {
+        "income_cents": 200000,
+        "spending_cents": -2500,
+        "net_cents": 202500
+      }
+    },
+    {
+      "id": "B042",
+      "category": "refunds",
+      "tool": "merchant_summary",
+      "note": "Purchases and later-month refunds net over the quarter",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 2500,
+        "gross_expense_cents": 9245,
+        "refunds_cents": 6745
+      },
+      "actual": {
+        "total_spending_cents": 2500,
+        "gross_expense_cents": 9245,
+        "refunds_cents": 6745
+      }
+    },
+    {
+      "id": "B043",
+      "category": "refunds",
+      "tool": "merchant_summary",
+      "note": "$40.00 Amazon order and $15.00 Amazon refund",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 2500,
+        "gross_expense_cents": 4000,
+        "refunds_cents": 1500
+      },
+      "actual": {
+        "total_spending_cents": 2500,
+        "gross_expense_cents": 4000,
+        "refunds_cents": 1500
+      }
+    },
+    {
+      "id": "B044",
+      "category": "refunds",
+      "tool": "category_summary",
+      "note": "The Amazon refund nets against Shopping",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 2500,
+        "refund_count": 1
+      },
+      "actual": {
+        "total_spending_cents": 2500,
+        "refund_count": 1
+      }
+    },
+    {
+      "id": "B045",
+      "category": "refunds",
+      "tool": "compare_periods",
+      "note": "Negative baseline: the percent divides by its absolute value",
+      "pass": true,
+      "expected": {
+        "a_total_cents": -2000,
+        "b_total_cents": 2222,
+        "delta_cents": 4222,
+        "pct_change": "211.1"
+      },
+      "actual": {
+        "a_total_cents": -2000,
+        "b_total_cents": 2222,
+        "delta_cents": 4222,
+        "pct_change": "211.1"
+      }
+    },
+    {
+      "id": "B046",
+      "category": "transfers",
+      "tool": "net_cash_flow",
+      "note": "'Transfer to Savings' rows in 2025-05 are listed as transfers",
+      "pass": true,
+      "expected": {
+        "excluded": {
+          "transfer": 5
+        }
+      },
+      "actual": {
+        "excluded": {
+          "transfer": 5
+        }
+      }
+    },
+    {
+      "id": "B047",
+      "category": "transfers",
+      "tool": "net_cash_flow",
+      "note": "'Transfer to Savings' rows in 2025-12 are listed as transfers",
+      "pass": true,
+      "expected": {
+        "excluded": {
+          "transfer": 2
+        }
+      },
+      "actual": {
+        "excluded": {
+          "transfer": 2
+        }
+      }
+    },
+    {
+      "id": "B048",
+      "category": "transfers",
+      "tool": "net_cash_flow",
+      "note": "'Transfer to Savings' rows in 2026-04 are listed as transfers",
+      "pass": true,
+      "expected": {
+        "excluded": {
+          "transfer": 5
+        }
+      },
+      "actual": {
+        "excluded": {
+          "transfer": 5
+        }
+      }
+    },
+    {
+      "id": "B049",
+      "category": "transfers",
+      "tool": "net_cash_flow",
+      "note": "'Transfer to Savings' rows in 2026-07 are listed as transfers",
+      "pass": true,
+      "expected": {
+        "excluded": {
+          "transfer": 5
+        }
+      },
+      "actual": {
+        "excluded": {
+          "transfer": 5
+        }
+      }
+    },
+    {
+      "id": "B050",
+      "category": "transfers",
+      "tool": "net_cash_flow",
+      "note": "'Transfer to Savings' rows in 2026-10 are listed as transfers",
+      "pass": true,
+      "expected": {
+        "excluded": {
+          "transfer": 3
+        }
+      },
+      "actual": {
+        "excluded": {
+          "transfer": 3
+        }
+      }
+    },
+    {
+      "id": "B051",
+      "category": "transfers",
+      "tool": "net_cash_flow",
+      "note": "The incoming half of a transfer is not income",
+      "pass": true,
+      "expected": {
+        "income_cents": 200000,
+        "excluded": {
+          "transfer": 2
+        }
+      },
+      "actual": {
+        "income_cents": 200000,
+        "excluded": {
+          "transfer": 2
+        }
+      }
+    },
+    {
+      "id": "B052",
+      "category": "transfers",
+      "tool": "category_summary",
+      "note": "An outgoing transfer is not spending",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": -2500,
+        "excluded": {
+          "income": 1,
+          "transfer": 1
+        }
+      },
+      "actual": {
+        "total_spending_cents": -2500,
+        "excluded": {
+          "income": 1,
+          "transfer": 1
+        }
+      }
+    },
+    {
+      "id": "B053",
+      "category": "transfers",
+      "tool": "net_cash_flow",
+      "note": "A day with only a transfer pair has zero cash flow",
+      "pass": true,
+      "expected": {
+        "income_cents": 0,
+        "spending_cents": 0,
+        "net_cents": 0,
+        "excluded": {
+          "transfer": 2
+        }
+      },
+      "actual": {
+        "income_cents": 0,
+        "spending_cents": 0,
+        "net_cents": 0,
+        "excluded": {
+          "transfer": 2
+        }
+      }
+    },
+    {
+      "id": "B054",
+      "category": "transfers",
+      "tool": "get_transactions",
+      "note": "Both halves are still visible and sum to zero",
+      "pass": true,
+      "expected": {
+        "count": 2,
+        "net_cents": 0,
+        "types": {
+          "transfer": 2
+        }
+      },
+      "actual": {
+        "count": 2,
+        "net_cents": 0,
+        "types": {
+          "transfer": 2
+        }
+      }
+    },
+    {
+      "id": "B055",
+      "category": "transfers",
+      "tool": "merchant_summary",
+      "note": "Asking for the transfer as a merchant gives no spending",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 0,
+        "expense_count": 0,
+        "average_expense_cents": null
+      },
+      "actual": {
+        "total_spending_cents": 0,
+        "expense_count": 0,
+        "average_expense_cents": null
+      }
+    },
+    {
+      "id": "B056",
+      "category": "unknown_rows",
+      "tool": "category_summary",
+      "note": "Zelle and a check are excluded and listed",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 1,
+        "excluded": {
+          "unknown": 2
+        }
+      },
+      "actual": {
+        "total_spending_cents": 1,
+        "excluded": {
+          "unknown": 2
+        }
+      }
+    },
+    {
+      "id": "B057",
+      "category": "unknown_rows",
+      "tool": "net_cash_flow",
+      "note": "Unknown rows stay out of cash flow",
+      "pass": true,
+      "expected": {
+        "net_cents": -1,
+        "excluded": {
+          "unknown": 2
+        }
+      },
+      "actual": {
+        "net_cents": -1,
+        "excluded": {
+          "unknown": 2
+        }
+      }
+    },
+    {
+      "id": "B058",
+      "category": "unknown_rows",
+      "tool": "net_cash_flow",
+      "note": "An unknown credit is not income",
+      "pass": true,
+      "expected": {
+        "income_cents": 210050,
+        "excluded": {
+          "unknown": 1
+        }
+      },
+      "actual": {
+        "income_cents": 210050,
+        "excluded": {
+          "unknown": 1
+        }
+      }
+    },
+    {
+      "id": "B059",
+      "category": "unknown_rows",
+      "tool": "merchant_summary",
+      "note": "One unknown row: no spending, but listed",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 0,
+        "excluded": {
+          "unknown": 1
+        }
+      },
+      "actual": {
+        "total_spending_cents": 0,
+        "excluded": {
+          "unknown": 1
+        }
+      }
+    },
+    {
+      "id": "B060",
+      "category": "unknown_rows",
+      "tool": "get_transactions",
+      "note": "Unknown rows can still be looked up",
+      "pass": true,
+      "expected": {
+        "count": 2,
+        "net_cents": -17500
+      },
+      "actual": {
+        "count": 2,
+        "net_cents": -17500
+      }
+    },
+    {
+      "id": "B061",
+      "category": "unknown_rows",
+      "tool": "category_summary",
+      "note": "A day with only an unknown row: average is None",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 0,
+        "average_expense_cents": null,
+        "excluded": {
+          "unknown": 1
+        }
+      },
+      "actual": {
+        "total_spending_cents": 0,
+        "average_expense_cents": null,
+        "excluded": {
+          "unknown": 1
+        }
+      }
+    },
+    {
+      "id": "B062",
+      "category": "unknown_rows",
+      "tool": "net_cash_flow",
+      "note": "Every exclusion from February to June",
+      "pass": true,
+      "expected": {
+        "excluded": {
+          "transfer": 1,
+          "unknown": 3
+        }
+      },
+      "actual": {
+        "excluded": {
+          "transfer": 1,
+          "unknown": 3
+        }
+      }
+    },
+    {
+      "id": "B063",
+      "category": "unknown_rows",
+      "tool": "category_summary",
+      "note": "The unknown credit is listed beside payroll",
+      "pass": true,
+      "expected": {
+        "excluded": {
+          "income": 1,
+          "unknown": 1
+        }
+      },
+      "actual": {
+        "excluded": {
+          "income": 1,
+          "unknown": 1
+        }
+      }
+    },
+    {
+      "id": "B064",
+      "category": "rounding",
+      "tool": "merchant_summary",
+      "note": "2001 / 2 = 1000.5, rounds up to 1001",
+      "pass": true,
+      "expected": {
+        "average_expense_cents": 1001
+      },
+      "actual": {
+        "average_expense_cents": 1001
+      }
+    },
+    {
+      "id": "B065",
+      "category": "rounding",
+      "tool": "merchant_summary",
+      "note": "3001 / 3 = 1000.33, rounds down",
+      "pass": true,
+      "expected": {
+        "average_expense_cents": 1000
+      },
+      "actual": {
+        "average_expense_cents": 1000
+      }
+    },
+    {
+      "id": "B066",
+      "category": "rounding",
+      "tool": "merchant_summary",
+      "note": "3002 / 3 = 1000.67, rounds up",
+      "pass": true,
+      "expected": {
+        "average_expense_cents": 1001
+      },
+      "actual": {
+        "average_expense_cents": 1001
+      }
+    },
+    {
+      "id": "B067",
+      "category": "rounding",
+      "tool": "merchant_summary",
+      "note": "4386 / 4 = 1096.5 (banker's rounding would give 1096)",
+      "pass": true,
+      "expected": {
+        "average_expense_cents": 1097
+      },
+      "actual": {
+        "average_expense_cents": 1097
+      }
+    },
+    {
+      "id": "B068",
+      "category": "rounding",
+      "tool": "merchant_summary",
+      "note": "12469 / 2 = 6234.5 (banker's rounding would give 6234)",
+      "pass": true,
+      "expected": {
+        "average_expense_cents": 6235
+      },
+      "actual": {
+        "average_expense_cents": 6235
+      }
+    },
+    {
+      "id": "B069",
+      "category": "rounding",
+      "tool": "merchant_summary",
+      "note": "2612 / 3 = 870.67, rounds up",
+      "pass": true,
+      "expected": {
+        "average_expense_cents": 871
+      },
+      "actual": {
+        "average_expense_cents": 871
+      }
+    },
+    {
+      "id": "B070",
+      "category": "rounding",
+      "tool": "compare_periods",
+      "note": "+0.05% rounds up to 0.1",
+      "pass": true,
+      "expected": {
+        "delta_cents": 1,
+        "pct_change": "0.1"
+      },
+      "actual": {
+        "delta_cents": 1,
+        "pct_change": "0.1"
+      }
+    },
+    {
+      "id": "B071",
+      "category": "rounding",
+      "tool": "compare_periods",
+      "note": "-0.05% rounds away from zero to -0.1",
+      "pass": true,
+      "expected": {
+        "delta_cents": -1,
+        "pct_change": "-0.1"
+      },
+      "actual": {
+        "delta_cents": -1,
+        "pct_change": "-0.1"
+      }
+    },
+    {
+      "id": "B072",
+      "category": "rounding",
+      "tool": "compare_periods",
+      "note": "+33.33% shows as 33.3",
+      "pass": true,
+      "expected": {
+        "delta_cents": 1000,
+        "pct_change": "33.3"
+      },
+      "actual": {
+        "delta_cents": 1000,
+        "pct_change": "33.3"
+      }
+    },
+    {
+      "id": "B073",
+      "category": "rounding",
+      "tool": "compare_periods",
+      "note": "Starbucks, September to October 2026",
+      "pass": true,
+      "expected": {
+        "delta_cents": 3336,
+        "pct_change": "107.1"
+      },
+      "actual": {
+        "delta_cents": 3336,
+        "pct_change": "107.1"
+      }
+    },
+    {
+      "id": "B074",
+      "category": "boundaries",
+      "tool": "merchant_summary",
+      "note": "April 30 counts; May 1 does not",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 3310
+      },
+      "actual": {
+        "total_spending_cents": 3310
+      }
+    },
+    {
+      "id": "B075",
+      "category": "boundaries",
+      "tool": "merchant_summary",
+      "note": "May 1 counts; April 30 does not",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 4125
+      },
+      "actual": {
+        "total_spending_cents": 4125
+      }
+    },
+    {
+      "id": "B076",
+      "category": "boundaries",
+      "tool": "merchant_summary",
+      "note": "End date April 30 leaves April 30 out",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 0
+      },
+      "actual": {
+        "total_spending_cents": 0
+      }
+    },
+    {
+      "id": "B077",
+      "category": "boundaries",
+      "tool": "merchant_summary",
+      "note": "Leap February includes the 29th",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 3333,
+        "expense_count": 2
+      },
+      "actual": {
+        "total_spending_cents": 3333,
+        "expense_count": 2
+      }
+    },
+    {
+      "id": "B078",
+      "category": "boundaries",
+      "tool": "merchant_summary",
+      "note": "December 31 counts; January 1 belongs to the next year",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 4444,
+        "expense_count": 1
+      },
+      "actual": {
+        "total_spending_cents": 4444,
+        "expense_count": 1
+      }
+    },
+    {
+      "id": "B079",
+      "category": "boundaries",
+      "tool": "category_summary",
+      "note": "Same start and end is refused",
+      "pass": true,
+      "expected": {
+        "error": "invalid_tool_arguments"
+      },
+      "actual": {
+        "error": "invalid_tool_arguments"
+      }
+    },
+    {
+      "id": "B080",
+      "category": "boundaries",
+      "tool": "net_cash_flow",
+      "note": "End before start is refused",
+      "pass": true,
+      "expected": {
+        "error": "invalid_tool_arguments"
+      },
+      "actual": {
+        "error": "invalid_tool_arguments"
+      }
+    },
+    {
+      "id": "B081",
+      "category": "missing_partial",
+      "tool": "compare_periods",
+      "note": "Nothing imported for December 2024: None, never $0",
+      "pass": true,
+      "expected": {
+        "a_status": "missing",
+        "a_total_cents": null,
+        "b_status": "full",
+        "b_total_cents": 2612,
+        "delta_cents": null,
+        "pct_change": null,
+        "warnings": [
+          "missing_period"
+        ]
+      },
+      "actual": {
+        "a_status": "missing",
+        "a_total_cents": null,
+        "b_status": "full",
+        "b_total_cents": 2612,
+        "delta_cents": null,
+        "pct_change": null,
+        "warnings": [
+          "missing_period"
+        ]
+      }
+    },
+    {
+      "id": "B082",
+      "category": "missing_partial",
+      "tool": "compare_periods",
+      "note": "Nothing imported after the last statement",
+      "pass": true,
+      "expected": {
+        "a_status": "full",
+        "a_total_cents": 6451,
+        "b_status": "missing",
+        "b_total_cents": null,
+        "delta_cents": null,
+        "pct_change": null,
+        "warnings": [
+          "missing_period"
+        ]
+      },
+      "actual": {
+        "a_status": "full",
+        "a_total_cents": 6451,
+        "b_status": "missing",
+        "b_total_cents": null,
+        "delta_cents": null,
+        "pct_change": null,
+        "warnings": [
+          "missing_period"
+        ]
+      }
+    },
+    {
+      "id": "B083",
+      "category": "missing_partial",
+      "tool": "compare_periods",
+      "note": "Both months missing",
+      "pass": true,
+      "expected": {
+        "a_status": "missing",
+        "a_total_cents": null,
+        "b_status": "missing",
+        "b_total_cents": null,
+        "delta_cents": null,
+        "pct_change": null,
+        "warnings": [
+          "missing_period"
+        ]
+      },
+      "actual": {
+        "a_status": "missing",
+        "a_total_cents": null,
+        "b_status": "missing",
+        "b_total_cents": null,
+        "delta_cents": null,
+        "pct_change": null,
+        "warnings": [
+          "missing_period"
+        ]
+      }
+    },
+    {
+      "id": "B084",
+      "category": "missing_partial",
+      "tool": "compare_periods",
+      "note": "A covered month without Amazon is a known $0, so the drop is -100.0",
+      "pass": true,
+      "expected": {
+        "a_status": "full",
+        "a_total_cents": 7347,
+        "b_status": "full",
+        "b_total_cents": 0,
+        "delta_cents": -7347,
+        "pct_change": "-100.0",
+        "warnings": []
+      },
+      "actual": {
+        "a_status": "full",
+        "a_total_cents": 7347,
+        "b_status": "full",
+        "b_total_cents": 0,
+        "delta_cents": -7347,
+        "pct_change": "-100.0",
+        "warnings": []
+      }
+    },
+    {
+      "id": "B085",
+      "category": "missing_partial",
+      "tool": "compare_periods",
+      "note": "From a known $0: no baseline, so no percent",
+      "pass": true,
+      "expected": {
+        "a_status": "full",
+        "a_total_cents": 0,
+        "b_status": "full",
+        "b_total_cents": 2367,
+        "delta_cents": 2367,
+        "pct_change": null,
+        "warnings": [
+          "no_baseline"
+        ]
+      },
+      "actual": {
+        "a_status": "full",
+        "a_total_cents": 0,
+        "b_status": "full",
+        "b_total_cents": 2367,
+        "delta_cents": 2367,
+        "pct_change": null,
+        "warnings": [
+          "no_baseline"
+        ]
+      }
+    },
+    {
+      "id": "B086",
+      "category": "missing_partial",
+      "tool": "compare_periods",
+      "note": "Gym starts in May: no baseline",
+      "pass": true,
+      "expected": {
+        "a_status": "full",
+        "a_total_cents": 0,
+        "b_status": "full",
+        "b_total_cents": 2500,
+        "delta_cents": 2500,
+        "pct_change": null,
+        "warnings": [
+          "no_baseline"
+        ]
+      },
+      "actual": {
+        "a_status": "full",
+        "a_total_cents": 0,
+        "b_status": "full",
+        "b_total_cents": 2500,
+        "delta_cents": 2500,
+        "pct_change": null,
+        "warnings": [
+          "no_baseline"
+        ]
+      }
+    },
+    {
+      "id": "B087",
+      "category": "missing_partial",
+      "tool": "compare_periods",
+      "note": "June data stops June 5: partial warning",
+      "pass": true,
+      "expected": {
+        "a_status": "full",
+        "a_total_cents": 4000,
+        "b_status": "partial",
+        "b_total_cents": 0,
+        "delta_cents": -4000,
+        "pct_change": "-100.0",
+        "warnings": [
+          "partial_period"
+        ]
+      },
+      "actual": {
+        "a_status": "full",
+        "a_total_cents": 4000,
+        "b_status": "partial",
+        "b_total_cents": 0,
+        "delta_cents": -4000,
+        "pct_change": "-100.0",
+        "warnings": [
+          "partial_period"
+        ]
+      }
+    },
+    {
+      "id": "B088",
+      "category": "missing_partial",
+      "tool": "compare_periods",
+      "note": "No coverage record, as imported today: unverified warning",
+      "pass": true,
+      "expected": {
+        "a_status": "unknown",
+        "a_total_cents": 3115,
+        "b_status": "unknown",
+        "b_total_cents": 6451,
+        "delta_cents": 3336,
+        "pct_change": "107.1",
+        "warnings": [
+          "unverified_period"
+        ]
+      },
+      "actual": {
+        "a_status": "unknown",
+        "a_total_cents": 3115,
+        "b_status": "unknown",
+        "b_total_cents": 6451,
+        "delta_cents": 3336,
+        "pct_change": "107.1",
+        "warnings": [
+          "unverified_period"
+        ]
+      }
+    },
+    {
+      "id": "B089",
+      "category": "missing_partial",
+      "tool": "category_trend",
+      "note": "Trend starts before the first statement",
+      "pass": true,
+      "expected": {
+        "months": [
+          "2024-11",
+          "2024-12",
+          "2025-01",
+          "2025-02"
+        ],
+        "statuses": [
+          "missing",
+          "missing",
+          "full",
+          "full"
+        ],
+        "totals": [
+          null,
+          null,
+          2612,
+          3471
+        ],
+        "warnings": [
+          "missing_period"
+        ]
+      },
+      "actual": {
+        "months": [
+          "2024-11",
+          "2024-12",
+          "2025-01",
+          "2025-02"
+        ],
+        "statuses": [
+          "missing",
+          "missing",
+          "full",
+          "full"
+        ],
+        "totals": [
+          null,
+          null,
+          2612,
+          3471
+        ],
+        "warnings": [
+          "missing_period"
+        ]
+      }
+    },
+    {
+      "id": "B090",
+      "category": "missing_partial",
+      "tool": "category_trend",
+      "note": "Trend ends in a partial month",
+      "pass": true,
+      "expected": {
+        "months": [
+          "2027-04",
+          "2027-05",
+          "2027-06"
+        ],
+        "statuses": [
+          "full",
+          "full",
+          "partial"
+        ],
+        "totals": [
+          0,
+          0,
+          2222
+        ],
+        "warnings": [
+          "partial_period"
+        ]
+      },
+      "actual": {
+        "months": [
+          "2027-04",
+          "2027-05",
+          "2027-06"
+        ],
+        "statuses": [
+          "full",
+          "full",
+          "partial"
+        ],
+        "totals": [
+          0,
+          0,
+          2222
+        ],
+        "warnings": [
+          "partial_period"
+        ]
+      }
+    },
+    {
+      "id": "B091",
+      "category": "corrections",
+      "tool": "category_summary",
+      "note": "One Starbucks row moved to Coffee",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 1296
+      },
+      "actual": {
+        "total_spending_cents": 1296
+      }
+    },
+    {
+      "id": "B092",
+      "category": "corrections",
+      "tool": "category_summary",
+      "note": "The same row leaves Restaurants",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 1819
+      },
+      "actual": {
+        "total_spending_cents": 1819
+      }
+    },
+    {
+      "id": "B093",
+      "category": "corrections",
+      "tool": "merchant_summary",
+      "note": "Uber rows corrected to expenses now count",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 5447,
+        "expense_count": 3
+      },
+      "actual": {
+        "total_spending_cents": 5447,
+        "expense_count": 3
+      }
+    },
+    {
+      "id": "B094",
+      "category": "corrections",
+      "tool": "merchant_summary",
+      "note": "An Amazon row retyped as a transfer stops counting",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 8939,
+        "excluded": {
+          "transfer": 1
+        }
+      },
+      "actual": {
+        "total_spending_cents": 8939,
+        "excluded": {
+          "transfer": 1
+        }
+      }
+    },
+    {
+      "id": "B095",
+      "category": "corrections",
+      "tool": "category_summary",
+      "note": "Restoring the original label restores the total",
+      "pass": true,
+      "expected": {
+        "total_spending_cents": 3115
+      },
+      "actual": {
+        "total_spending_cents": 3115
+      }
+    },
+    {
+      "id": "B096",
+      "category": "what_if_guess",
+      "tool": "what_if",
+      "note": "2 fewer Starbucks a week for 4 weeks",
+      "pass": true,
+      "expected": {
+        "status": "ok",
+        "average_cents": 1290,
+        "based_on": 5,
+        "change_cents": 10320
+      },
+      "actual": {
+        "status": "ok",
+        "average_cents": 1290,
+        "based_on": 5,
+        "change_cents": 10320
+      }
+    },
+    {
+      "id": "B097",
+      "category": "what_if_guess",
+      "tool": "what_if",
+      "note": "No Amazon in October 2025: no data, not $0",
+      "pass": true,
+      "expected": {
+        "status": "no_data"
+      },
+      "actual": {
+        "status": "no_data"
+      }
+    },
+    {
+      "id": "B098",
+      "category": "what_if_guess",
+      "tool": "guess",
+      "note": "Guess $60 for Restaurants",
+      "pass": true,
+      "expected": {
+        "status": "ok",
+        "actual_cents": 6451,
+        "abs_error_cents": 451,
+        "rel_error_pct": "7.0"
+      },
+      "actual": {
+        "status": "ok",
+        "actual_cents": 6451,
+        "abs_error_cents": 451,
+        "rel_error_pct": "7.0"
+      }
+    },
+    {
+      "id": "B099",
+      "category": "what_if_guess",
+      "tool": "guess",
+      "note": "A net-refund month is not offered",
+      "pass": true,
+      "expected": {
+        "status": "not_offered",
+        "reason": "net_refund"
+      },
+      "actual": {
+        "status": "not_offered",
+        "reason": "net_refund"
+      }
+    },
+    {
+      "id": "B100",
+      "category": "what_if_guess",
+      "tool": "guess",
+      "note": "No coverage record, as imported today: not offered",
+      "pass": true,
+      "expected": {
+        "status": "not_offered",
+        "reason": "no_coverage"
+      },
+      "actual": {
+        "status": "not_offered",
+        "reason": "no_coverage"
+      }
+    }
+  ]
+}

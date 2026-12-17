@@ -59,6 +59,7 @@ from compass.tool_contracts import DateRange
 W_DELTA = Decimal("0.5")       # weight of the absolute change in cents
 W_PCT = Decimal("0.3")         # weight of the absolute percent change
 W_EVIDENCE = Decimal("0.2")    # weight of how many transactions back the insight
+WEIGHTS = (W_DELTA, W_PCT, W_EVIDENCE)   # the production weights, in score() order
 MIN_EVIDENCE = 3               # fewer supporting transactions than this -> not shown (ambiguity 14)
 MAX_CARDS = 5                  # at most this many cards per run
 DUP_OVERLAP = Decimal("0.5")   # evidence overlap (Jaccard) at or above this -> duplicate
@@ -136,9 +137,10 @@ class InsightRun:
 
 
 def rules_used(min_evidence: int = MIN_EVIDENCE, max_cards: int = MAX_CARDS,
-               dup_overlap: Decimal = DUP_OVERLAP) -> dict:
+               dup_overlap: Decimal = DUP_OVERLAP,
+               weights: tuple[Decimal, Decimal, Decimal] = WEIGHTS) -> dict:
     """The selection rules, stored with every saved insight (README: 'the rules used')."""
-    return {"weights": {"delta": str(W_DELTA), "pct": str(W_PCT), "evidence": str(W_EVIDENCE)},
+    return {"weights": dict(zip(("delta", "pct", "evidence"), map(str, weights))),
             "min_evidence": min_evidence, "max_cards": max_cards, "dup_overlap": str(dup_overlap)}
 
 
@@ -234,17 +236,20 @@ def eligibility(cands: Sequence[Candidate], min_evidence: int = MIN_EVIDENCE
     return ok, dropped
 
 
-def score(cands: Sequence[Candidate]) -> list[tuple[Decimal, Candidate]]:
+def score(cands: Sequence[Candidate], weights: tuple[Decimal, Decimal, Decimal] = WEIGHTS
+          ) -> list[tuple[Decimal, Candidate]]:
     """0.5*|delta| + 0.3*|pct| + 0.2*evidence, each min-max normalised over `cands`, 3 decimals.
 
     Scores are relative to this run only: never compare a score across months.
+    Other weights are for the Gate 5 ablation only.
     """
     if not cands:
         return []
+    w_delta, w_pct, w_evidence = weights
     d = _norm([Decimal(abs(c.delta_cents)) for c in cands])
     p = _norm([abs(c.pct) for c in cands])
     e = _norm([Decimal(len(c.evidence_ids)) for c in cands])
-    return [((W_DELTA * di + W_PCT * pi + W_EVIDENCE * ei).quantize(SCORE_PLACES, ROUND_HALF_UP), c)
+    return [((w_delta * di + w_pct * pi + w_evidence * ei).quantize(SCORE_PLACES, ROUND_HALF_UP), c)
             for di, pi, ei, c in zip(d, p, e, cands)]
 
 
@@ -276,7 +281,8 @@ def card_text(c: Candidate) -> str:
 
 
 def rank(cands: Sequence[Candidate], min_evidence: int = MIN_EVIDENCE, max_cards: int = MAX_CARDS,
-         dup_overlap: Decimal = DUP_OVERLAP, diversity: bool = True
+         dup_overlap: Decimal = DUP_OVERLAP, diversity: bool = True,
+         weights: tuple[Decimal, Decimal, Decimal] = WEIGHTS
          ) -> tuple[list[Card], list[Dropped]]:
     """Steps 3-6. Returns (cards in display order, dropped with reasons).
 
@@ -285,7 +291,7 @@ def rank(cands: Sequence[Candidate], min_evidence: int = MIN_EVIDENCE, max_cards
     """
     ok, dropped = eligibility(cands, min_evidence)
     picked: list[tuple[Decimal, Candidate]] = []
-    for s, c in order(score(ok)):
+    for s, c in order(score(ok, weights)):
         if len(picked) >= max_cards:
             break
         if diversity and any(overlap(c.evidence_ids, q.evidence_ids) >= dup_overlap for _, q in picked):
@@ -305,7 +311,7 @@ def wrapped_insights(con: sqlite3.Connection, month: date, **rank_options) -> In
         cards, dropped = [], []
     else:
         cards, dropped = rank(cands, **rank_options)
-    opts = {k: v for k, v in rank_options.items() if k in ("min_evidence", "max_cards", "dup_overlap")}
+    opts = {k: v for k, v in rank_options.items() if k in ("min_evidence", "max_cards", "dup_overlap", "weights")}
     return InsightRun(prev, curr, statuses, warnings, tuple(cands), tuple(cards), tuple(dropped),
                       rules_used(**opts))
 

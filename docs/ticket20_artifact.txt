@@ -1,0 +1,17 @@
+--- TICKET 20: WRAPPED COVERAGE / ERROR HANDLING ---
+{
+  "november_complete": false,
+  "november_covered": [
+    "2026-10-01",
+    "2026-11-05"
+  ],
+  "october_complete": true,
+  "october_covered": [
+    "2026-10-01",
+    "2026-11-05"
+  ],
+  "merchant_raw_description": "AMZN MKTP US",
+  "merchant_normalized": "Amazon"
+}
+
+--- ACCEPTANCE PASSED: Incomplete period flagged; merchant fallback safe ---

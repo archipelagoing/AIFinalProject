@@ -15,7 +15,7 @@ import streamlit as st
 
 from compass import analytics, classification, db, grounding, importer, ollama, pig, questions, scenarios
 from compass.contracts import Transaction, TransactionType, format_money, parse_amount_cents
-from compass.charts import guess_actual_chart
+from compass.charts import dollar_bars, guess_actual_chart
 from compass.mapping import ColumnMapping
 from OmApp.app import (
     show_awards as om_show_awards,
@@ -196,7 +196,7 @@ def show_wrapped(transactions, imports: dict, month: str) -> None:
         st.metric("Classified surplus", format_money(totals.surplus_cents))
         if estimate is not None:
             chart = guess_actual_chart(estimate, totals.net_expenses_cents)
-            st.bar_chart([{"Estimate vs actual": row.label, "Dollars": row.value_cents / 100} for row in chart.rows], x="Estimate vs actual", y="Dollars", y_label="Dollars; zero baseline")
+            st.altair_chart(dollar_bars(chart, "Estimate vs actual"), width="stretch")
             st.dataframe([{"Value": row.label, "Amount": format_money(row.value_cents)} for row in chart.rows], hide_index=True)
         st.caption("Surplus describes classified imported activity, not an account balance or available cash.")
         with st.expander("Reveal source rows"):
@@ -499,8 +499,7 @@ def show_questions(transactions, imports: dict, selected_month: str,
                                     key=f"chart_guess_{request.month}_{request.tool}_{request.category or 'all'}")
             chart = guess_actual_chart(parse_amount_cents(f"{guess:.2f}"), answer.amount_cents,
                                        exclusions=tuple(answer.formula.split("; ")[1:]))
-            st.bar_chart([{"Comparison": row.label, "Dollars": row.value_cents / 100} for row in chart.rows],
-                         x="Comparison", y="Dollars", horizontal=True, y_label="Dollars; zero baseline")
+            st.altair_chart(dollar_bars(chart, "Comparison", horizontal=True), width="stretch")
             st.dataframe([{"Comparison": row.label, "Amount": format_money(row.value_cents)} for row in chart.rows], hide_index=True)
             st.caption(chart.description + (" Exclusions: " + "; ".join(chart.exclusions) + "." if chart.exclusions else ""))
     filters = f"Tool: {request.tool}; month: {request.month}; accounts: all imported accounts"

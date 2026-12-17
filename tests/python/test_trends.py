@@ -393,7 +393,7 @@ def test_trend_chart_y_axis_starts_at_zero(con):
 def test_trend_chart_missing_month_is_a_gap(con):
     spec = layers(trends.trend_chart(trends.monthly_series(con, "2026-11", 4)))
     solid = spec[0]
-    assert solid["mark"]["type"] == "line" and solid["mark"]["invalid"] is None
+    assert solid["mark"]["type"] == "line" and solid["mark"]["invalid"] == "break-paths-show-path-domains"
     august = solid["data"]["values"][0]
     assert august["month"] == "2026-08" and august["solid_cents"] is None
 

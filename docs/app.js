@@ -2,6 +2,7 @@ import { TYPES, CATEGORIES, emptyState, importCSV, summarize, months, monthName,
 import { loadState, saveState, clearState, loadWrappedStory, saveWrappedStory, loadWrappedGuess, saveWrappedGuess, WRAPPED_CARD_COUNT } from './storage.js';
 import { compareGuess, buildWrappedAward, buildDailyHeatmap, formatGuessInput } from './wrapped.js';
 import { describeToolError } from './tool-errors.js';
+import { historyColumns } from './history.js';
 import { PIG_MESSAGES, transitionPigState } from './pig.js';
 
 const $ = selector => document.querySelector(selector);
@@ -158,10 +159,14 @@ function renderSpending(summary) {
   $('#spending').innerHTML = `<div class="spend-layout"><div class="donut" role="img" aria-label="Net expenses ${money(summary.expenses)}. Category values listed alongside." style="background:conic-gradient(${positiveTotal ? stops.join(',') : '#e9eddf 0% 100%'})"><div><small>NET SPENDING</small><strong>${money(summary.expenses)}</strong></div></div><div class="spend-list">${top.map(([category, amount], i) => `<div class="spend-row"><i style="background:${colors[i]}"></i><span>${escape(category)}</span><strong>${money(amount)}</strong></div>`).join('')}</div></div>${categories.some(([, n]) => n < 0) ? '<p class="small muted">Net refund categories are listed but have no positive chart segment.</p>' : ''}`;
 }
 function renderHistory() {
-  const totals = months(state.transactions).map(month => summarize(state.transactions, month));
-  const max = Math.max(...totals.map(s => Math.abs(s.surplus)), 1);
-  $('#history').innerHTML = totals.map(s => `<div class="history-column ${s.month === selectedMonth ? 'selected' : ''}"><span class="bar-value">${money(s.surplus)}</span><button class="${s.surplus < 0 ? 'negative' : ''}" style="height:${Math.max(3, Math.abs(s.surplus) / max * 112)}px" data-month="${s.month}" aria-label="${monthName(s.month)} surplus ${money(s.surplus)}"></button><small>${monthName(s.month).slice(0, 3)} '${s.month.slice(2, 4)}</small></div>`).join('');
-  $('#history-insight').textContent = `${totals.length} imported month${totals.length === 1 ? '' : 's'} in view. Surplus describes classified activity, not the money currently in your account.`;
+  const { plotHeight, zeroTop, columns } = historyColumns(state.transactions);
+  const imported = columns.filter(column => !column.missing).length;
+  $('#history').innerHTML = columns.map(column => {
+    if (column.missing) return `<div class="history-column history-gap"><span class="bar-value">No data</span><span class="history-plot" style="height:${plotHeight}px"></span><small>${column.missing} mo.</small></div>`;
+    const { month, cents, barTop, barHeight } = column;
+    return `<div class="history-column ${month === selectedMonth ? 'selected' : ''}"><span class="bar-value">${money(cents)}</span><button class="history-plot" style="height:${plotHeight}px" data-month="${month}" aria-label="${monthName(month)} surplus ${money(cents)}"><i class="history-zero" style="top:${zeroTop}px"></i><i class="history-bar ${cents < 0 ? 'negative' : ''}" style="top:${barTop}px;height:${barHeight}px"></i></button><small>${monthName(month).slice(0, 3)} '${month.slice(2, 4)}</small></div>`;
+  }).join('');
+  $('#history-insight').textContent = `${imported} imported month${imported === 1 ? '' : 's'} in view. Surplus describes classified activity, not the money currently in your account.`;
 }
 function renderTransactions() {
   if (!selectedMonth) return;

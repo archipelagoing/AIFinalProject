@@ -265,17 +265,20 @@ def show_wrapped(transactions, imports: dict, month: str) -> None:
         st.write(f"{len(summary.rows)} imported rows in this month; {len(summary.excluded_rows)} excluded rows.")
         show_quality(summary)
         st.warning("Statement coverage is unverified. Transfers and unresolved rows remain excluded. This is not a bank-balance reconciliation or financial recommendation.")
-        st.markdown("**Compass narration**")
-        enabled = st.checkbox("Use local adapter for approved non-numeric wording", key=f"wrapped_narration_enabled_{month}")
-        model = st.text_input("Installed local model name", max_chars=120, key=f"wrapped_narration_model_{month}")
-        confirmed = st.checkbox("I disabled cloud features in the local Ollama server", key=f"wrapped_narration_local_{month}")
+        st.markdown("**Compass local-SLM narration**")
         if st.button("Get narration", key=f"wrapped_narration_button_{month}"):
-            wording, status = ollama.narrate(questions.Request("get_expenses", month), model=model,
-                                             enabled=enabled, local_only_confirmed=confirmed)
-            st.session_state[f"wrapped_narration_{month}"] = wording
-            st.session_state[f"wrapped_narration_status_{month}"] = status
+            try:
+                conversation = load_local_conversation()
+                wording = conversation.narrate(
+                    questions.Request("get_expenses", month),
+                    {"rows": len(summary.rows), "excluded_rows": len(summary.excluded_rows)}, "Clear")
+                st.session_state[f"wrapped_narration_{month}"] = wording
+                st.session_state[f"wrapped_narration_status_{month}"] = "Fine-tuned local SLM"
+            except (slm_conversation.SLMConversationError, ValueError, AttributeError) as error:
+                st.session_state[f"wrapped_narration_{month}"] = None
+                st.session_state[f"wrapped_narration_status_{month}"] = f"Degraded: local SLM unavailable ({error})"
         st.info(st.session_state.get(f"wrapped_narration_{month}", "This story reflects classified imported activity for the selected month."))
-        st.caption("The optional local model selects from approved non-numeric wording. It receives no statement rows, amounts, guess, or arbitrary tools.")
+        st.caption("The local SLM receives structured card metadata only. Deterministic calculations and source rows remain authoritative.")
         st.caption("Narration status: " + st.session_state.get(f"wrapped_narration_status_{month}", "deterministic local fallback"))
         with st.expander("Inspect all source rows"):
             st.dataframe(evidence_rows(summary.rows, imports), hide_index=True)
@@ -376,6 +379,15 @@ def show_scenarios(transactions, imports: dict, selected_month: str) -> None:
     st.metric("Six-month static extrapolation", format_money(result.six_month_static_cents))
     st.write(f"6 × ({format_money(result.projected_surplus_cents)}) = {format_money(result.six_month_static_cents)}.")
     st.caption("Assumes identical income and expenses every month. This static extrapolation is not an account balance or a statistically validated forecast. It omits bill timing, moving costs, deposits, inflation, interest and income volatility. Surplus does not establish available cash.")
+    try:
+        conversation = load_local_conversation()
+        explanation = conversation.explain("What If? scenario", {
+            "rent_mode": mode, "has_source_rows": bool(summary.rows),
+            "coverage_unverified": True,
+        })
+        st.caption("Local SLM explanation: " + explanation)
+    except slm_conversation.SLMConversationError as error:
+        st.caption("Degraded What If? explanation: local SLM unavailable (" + str(error) + ")")
     if inputs.savings_target_cents is not None:
         st.write(f"Monthly savings target: {format_money(inputs.savings_target_cents)}; projected surplus minus target: {format_money(result.savings_target_gap_cents)}. Target {'met' if result.savings_target_gap_cents >= 0 else 'not met'} under these assumptions; this does not verify funds are available.")
     if result.cumulative_months:
@@ -509,7 +521,13 @@ def show_questions(transactions, imports: dict, selected_month: str,
         answer = questions.execute(transactions, request)
     except ValueError as error:
         with st.chat_message("assistant"):
-            show_grounding(grounding.ground_error(error))
+            if local_conversation is not None:
+                try:
+                    st.info("Local SLM clarification: " + local_conversation.clarify(st.session_state["asked_question"]))
+                except slm_conversation.SLMConversationError:
+                    show_grounding(grounding.ground_error(error))
+            else:
+                show_grounding(grounding.ground_error(error))
         return
     with st.chat_message("assistant"):
         introductions = {
@@ -562,6 +580,16 @@ def show_questions(transactions, imports: dict, selected_month: str,
         with st.expander("Answer evidence — month-wide excluded transfers and unknowns"):
             st.caption("These month-wide exclusions are separate from category/count filters. Unknowns never enter verified totals; transfers never enter income or expenses.")
             st.dataframe(evidence_rows(answer.excluded_rows, imports), hide_index=True)
+        suggestions = questions.grounded_follow_up_suggestions(transactions, request.month)
+        if suggestions:
+            st.subheader("Continue with Compass")
+            for label, suggestion_request in suggestions:
+                if local_conversation is not None:
+                    try:
+                        local_conversation.route(label, suggestion_request)
+                    except slm_conversation.SLMConversationError:
+                        continue
+                st.button(label, key=f"follow_up_{suggestion_request.tool}_{suggestion_request.month}_{suggestion_request.category or 'all'}")
 
 
 def show_confessional(connection: sqlite3.Connection) -> None:

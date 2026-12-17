@@ -63,3 +63,24 @@ class LocalSLMConversation:
         if not isinstance(wording, str) or not wording.strip() or any(char.isdigit() for char in wording):
             raise SLMConversationError("The local SLM produced unsupported narration.")
         return wording
+
+    def explain(self, topic: str, verified_result: dict[str, Any], tone: str = "Clear") -> str:
+        """Explain a verified scenario or card without authoring numeric facts."""
+        result = self._generate_json(
+            "Explain the verified Compass result in concise non-numeric language. Do not add amounts or advice.",
+            {"topic": topic, "verified_result": verified_result, "tone": tone},
+        )
+        wording = result.get("message")
+        if not isinstance(wording, str) or not wording.strip() or any(char.isdigit() for char in wording):
+            raise SLMConversationError("The local SLM produced unsupported explanatory copy.")
+        return wording
+
+    def clarify(self, question: str) -> str:
+        result = self._generate_json(
+            "Ask one short clarification question. Do not calculate money or make a financial conclusion.",
+            {"question": question},
+        )
+        wording = result.get("message")
+        if not isinstance(wording, str) or not wording.strip() or any(char.isdigit() for char in wording):
+            raise SLMConversationError("The local SLM produced unsupported clarification copy.")
+        return wording

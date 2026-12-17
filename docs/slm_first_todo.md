@@ -32,7 +32,7 @@ only authority for financial arithmetic and evidence.
   `compass/ollama.py` with a single local-SLM conversation service.
 - [x] Route every chat message through the fine-tuned SLM before selecting a
   tool or producing a response.
-- [ ] Route Wrapped narration, What If? explanations, clarification questions,
+- [x] Route Wrapped narration, What If? explanations, clarification questions,
   and follow-up suggestions through the same SLM service.
 - [x] Remove UI wording that presents the local model as an optional add-on.
 - [x] Display a persistent model-status indicator showing that local SLM mode

@@ -37,7 +37,19 @@ python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Use `.venv-arm64` exclusively for this Apple Silicon project; do not create or activate an x86 environment.
+On Apple Silicon, use `.venv-arm64` exclusively; do not create or activate an x86 environment there.
+
+On Windows (PowerShell), the environment must match the machine's CPU. On Windows on ARM, install ARM64 Python and use `.venv-arm64`:
+
+```powershell
+python -c "import sysconfig; print(sysconfig.get_platform())"   # must print win-arm64
+python -m venv .venv-arm64
+.\.venv-arm64\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+streamlit run app.py
+```
+
+An Intel/AMD (x64) PC prints `win-amd64` and cannot run an ARM64 environment. Use the same commands with `.venv` in place of `.venv-arm64`. Both folders are Git-ignored; never copy an environment between machines. Wherever this README says `source .venv-arm64/bin/activate`, use your platform's activation command.
 
 The app starts with an empty local SQLite workspace. Use the fictional fixture buttons or import a supported CSV. Do not use real bank data in this repository.
 

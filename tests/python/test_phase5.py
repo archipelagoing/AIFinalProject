@@ -74,7 +74,7 @@ def test_local_security_config_and_generated_artifact_ignores():
     assert config["server"]["enableCORS"] is True
     assert config["client"]["showErrorDetails"] == "none"
     assert ":http" not in config["theme"]["font"]
-    private_paths = [".venv/example", "example.db", "example.db-wal", "example.db-shm", "example.sqlite3",
+    private_paths = [".venv/example", ".venv-arm64/example", "example.db", "example.db-wal", "example.db-shm", "example.sqlite3",
                      ".env", ".env.production", "private-uploads/bank.csv", "__pycache__/x.pyc", ".pytest_cache/x", ".local/compass.db", ".streamlit/secrets.toml"]
     result = subprocess.run(["git", "check-ignore", "--stdin"], cwd=ROOT, input="\n".join(private_paths) + "\n", text=True, capture_output=True, check=True)
     assert set(result.stdout.splitlines()) == set(private_paths)

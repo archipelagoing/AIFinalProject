@@ -16,6 +16,11 @@
 .benchmark-page tbody tr:last-child :is(th, td) { border-bottom: 0; }
 .benchmark-page td { font-variant-numeric: tabular-nums; }
 .benchmark-page .has-failures :is(th, td) { color: var(--compass-danger); }
+/* Four short columns fit a phone without scrolling. */
+.benchmark-page #categories table { min-width: 0; }
+.benchmark-page #errors td { padding-left: var(--space-3); }
+.benchmark-page #errors th:not(:first-child) { padding-left: var(--space-3); }
+.benchmark-page .must-be-zero { background: var(--compass-warning-surface); }
 .benchmark-page .table-note { margin: var(--space-4) 0 0; color: var(--compass-muted); }
 .benchmark-page .table-scroll { overflow-x: auto; }
 .benchmark-page .table-scroll table { min-width: 620px; }

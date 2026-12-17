@@ -1,13 +1,13 @@
 {
   "ticket": "CMP-1126-D2-05 Release checks",
   "meta": {
-    "git_commit": "8a0f8d847d96b4049f5cf366c5f41fca5673a176",
-    "uncommitted_changes": true,
+    "git_commit": "461dd6a9f2955602162cb03a7542469de7f34a3f",
+    "uncommitted_changes": false,
     "data_sha256": "b22ac692ba6220ebf0bca41746f2d2b360fd06e7d42bd2afdeb571be4387c1b1",
     "python": "3.14.8",
     "os": "Windows",
     "machine": "AMD64",
-    "generated_at": "2026-12-17T04:36:07+00:00"
+    "generated_at": "2026-12-17T06:18:01+00:00"
   },
   "grounding": {
     "answers_checked": 43,

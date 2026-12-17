@@ -5,6 +5,7 @@ const FILES = {
   benchmark: './data/benchmark_results.json',
   ablation: './data/ablation_results.json',
   checks: './data/release_checks.json',
+  robustness: './data/robustness_results.json',
 };
 
 // A file that fails to load becomes null, which the page shows as "Results unavailable".

@@ -73,17 +73,29 @@ const label = key => (Object.hasOwn(CATEGORY_NAMES, key) ? CATEGORY_NAMES[key]
   : escapeHtml(key.replaceAll('_', ' ').replace(/^./, c => c.toUpperCase())));
 const bullets = items => `<ul>${items.map(item => `<li>${item}</li>`).join('')}</ul>`;
 
+// The 95% range beside a score (ticket 22). A range made from another run's score is refused.
+function range(robustness, path, { passed, total }) {
+  const source = field(robustness, path);
+  const own = score(source);
+  if (own.passed !== passed || own.total !== total) throw new Error(`Stale interval: ${path}`);
+  const [low, high] = [decimal(source, 'wilson.low'), decimal(source, 'wilson.high')];
+  if (Number(low) > Number(high)) throw new Error(`Impossible interval: ${path}`);
+  return `${low}–${high}%`;
+}
+
 // --- sections --------------------------------------------------------------------------------
 
 function card(title, body) {
   return `<article class="card"><h3>${title}</h3>${safe(body)}</article>`;
 }
 
-export function renderScorecards(benchmark, checks) {
+export function renderScorecards(benchmark, checks, robustness) {
   return [
     card('Finance accuracy', () => {
       const { passed, total } = score(field(benchmark, 'summary'));
-      return `<p class="score">${passed}/${total}</p><p>money questions answered exactly right</p>`;
+      return `<p class="score">${passed}/${total}</p><p>money questions answered exactly right</p>`
+        + safe(() => `<p>${count(robustness, 'method.confidence')}% confidence interval: `
+          + `${range(robustness, 'finance.overall', { passed, total })} (${text(robustness, 'method.wilson')})</p>`);
     }),
     card('Unverified numbers shown', () => {
       const shown = count(checks, 'grounding.unsupported_claims_shown');
@@ -105,17 +117,73 @@ export function renderScorecards(benchmark, checks) {
   ].join('');
 }
 
-export function renderCategories(benchmark) {
+export function renderCategories(benchmark, robustness) {
   return safe(() => {
+    const interval = (name, result) => {
+      try {
+        return range({ row: field(robustness, 'finance.by_category')[name] }, 'row', result);
+      } catch {
+        return UNAVAILABLE;
+      }
+    };
     const rows = Object.entries(object(benchmark, 'by_category')).map(([name, result]) => {
       const { passed, total } = score(result);
       const failed = total - passed;
       return `<tr${failed ? ' class="has-failures"' : ''}><th scope="row">${label(name)}</th>`
-        + `<td>${passed}/${total}</td><td>${failed ? `${failed} failed` : 'All passed'}</td></tr>`;
+        + `<td>${passed}/${total}</td><td>${failed ? `${failed} failed` : 'All passed'}</td>`
+        + `<td>${interval(name, { passed, total })}</td></tr>`;
     });
-    return '<table><thead><tr><th scope="col">Category</th><th scope="col">Passed</th><th scope="col">Result</th></tr></thead>'
-      + `<tbody>${rows.join('')}</tbody></table>`;
+    const note = safe(() => '<p class="table-note">Each category has few questions, so its range is wide: treat it as a rough guide. '
+      + `Ranges are ${count(robustness, 'method.confidence')}% intervals (${text(robustness, 'method.wilson')}).</p>`);
+    return '<div class="table-scroll" tabindex="0" role="region" aria-label="Accuracy by category"><table><thead><tr>'
+      + '<th scope="col">Category</th><th scope="col">Passed</th><th scope="col">Result</th><th scope="col">Likely range</th>'
+      + `</tr></thead><tbody>${rows.join('')}</tbody></table></div>${note}`;
   });
+}
+
+const OUTCOMES = {
+  get_income: 'Income', get_expenses: 'Expenses', get_category_spending: 'Category spending',
+  get_largest_expenses: 'Largest expenses', get_surplus: 'Surplus', unsupported: 'Not supported', missing_month: 'No data for month',
+  source_backed: 'Source-backed', insufficient_evidence: 'Insufficient evidence',
+  unsupported_question: 'Unsupported question', missing_coverage: 'Missing coverage',
+};
+const outcome = key => (Object.hasOwn(OUTCOMES, key) ? OUTCOMES[key] : label(key));
+
+// Rows are expected, columns are what happened. mustBeZero marks the cells that would mislead a user.
+function confusion(part, title, mustBeZero) {
+  const { passed, total } = score(part);
+  const labels = list(part, 'labels');
+  const cells = labels.map(row => labels.map(column => count(part, `matrix.${row}.${column}`)));
+  const sum = cells.flat().reduce((a, b) => a + b, 0);
+  const correct = cells.reduce((a, row, i) => a + row[i], 0);
+  if (sum !== total || correct !== passed) throw new Error('Matrix and score disagree');
+  const body = labels.map((row, i) => `<tr><th scope="row">${outcome(row)}</th>${cells[i].map((value, j) => (
+    `<td${mustBeZero(row, labels[j]) ? ' class="must-be-zero"' : ''}>${value}</td>`)).join('')}</tr>`);
+  return `<div class="table-scroll" tabindex="0" role="region" aria-label="${title}"><table><thead><tr>`
+    + `<th scope="col">Expected ↓ Actual →</th>${labels.map(name => `<th scope="col">${outcome(name)}</th>`).join('')}`
+    + `</tr></thead><tbody>${body.join('')}</tbody></table></div>`;
+}
+
+export function renderErrors(robustness) {
+  const routing = safe(() => {
+    const part = object(robustness, 'routing');
+    const { passed, total } = score(part);
+    const refused = ['unsupported', 'missing_month'];
+    return `<p>The question router picked the right tool for ${passed} of ${total} test questions. `
+      + `Wrong tool used: ${count(part, 'wrong_tool_used')}. Right tool but wrong month, category or number of expenses: `
+      + `${count(part, 'wrong_details')}. Questions turned away that Compass could have answered: ${count(part, 'turned_away')}.</p>`
+      + confusion(part, 'Question router results', (row, column) => row !== column && !refused.includes(column));
+  });
+  const states = safe(() => {
+    const part = object(robustness, 'grounding');
+    const { passed, total } = score(part);
+    return `<p>Compass showed the right state for ${passed} of ${total} test answers. `
+      + `Wrongly shown as source-backed: ${count(part, 'wrongly_shown_as_backed')}. `
+      + `Held back although Compass could have answered: ${count(part, 'held_back')}.</p>`
+      + confusion(part, 'Answer state results', (row, column) => row !== column && column === 'source_backed');
+  });
+  return `<h3>Choosing the right tool</h3>${routing}<h3>Showing the right answer state</h3>${states}`
+    + '<p class="table-note">Every shaded cell must be zero: it would show a user a misleading number.</p>';
 }
 
 const ABLATION_COLUMNS = { duplicate_pairs: 'Repeated pairs', weak_cards: 'Weak cards', cards_shown: 'Cards shown' };
@@ -153,16 +221,16 @@ const CAVEATS = [
   'These scores test the finance calculations, not the language model.',
   'The unverified-numbers check uses recorded test answers, not live conversations.',
   'The public demo runs no hosted AI and connects to no bank.',
-  'There are no confidence intervals yet. They are planned for Gate 6.',
 ];
 
-export function renderCaveats(benchmark, ablation) {
+export function renderCaveats(benchmark, ablation, robustness) {
   const fromFile = (source, path) => safe(() => {
     const notes = list(source, path);
     if (!notes.length || notes.some(note => typeof note !== 'string')) throw new Error(`Bad notes: ${path}`);
     return bullets(notes.map(escapeHtml));
   });
   return `${bullets(CAVEATS)}<h3>Benchmark setup</h3>${fromFile(benchmark, 'setup_notes')}`
+    + `<h3>Limits of the ranges and error tables</h3>${fromFile(robustness, 'limitations')}`
     + `<h3>Limits of the ranking test</h3>${fromFile(ablation, 'limitations')}`;
 }
 
@@ -181,18 +249,19 @@ function runDetails(title, source) {
   });
 }
 
-export function renderRunDetails(benchmark, ablation, checks) {
+export function renderRunDetails(benchmark, ablation, checks, robustness) {
   return runDetails('Finance benchmark', benchmark) + runDetails('Ranking test', ablation)
-    + runDetails('Release checks', checks);
+    + runDetails('Release checks', checks) + runDetails('Ranges and error tables', robustness);
 }
 
 // Keys are the element ids in benchmark.html. A file that failed to load is passed as null.
-export function renderPage({ benchmark = null, ablation = null, checks = null }) {
+export function renderPage({ benchmark = null, ablation = null, checks = null, robustness = null }) {
   return {
-    scorecards: renderScorecards(benchmark, checks),
-    caveats: renderCaveats(benchmark, ablation),
-    categories: renderCategories(benchmark),
+    scorecards: renderScorecards(benchmark, checks, robustness),
+    caveats: renderCaveats(benchmark, ablation, robustness),
+    categories: renderCategories(benchmark, robustness),
+    errors: renderErrors(robustness),
     ablation: renderAblation(ablation),
-    runs: renderRunDetails(benchmark, ablation, checks),
+    runs: renderRunDetails(benchmark, ablation, checks, robustness),
   };
 }

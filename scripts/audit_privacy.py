@@ -15,7 +15,10 @@ FICTIONAL_CSV_NAMES = (
     "synthetic_checking_2026_Jan-Jun.csv", "synthetic_savings_2026_Jan-Jun.csv",
     "synthetic_ground_truth.csv",
 )
-APPROVED_NON_FINANCIAL_CSVS = {"dev-dependencies.csv"}
+APPROVED_NON_FINANCIAL_CSVS = {
+    "dev-dependencies.csv",
+    "scripts/robustness/raw/bootstrap_counts.csv",  # ticket 22: resample counts, no transactions
+}
 APPROVED_SYNTHETIC_PREFIXES = (
     "scripts/synthetic_data/",
     "scripts/synthetic_data_dev2/",

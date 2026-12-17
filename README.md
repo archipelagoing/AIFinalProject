@@ -18,8 +18,7 @@ This branch contains the consolidated Gate 5–6 submission candidate. The curre
 | Understand current status | [Gate 5–6 status](#gate-5–6-status) |
 | See what is implemented | [Current capabilities](#current-capabilities) |
 | Run verification | [Verification](#verification) |
-| Find project plans | [Planning and rubrics](#planning-and-rubrics) |
-| See the intended final product | [Product definition by gate](#product-definition-by-gate) |
+| Read release documentation | [Release notes](docs/RELEASE_NOTES.md) |
 | View the static website | [GitHub Pages demo](https://archipelagoing.github.io/AIFinalProject/) |
 
 ## Run Compass (Gate 5–6)
@@ -60,7 +59,7 @@ The app starts with an empty local SQLite workspace. Use the fictional fixture b
 
 Implemented and unified on `gate-5-6`: deterministic finance and evidence/X-Ray, grounded chat and safety states, Wrapped, What If?, Confessional controls, privacy/deletion flows, accessibility/reduced-motion behavior, failure regression, follow-up suggestions, story transitions, and Gate 5–6 release evidence. The current ARM64 checkout passes **1,614 Python tests**. The base/tuned synthetic evaluation ran 80 cases per condition with 100% groundedness and zero possible numeric inventions.
 
-Remaining work is limited to optional human usability research, deferred tone/memory research, and administrative review/sign-off outside the implementation scope. The consolidated checklist is [`dev3/final_todo.md`](dev3/final_todo.md).
+Remaining work is limited to optional human usability research, deferred tone/memory research, and administrative review/sign-off outside the implementation scope. Historical checklists are preserved in `archive/submission-2026-12-17/dev3/`.
 
 ## Verification
 
@@ -81,16 +80,12 @@ python scripts/release_smoke.py --record
 
 The smoke test uses a temporary database/profile and verifies import, correction, chat, X-Ray, What If?, restart persistence, deletion, mobile layout, and no external network access.
 
-## Planning and rubrics
+## Submission documentation
 
-- [Developer 3 planning hub](dev3/)
-- [Gate 1 & 2 integration rubric](dev3/g2Inttodo.md)
-- [Gate 2 Dev 3 rubric](dev3/g2d3todo.md)
-- [Gate 3–4 Dev 3 rubric](dev3/gate3-4_grading_rubric.md)
-- [Remaining work](dev3/WHAT_REMAINS.md)
-- [Expected final product by gate](dev3/FINAL_PRODUCTS_BY_GATE.md)
-- [96-ticket engineering plan](COMPASS_ENGINEERING_PLAN.md)
-- [File guide](REPOSITORY_GUIDE.md)
+- [Release notes](docs/RELEASE_NOTES.md)
+- [Repository guide](REPOSITORY_GUIDE.md)
+- [Benchmark notes](benchmarks.md)
+- [Model and release evidence](model/)
 
 ## Product definition by gate
 
@@ -102,7 +97,7 @@ The smoke test uses a temporary database/profile and verifies import, correction
 
 ## Run the local Python foundation
 
-The original foundation instructions are retained below for historical context. For the current app, use [Run Compass (Gate 5–6)](#run-compass-gate-5–6) above.
+The original foundation instructions are retained below for historical context. For the current app, use [Run Compass (Gate 5–6)](#run-compass-gate-5--6) above.
 
 Requires Python 3.11+. From the repo root:
 
@@ -142,7 +137,7 @@ On PowerShell, set `$env:PLAYWRIGHT_BROWSERS_PATH="$PWD/.local/playwright"` befo
 
 ---
 
-> **Current planning:** [README.md](README.md) owns the product specification; [COMPASS_ENGINEERING_PLAN.md](COMPASS_ENGINEERING_PLAN.md) owns the latest 96-ticket execution schedule; [COMPASS_COVERAGE_MATRIX.csv](COMPASS_COVERAGE_MATRIX.csv) owns candidate requirement mappings. The December 1 freeze in that plan supersedes older dates.
+> **Submission scope:** This README and [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md) describe the runnable submission. Historical planning files and checklists are preserved under `archive/submission-2026-12-17/`.
 
 > **GitHub README math:** Equations use GitHub-supported `$...$` (inline) and `$$...$$` (display) LaTeX delimiters. Render this file in GitHub Markdown, not a plain-text preview.
 
@@ -1013,7 +1008,7 @@ It should never invent transactions, claim to know a user's motivations, mock es
 
 ## G7. Execution schedule and tickets
 
-The authoritative [engineering plan](COMPASS_ENGINEERING_PLAN.md) contains **96 tickets, 24 per developer**, six meeting gates, acceptance criteria, dependencies and the release evidence ledger. The [coverage matrix](COMPASS_COVERAGE_MATRIX.csv) links requirements to candidate tickets; its entries remain unverified until evidence is supplied.
+The historical engineering plan and coverage matrix are preserved under `archive/submission-2026-12-17/`; they are not required to run or review the current submission.
 
 - Meeting gates: November 12, 14, 19, 21, 26 and 28, 2026.
 - All-team Wrapped build: November 16–21.
@@ -1066,7 +1061,7 @@ For repeated sessions, track whether normalized guess error decreases, controlli
 
 **Data leakage controls:** train/dev/test split by *fictional persona and underlying transaction scenario*, not merely by paraphrase. Record model ID/revision, dataset version, LoRA configuration, seed, quantization, hardware, runtime, inference settings and evaluation scripts. Publish anonymized or synthetic examples only.
 
-**Training schedule:** Follow the dated model/data/training tickets and meeting gates in [the engineering plan](COMPASS_ENGINEERING_PLAN.md); the earlier illustrative four-week training sequence is superseded. Free Colab GPU availability is variable; scope runs to checkpoint frequently. DPO is optional after a reliable SFT baseline, not a critical-path dependency.
+**Training schedule:** The current reproducibility details are in `training/` and `model/`; historical scheduling material is preserved in the submission archive.
 
 ## G10. Money Wrapped — chart and metric design system
 

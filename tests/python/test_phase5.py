@@ -92,8 +92,8 @@ def test_offline_secret_inspection_reports_lines_without_values():
 def test_ticket_matrix_is_validated_separately_from_financial_csv(tmp_path):
     from scripts.audit_privacy import is_planning_matrix
 
-    plan = ROOT / "COMPASS_ENGINEERING_PLAN.md"
-    matrix = ROOT / "COMPASS_COVERAGE_MATRIX.csv"
+    plan = ROOT / "archive/submission-2026-12-17/COMPASS_ENGINEERING_PLAN.md"
+    matrix = ROOT / "archive/submission-2026-12-17/COMPASS_COVERAGE_MATRIX.csv"
     assert is_planning_matrix(matrix, plan)
     invalid = tmp_path / matrix.name
     invalid.write_text("date,description,amount,account,transaction_id\n2026-05-01,Private,-1,Checking,a\n")

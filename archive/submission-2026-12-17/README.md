@@ -11,3 +11,9 @@ current app or release workflow.
 - `g2d3todo_legacy.md` — superseded Gate 2 checklist
 - `tldr.md` — superseded project summary
 - `todo.md` — superseded root checklist
+
+The archived `planning/`, `dev3/`, `COMPASS_ENGINEERING_PLAN.md`, and
+`COMPASS_COVERAGE_MATRIX.csv` contain historical plans, rubrics, gate
+checklists, issue drafts, and planning matrices. They are intentionally kept
+out of the submission root so reviewers see the runnable product and release
+evidence first.

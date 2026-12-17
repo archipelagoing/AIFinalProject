@@ -67,7 +67,7 @@ The two new plan/matrix files were retained without changing their contents. The
 - `archive/alpha-0.1/`: phase 0–5 reports, original scope, historical checklist, browser QA and inspected demo media. This is evidence of past work, not a competing active roadmap.
 - `archive/proposals/`: exact supplied complete-README source and the previously requested `ReadmeOld.md`. These are frozen snapshots; their historical relative links/schedules are not current instructions.
 - `research/BNPL_Opportunity_Assessment.md`: separate BNPL product research. Kept because it contains distinct work; it is not part of the active build contract.
-- `.venv-arm64/` (ARM64 machines), `.venv/` (x64 machines), `.local/`, `artifacts/`, caches and any `node_modules/` are ignored local/generated directories, not source deliverables. Cleanup did not delete local databases, private uploads, installed tooling or Git history.
+- `.venv-arm64/` (project standard: ARM64 macOS/Linux, or WSL2 on Windows on ARM), `.venv/` (x64 machines only), `.local/`, `artifacts/`, caches and any `node_modules/` are ignored local/generated directories, not source deliverables. Cleanup did not delete local databases, private uploads, installed tooling or Git history.
 
 ## What was removed or consolidated?
 

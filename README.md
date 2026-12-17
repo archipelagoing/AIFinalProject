@@ -39,17 +39,24 @@ streamlit run app.py
 
 On Apple Silicon, use `.venv-arm64` exclusively; do not create or activate an x86 environment there.
 
-On Windows (PowerShell), the environment must match the machine's CPU. On Windows on ARM, install ARM64 Python and use `.venv-arm64`:
+The project standard is an ARM64 environment in `.venv-arm64`, on ARM64 macOS or ARM64 Linux. Confirm it before installing:
+
+```sh
+python -c "import platform; print(platform.machine())"   # must print arm64 (macOS) or aarch64 (Linux)
+```
+
+On Windows on ARM, create `.venv-arm64` inside WSL2 (Linux) with the commands above. A native Windows ARM64 environment cannot install the requirements: `pyarrow`, which Streamlit needs, had no `win-arm64` wheel when checked on 2026-12-16.
+
+An Intel/AMD (x64) PC cannot run an ARM64 environment. Use `.venv` there instead (PowerShell):
 
 ```powershell
-python -c "import sysconfig; print(sysconfig.get_platform())"   # must print win-arm64
-python -m venv .venv-arm64
-.\.venv-arm64\Scripts\Activate.ps1
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-An Intel/AMD (x64) PC prints `win-amd64` and cannot run an ARM64 environment. Use the same commands with `.venv` in place of `.venv-arm64`. Both folders are Git-ignored; never copy an environment between machines. Wherever this README says `source .venv-arm64/bin/activate`, use your platform's activation command.
+Both folders are Git-ignored; never copy an environment between machines. Wherever this README says `source .venv-arm64/bin/activate`, use your platform's activation command.
 
 The app starts with an empty local SQLite workspace. Use the fictional fixture buttons or import a supported CSV. Do not use real bank data in this repository.
 

@@ -66,6 +66,6 @@ python scripts/ablation/run_ablation.py
 python -m pytest -q tests/python/test_ablation.py
 ```
 
-- Commit 69cf187283fa40b417dd5ea6a70c9ccab97a495c plus uncommitted changes
+- Commit 8a0f8d847d96b4049f5cf366c5f41fca5673a176
 - Data SHA-256 fb6ae25808f12e7c09ca310c2e885439f1161c6d1940b405e52041723ba27d7f
-- Python 3.14.8, Windows AMD64, 2026-12-17T03:42:55+00:00
+- Python 3.14.8, Windows AMD64, 2026-12-17T04:36:06+00:00

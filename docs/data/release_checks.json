@@ -1,0 +1,35 @@
+{
+  "ticket": "CMP-1126-D2-05 Release checks",
+  "meta": {
+    "git_commit": "8a0f8d847d96b4049f5cf366c5f41fca5673a176",
+    "uncommitted_changes": true,
+    "data_sha256": "b22ac692ba6220ebf0bca41746f2d2b360fd06e7d42bd2afdeb571be4387c1b1",
+    "python": "3.14.8",
+    "os": "Windows",
+    "machine": "AMD64",
+    "generated_at": "2026-12-17T04:36:07+00:00"
+  },
+  "grounding": {
+    "answers_checked": 43,
+    "unsupported_claims_shown": 0,
+    "unsupported_claims_blocked": 20
+  },
+  "bugs": {
+    "listed": 7,
+    "open_p0_p1": 2,
+    "open": [
+      {
+        "id": "OPEN-01",
+        "severity": "P1",
+        "owner": "Dev 1",
+        "title": "CSV import saves no coverage record, so awards and Guess are not offered for imported months."
+      },
+      {
+        "id": "OPEN-02",
+        "severity": "P1",
+        "owner": "Dev 2",
+        "title": "What If? and Guess show their source rows but do not save them. Reviewers must decide whether saving is required."
+      }
+    ]
+  }
+}

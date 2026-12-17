@@ -1,0 +1,12 @@
+{
+  "about": "Finance bug list, kept by hand from docs/bugfixes-d2-04.md. release_checks.json counts the open P0/P1 items here. When a bug is closed, change its status; do not delete it.",
+  "bugs": [
+    {"id": "D2-19-01", "severity": "P1", "status": "fixed", "owner": "Dev 2", "title": "Transfers to savings were imported as unknown."},
+    {"id": "D2-19-02", "severity": "P0", "status": "fixed", "owner": "Dev 2", "title": "Uber was missing from spending."},
+    {"id": "D2-19-03", "severity": "P0", "status": "fixed", "owner": "Dev 2", "title": "Whole Foods was missing from spending."},
+    {"id": "D2-19-04", "severity": "P0", "status": "fixed", "owner": "Dev 2", "title": "Amazon refunds were imported as unknown, so spending was too high."},
+    {"id": "D2-19-05", "severity": "P1", "status": "fixed", "owner": "Dev 2", "title": "The privacy audit crashed on Windows."},
+    {"id": "OPEN-01", "severity": "P1", "status": "open", "owner": "Dev 1", "title": "CSV import saves no coverage record, so awards and Guess are not offered for imported months."},
+    {"id": "OPEN-02", "severity": "P1", "status": "open", "owner": "Dev 2", "title": "What If? and Guess show their source rows but do not save them. Reviewers must decide whether saving is required."}
+  ]
+}

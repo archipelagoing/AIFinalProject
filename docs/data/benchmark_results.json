@@ -2,14 +2,14 @@
   "ticket": "CMP-1126-D2-01 Finance 100-case benchmark",
   "data": "Fictional statements only. Deterministic tools only; no language model.",
   "meta": {
-    "git_commit": "356797134b2261c94ca4d9d418a8aa28784976a8",
-    "uncommitted_changes": true,
+    "git_commit": "8a0f8d847d96b4049f5cf366c5f41fca5673a176",
+    "uncommitted_changes": false,
     "data_sha256": "4dc73ae88a4a2c417bd46c2d039fa0008704ef9ab6ffa45c913bcc2cc67a98d1",
     "cases_sha256": "c2210776734276b90e5881c0e5390d86a0b2a81cc820a53fa741e4322780bf15",
     "python": "3.14.8",
     "os": "Windows",
     "machine": "AMD64",
-    "generated_at": "2026-12-17T03:13:37+00:00"
+    "generated_at": "2026-12-17T04:36:04+00:00"
   },
   "setup_notes": [
     "Import coverage is added by the benchmark; CSV import does not record it yet.",

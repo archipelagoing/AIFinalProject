@@ -1,0 +1,30 @@
+/* Ticket 21: layout for benchmark.html only. Colors come from the tokens in styles.css. */
+.benchmark-page main { max-width: 1100px; margin: 0 auto; }
+.benchmark-page section { margin-top: var(--space-8); }
+.benchmark-page h2 { margin: 0 0 var(--space-3); font-size: 22px; }
+.benchmark-page h3 { margin: 0 0 var(--space-2); font-size: 16px; }
+.benchmark-page .card { margin: 0; padding: var(--space-6); }
+.benchmark-page .card h3:not(:first-child) { margin-top: var(--space-6); }
+.benchmark-page :is(p, li, th, td, dt, dd, .text-link) { font-size: 15px; line-height: 1.6; }
+.benchmark-page ul { margin: 0; padding-left: 20px; }
+.benchmark-page li + li { margin-top: var(--space-2); }
+.benchmark-page .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--space-4); }
+.benchmark-page .card-grid p { margin: 0; }
+.benchmark-page .card-grid .score { margin-bottom: var(--space-2); font-family: var(--font-display); font-size: 44px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.benchmark-page table { width: 100%; border-collapse: collapse; }
+.benchmark-page :is(th, td) { padding: var(--space-2) var(--space-3) var(--space-2) 0; border-bottom: 1px solid var(--compass-border); text-align: left; white-space: normal; text-transform: none; letter-spacing: 0; }
+.benchmark-page tbody tr:last-child :is(th, td) { border-bottom: 0; }
+.benchmark-page td { font-variant-numeric: tabular-nums; }
+.benchmark-page .has-failures :is(th, td) { color: var(--compass-danger); }
+.benchmark-page .table-note { margin: var(--space-4) 0 0; color: var(--compass-muted); }
+.benchmark-page .table-scroll { overflow-x: auto; }
+.benchmark-page .table-scroll table { min-width: 620px; }
+.benchmark-page dl { margin: 0; }
+.benchmark-page dl div + div { margin-top: var(--space-2); }
+.benchmark-page dt { color: var(--compass-muted); }
+.benchmark-page dd { margin: 0; overflow-wrap: anywhere; }
+.benchmark-page :is(.unavailable, .run-warning) {
+  margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3);
+  border-left: 4px solid var(--compass-warning); color: var(--compass-ink); background: var(--compass-warning-surface);
+}
+.benchmark-page .card-grid .run-warning { margin-top: var(--space-3); }

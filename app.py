@@ -453,6 +453,10 @@ def show_questions(transactions, imports: dict, selected_month: str,
         local_conversation = None
         slm_ready = False
         st.warning(f"Local SLM degraded · normal model conversation unavailable: {error}")
+        if st.button("Retry local SLM", key="retry_local_slm"):
+            st.cache_resource.clear()
+            st.session_state["slm_retry_requested"] = True
+            st.rerun()
     st.caption("Ask one question for one imported month. Without a month, the selected snapshot month is used. All imported accounts are included. Answers recalculate from current classifications on every rerun.")
     tone = st.selectbox("Response tone", ["Warm", "Clear", "Direct"], key="ask_tone")
     with st.expander("Supported questions"):

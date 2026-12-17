@@ -104,9 +104,16 @@ def generate(prompt: str, *, model, tokenizer, max_new_tokens: int = 256) -> str
     """Generate local text from an already loaded model and tokenizer."""
     if not isinstance(prompt, str) or not prompt.strip():
         raise SLMRuntimeError("Local SLM prompt must be non-empty text.")
+    if type(max_new_tokens) is not int or not 1 <= max_new_tokens <= 2048:
+        raise SLMRuntimeError("Local SLM generation limit is invalid.")
     device, available = _device()
     if not available:
         raise SLMRuntimeError("No supported local SLM device is available.")
-    inputs = tokenizer(prompt, return_tensors="pt").to(device)
-    output = model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False)
-    return tokenizer.decode(output[0][inputs["input_ids"].shape[-1]:], skip_special_tokens=True)
+    try:
+        inputs = tokenizer(prompt, return_tensors="pt").to(device)
+        output = model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False)
+        return tokenizer.decode(output[0][inputs["input_ids"].shape[-1]:], skip_special_tokens=True)
+    except TimeoutError as error:
+        raise SLMRuntimeError("Local SLM generation timed out.") from error
+    except Exception as error:
+        raise SLMRuntimeError(f"Local SLM generation failed: {type(error).__name__}.") from error

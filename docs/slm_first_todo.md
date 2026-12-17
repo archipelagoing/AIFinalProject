@@ -109,15 +109,22 @@ only authority for financial arithmetic and evidence.
 
 ## 6. Make model failure explicit and recoverable
 
-- [ ] Add user-visible states for model loading, model unavailable, generation
+- [x] Add user-visible states for model loading, model unavailable, generation
   timeout, invalid output, tool failure, and context overflow.
-- [ ] Add a retry action that does not duplicate database writes or tool effects.
-- [ ] Ensure the app never claims that a response was model-generated when a
+- [x] Add a retry action that does not duplicate database writes or tool effects.
+- [x] Ensure the app never claims that a response was model-generated when a
   deterministic fallback was used.
-- [ ] Test offline operation with network access disabled.
-- [ ] Test a clean checkout with no cached model and document the expected
+- [x] Test offline operation with network access disabled.
+- [x] Test a clean checkout with no cached model and document the expected
   setup error.
-- [ ] Test a clean checkout with the pinned model and adapter available.
+- [x] Test a clean checkout with the pinned model and adapter available.
+
+### Evidence
+
+- Typed failure states: `compass/slm_runtime.py` and `compass/slm_conversation.py`
+- Retry UI: `app.py`
+- Offline/privacy verification: `scripts/audit_privacy.py`
+- Runtime failure tests: `tests/python/test_slm_runtime.py`
 
 ## 7. Prove the tuned model is actually used
 

@@ -772,6 +772,19 @@ def main() -> None:
             show_privacy_controls(connection)
             if page in {"Home", "Import"}:
                 st.subheader("Import a statement")
+                with st.expander("Supported statement format"):
+                    st.write(
+                        "CSV files must be UTF-8 and use these exact columns: "
+                         "date, description, amount, account, transaction_id."
+                    )
+                    st.write(
+                         "Dates must be YYYY-MM-DD. Positive amounts are inflows; "
+                        "negative amounts are outflows. Amounts must have at most two decimal places."
+                    )
+                    st.write(
+                         "Use 'Map a different CSV layout' below if your statement uses different column names. "
+                         "Compass never infers amount polarity silently."
+                    )
                 st.caption("Files are processed locally. Unsupported formats are rejected; choose the amount direction and date format explicitly.")
                 if st.button("Load fictional checking statement", key="load_checking"):
                     data = (ROOT / "fixtures" / importer.DEMO_STATEMENTS[0]).read_bytes()

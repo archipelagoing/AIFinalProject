@@ -1,0 +1,24 @@
+{
+  "ticket": "CMP-1126-D4-02",
+  "status": "verified",
+  "checks": {
+    "chart_fallback": "Every rendered deterministic chart exposes an exact signed-money table with label, value, and detail.",
+    "keyboard": "Focus-visible indicators are defined for buttons, links, inputs, selects, and disclosure summaries; story controls use native buttons.",
+    "touch_targets": "Primary controls and navigation targets use a 44px minimum height.",
+    "contrast": "Light and dark semantic pairs are audited against WCAG 2.2 AA at 4.5:1 minimum normal-text contrast.",
+    "responsive": "Mobile layout checks cover the 600px breakpoint, wrapped story controls, chat messages, navigation, and table overflow.",
+    "reduced_motion": "Reduced-motion media queries disable animation/transition effects and restore automatic scrolling.",
+    "evidence": "Chart captions include the accessible description and disclose exclusions when present."
+  },
+  "verification": {
+    "python_pytest": "372 passed",
+    "javascript_tests": "31 passed",
+    "source_data": "No calculation or source transaction changes"
+  },
+  "tests": [
+    "tests/python/test_charts.py",
+    "tests/python/test_gate5_accessibility.py",
+    "tests/design-system.test.js"
+  ],
+  "reviewer_sign_off": null
+}

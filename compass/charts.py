@@ -8,7 +8,7 @@ silently rescaling or inferring missing values.
 from dataclasses import dataclass
 from typing import Literal
 
-from compass.contracts import validate_cents
+from compass.contracts import format_money, validate_cents
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,6 +53,20 @@ class Chart:
             raise ValueError("Chart minimum must include zero and every value.")
         if self.maximum_cents is not None and self.maximum_cents < high:
             raise ValueError("Chart maximum must include zero and every value.")
+
+    @property
+    def accessible_label(self) -> str:
+        """A concise screen-reader label for a visual chart and its fallback."""
+        return f"{self.title}. {self.description}"
+
+    @property
+    def accessible_rows(self) -> tuple[dict[str, str], ...]:
+        """Exact, signed-money table rows for users who do not use the visual."""
+        return tuple({
+            "Label": row.label,
+            "Value": format_money(row.value_cents),
+            "Detail": row.detail or self.value_label,
+        } for row in self.rows)
 
 
 def _chart(kind, title, description, rows, *, value_label="Amount (cents)", exclusions=()):

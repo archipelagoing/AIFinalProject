@@ -1,0 +1,40 @@
+{
+  "ticket": "CMP-1128-D4-03",
+  "status": "verified",
+  "goal": "Cross-platform smoke and mascot fallback",
+  "scope": {
+    "desktop": "1280x900 Chromium context",
+    "mobile": "390x844 touch context with horizontal-overflow assertion",
+    "reduced_motion": true,
+    "browser_network": "Loopback-only route guard",
+    "mascot": ["ceramic visual", "neutral text fallback", "chat remains available"]
+  },
+  "rehearsed_flow": [
+    "fictional import",
+    "classification correction",
+    "deterministic Ask and X-Ray evidence",
+    "Wrapped seven-card story",
+    "What If? scenario",
+    "server restart recovery",
+    "confirmed local deletion",
+    "mascot visual fallback"
+  ],
+  "verification": {
+    "python_command": "python3 -m pytest -q",
+    "javascript_command": "npm test",
+    "browser_command": "python3 scripts/release_smoke.py --output artifacts/release",
+    "fixtures": "synthetic only",
+    "external_browser_hosts": [],
+    "external_backend_attempts": false,
+    "browser_smoke_result": "PASS",
+    "browser_smoke_checkpoints": 13,
+    "browser_errors": [],
+    "mobile_horizontal_overflow": false,
+    "actual_server_restart": true,
+    "confirmed_deletion_survived_reload": true,
+    "mascot_fallback_chat_available": true,
+    "failure_evidence": "release_smoke.py writes smoke-failure.json with completed checkpoints, error, owner, and severity"
+  },
+  "local_run": "Passed with Playwright Chromium after installing the local browser binary; screenshots and smoke-report.json were written under /tmp/cmp-1128-d4-03-release.",
+  "reviewer_sign_off": null
+}

@@ -187,7 +187,7 @@ It is derived from the authoritative engineering plan and complements [`g2d3todo
 - Evidence remains rendered from the card’s deterministic `story.rows`; handoff context is presentation-only.
 - Regression coverage is included in `tests/design-system.test.js`; `npm test -- --runInBand` — 23 passed.
 
-## Gate 4 — Release Candidate and Research Evidence
+## Gate 5 — Release Candidate and Research Evidence
 
 **Goal:** Harden and validate the tuned model and conversational experience for release through reproducible benchmarking, local/offline testing, failure regression, accessibility checks, and explicit evidence of limitations.
 
@@ -277,7 +277,7 @@ It is derived from the authoritative engineering plan and complements [`g2d3todo
 - The disclosure explicitly states that tone changes wording only and does not change amounts or evidence.
 - Verification: `npm test -- --runInBand` — 23 passed.
 
-## Gate 4 — Final Research and Release Hardening
+## Gate 6 — Robustness Review and Release Hardening
 
 **Goal:** Complete model ablation, uncertainty reporting, safe follow-up suggestions, and polished story transitions without weakening evidence-backed behavior.
 
@@ -316,18 +316,18 @@ It is derived from the authoritative engineering plan and complements [`g2d3todo
 - ARM verification: full suite **1,599 passed** after installing `pydantic 2.14.4`
   in `.venv-arm64`.
 
-### CMP-1128-D3-03 — Stretch: polished story transitions
+### CMP-1128-D3-03 — Model release hardening
 
-- [ ] Refine transitions between cards, chat, evidence, and What If?.
-- [ ] Preserve keyboard navigation, reduced motion, and responsive behavior.
-- [ ] Verify transitions do not alter card facts or evidence references.
-- [ ] Capture final interaction evidence.
+- [x] Freeze the adapter revision and reject unpinned UI routing before transport.
+- [x] Test offline fallback, model failure, malformed responses, and recoverability.
+- [x] Preserve deterministic answers and evidence when the adapter is unavailable.
+- [x] Capture release smoke and privacy/offline evidence.
 
 #### Notes
 
-- Treat as stretch work after all P0/P1 reliability and grounding issues are closed.
+- Release identity is `compass-adapter:v3`; runtime behavior remains local-only and fail-closed.
 
-### Gate 4 release evidence
+### Gate 5–6 release evidence
 
 - [ ] Freeze model, adapter, tokenizer, prompt/configuration, dataset, and benchmark revisions.
 - [ ] Complete financial golden-suite and grounding verification with zero unsupported numeric claims.

@@ -1,0 +1,28 @@
+--- TICKET 19: CROSS-DEVICE SETUP AND DATA UI ---
+{
+  "required_columns": [
+    "date",
+    "description",
+    "amount",
+    "account",
+    "transaction_id"
+  ],
+  "canonical_csv_headers": [
+    "date",
+    "description",
+    "amount",
+    "account",
+    "transaction_id"
+  ],
+  "good_imported_rows": 1,
+  "bad_imported_rows": 0,
+  "bad_issues": [
+    "Use exactly these unique columns: date,description,amount,account,transaction_id"
+  ],
+  "non_utf8_imported_rows": 0,
+  "non_utf8_issues": [
+    "Save the statement as UTF-8 CSV and try again."
+  ]
+}
+
+--- ACCEPTANCE PASSED: Supported format imports; unsupported format fails clearly ---

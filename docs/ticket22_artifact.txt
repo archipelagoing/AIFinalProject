@@ -1,0 +1,28 @@
+--- TICKET 22: ADDITIONAL CSV FORMAT ---
+{
+  "supported_mappings": [
+    "canonical",
+    "debit_credit"
+  ],
+  "imported_rows": 3,
+  "issues": [],
+  "sample_rows": [
+    {
+      "source_id": "T1001",
+      "amount_cents": -127500,
+      "posted_date": "2026-01-01"
+    },
+    {
+      "source_id": "T1002",
+      "amount_cents": -2802,
+      "posted_date": "2026-01-03"
+    },
+    {
+      "source_id": "T1003",
+      "amount_cents": 370000,
+      "posted_date": "2026-01-05"
+    }
+  ]
+}
+
+--- ACCEPTANCE PASSED: Third supported CSV format imports correctly ---

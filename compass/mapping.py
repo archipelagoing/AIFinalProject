@@ -80,3 +80,20 @@ CANONICAL_MAPPING = ColumnMapping(
     date_column="date", description_column="description", amount_mode="inflow_positive",
     account_column="account", transaction_id_column="transaction_id", amount_column="amount",
 )
+
+DEBIT_CREDIT_MAPPING = ColumnMapping(
+    date_column="date",
+    description_column="description",
+    amount_mode="debit_credit",
+    account_column="account",
+    transaction_id_column="transaction_id",
+    debit_column="debit",
+    credit_column="credit",
+    date_format="%Y-%m-%d",
+)
+
+# Explicit registry of supported named mappings.
+SUPPORTED_MAPPINGS = {
+    "canonical": CANONICAL_MAPPING,
+    "debit_credit": DEBIT_CREDIT_MAPPING,
+}

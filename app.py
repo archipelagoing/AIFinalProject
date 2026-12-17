@@ -16,7 +16,7 @@ import streamlit as st
 from compass import analytics, classification, db, importer, ollama, pig, questions, scenarios
 from compass.contracts import Transaction, TransactionType, format_money, parse_amount_cents
 from compass.charts import guess_actual_chart
-from compass.mapping import ColumnMapping
+from compass.mapping import ColumnMapping, SUPPORTED_MAPPINGS
 from OmApp.app import (
     show_awards as om_show_awards,
     show_guess as om_show_guess,
@@ -635,7 +635,15 @@ def show_review(connection: sqlite3.Connection, summary: analytics.MonthSummary)
 def mapping_controls(upload) -> tuple[ColumnMapping | None, bool, str]:
     custom = st.checkbox("Map a different CSV layout", key="use_column_mapping")
     if not custom:
+        preset = st.selectbox(
+            "Statement format preset",
+            ["canonical", "debit_credit"],
+            key="mapping_preset",
+        )
+        if preset == "debit_credit":
+            return SUPPORTED_MAPPINGS["debit_credit"], True, "debit_credit"
         return None, True, "canonical"
+
     if upload is None:
         st.info("Choose a CSV before configuring its columns.")
         return None, False, "no-file"

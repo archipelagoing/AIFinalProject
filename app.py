@@ -13,7 +13,7 @@ if sys.version_info < (3, 11):
 
 import streamlit as st
 
-from compass import analytics, classification, db, grounding, importer, ollama, pig, questions, scenarios, slm_runtime
+from compass import analytics, classification, db, grounding, importer, ollama, pig, questions, scenarios, slm_conversation, slm_runtime
 from compass.contracts import Transaction, TransactionType, format_money, parse_amount_cents
 from compass.charts import dollar_bars, guess_actual_chart
 from compass.mapping import ColumnMapping
@@ -56,6 +56,11 @@ def show_story_transition(label: str, key: str) -> None:
     st.markdown(
         f'<div class="compass-story-transition" data-transition="{key}" aria-hidden="true">'
         f'<span></span><small>{safe_label}</small><span></span></div>', unsafe_allow_html=True)
+
+
+@st.cache_resource(show_spinner=False)
+def load_local_conversation() -> slm_conversation.LocalSLMConversation:
+    return slm_conversation.LocalSLMConversation.load()
 
 
 def show_import_report(result: importer.ImportResult) -> None:
@@ -418,6 +423,14 @@ def show_questions(transactions, imports: dict, selected_month: str,
         st.session_state["pig_state"] = "idle"
     st.divider()
     st.subheader("Ask Compass")
+    try:
+        local_conversation = load_local_conversation()
+        slm_ready = True
+        st.success(f"Local SLM conversation active · {local_conversation.adapter_revision}")
+    except slm_conversation.SLMConversationError as error:
+        local_conversation = None
+        slm_ready = False
+        st.error(f"Local SLM degraded · normal model conversation unavailable: {error}")
     st.caption("Ask one question for one imported month. Without a month, the selected snapshot month is used. All imported accounts are included. Answers recalculate from current classifications on every rerun.")
     tone = st.selectbox("Response tone", ["Warm", "Clear", "Direct"], key="ask_tone")
     with st.expander("Supported questions"):
@@ -431,7 +444,7 @@ def show_questions(transactions, imports: dict, selected_month: str,
         narration_enabled = st.checkbox("Use Ollama for non-numeric wording", key="ollama_narration_enabled", disabled=not ollama_mode)
         model = st.text_input("Installed local model name", max_chars=120, key="ollama_model")
         confirmed = st.checkbox("I disabled cloud features in the local Ollama server", key="ollama_local_only")
-        release_enabled = ollama_mode and enabled and ollama.release_adapter_is_frozen(model)
+        release_enabled = enabled and ollama.release_adapter_is_frozen(model)
         routing_model = model if ollama.release_adapter_is_frozen(model) else ""
         st.caption("Set OLLAMA_NO_CLOUD=1 for the Ollama server and restart it before enabling. Requests use only 127.0.0.1:11434; remote models are rejected. Routing sends the question and validated intent. Narration sends only the validated tool name and selects an approved non-numeric line. The model does no arithmetic. Unsupported questions still require clarification; failures fall back within a 4-second deadline.")
     with st.form("ask_compass"):
@@ -447,17 +460,26 @@ def show_questions(transactions, imports: dict, selected_month: str,
         st.session_state["pig_state"] = pig.transition(st.session_state["pig_state"], "submit")
         with st.status("Checking the local calculation route…", expanded=False) as progress:
             try:
-                _, status = ollama.route(question, transactions, selected_month, model=routing_model,
-                                         enabled=ollama_mode and enabled, local_only_confirmed=confirmed)
-                st.session_state["routing_status"] = status
                 validated_request = questions.parse_question(question, transactions, selected_month)
+                if local_conversation is not None:
+                    try:
+                        local_conversation.route(question, validated_request)
+                        status = "Fine-tuned local SLM route validated"
+                    except slm_conversation.SLMConversationError as error:
+                        status = f"Degraded mode: local SLM response invalid ({error})"
+                else:
+                    status = "Degraded mode: local SLM unavailable; deterministic answer clearly labeled"
+                if ollama_mode and enabled:
+                    _, status = ollama.route(question, transactions, selected_month, model=routing_model,
+                                             enabled=True, local_only_confirmed=confirmed)
+                st.session_state["routing_status"] = status
                 answer = questions.execute(transactions, validated_request)
                 summary = analytics.summarize_month(transactions, validated_request.month)
                 st.session_state["pig_state"] = pig.transition(st.session_state["pig_state"], "success")
                 # Imported activity has no verified full-statement coverage.
                 if summary.rows:
                     st.session_state["pig_state"] = pig.transition(st.session_state["pig_state"], "partial")
-                if narration_enabled:
+                if narration_enabled and ollama_mode:
                     wording, narration_status = ollama.narrate(
                         validated_request, model=model, enabled=True,
                         local_only_confirmed=confirmed,
@@ -480,7 +502,8 @@ def show_questions(transactions, imports: dict, selected_month: str,
         st.write(st.session_state["asked_question"])
     with st.chat_message("assistant"):
         route_label = st.session_state.get("routing_status", "Deterministic routing")
-        st.caption(("Local AI router · " if enabled and confirmed else "Local AI router off · ") + route_label)
+        router_prefix = "Local AI router · " if enabled and confirmed else "Local AI router off · "
+        st.caption(router_prefix + ("Local SLM · " if slm_ready else "Degraded deterministic mode · ") + route_label)
     try:
         request = questions.parse_question(st.session_state["asked_question"], transactions, selected_month)
         answer = questions.execute(transactions, request)

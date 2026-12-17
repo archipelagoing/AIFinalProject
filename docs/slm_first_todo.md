@@ -28,17 +28,23 @@ only authority for financial arithmetic and evidence.
 
 ## 2. Make the SLM the normal conversational path
 
-- [ ] Replace the current optional narration path in `app.py` and
+- [x] Replace the current optional narration path in `app.py` and
   `compass/ollama.py` with a single local-SLM conversation service.
-- [ ] Route every chat message through the fine-tuned SLM before selecting a
+- [x] Route every chat message through the fine-tuned SLM before selecting a
   tool or producing a response.
 - [ ] Route Wrapped narration, What If? explanations, clarification questions,
   and follow-up suggestions through the same SLM service.
-- [ ] Remove UI wording that presents the local model as an optional add-on.
-- [ ] Display a persistent model-status indicator showing that local SLM mode
+- [x] Remove UI wording that presents the local model as an optional add-on.
+- [x] Display a persistent model-status indicator showing that local SLM mode
   is active.
-- [ ] Add an explicit degraded state when the SLM cannot load. Do not silently
+- [x] Add an explicit degraded state when the SLM cannot load. Do not silently
   present fallback copy as model-generated.
+
+### Evidence
+
+- Conversation service: `compass/slm_conversation.py`
+- Primary chat integration and persistent status: `app.py`
+- Ollama remains separately opt-in through `COMPASS_ENABLE_OLLAMA=1`
 
 ## 3. Implement constrained model orchestration
 
@@ -120,6 +126,38 @@ only authority for financial arithmetic and evidence.
   conversational mode.
 - [ ] Attach the implementation commit, test output, evaluation JSON, and
   final interaction recording.
+
+## 9. Optional Ollama compatibility path
+
+This path is optional and must remain separate from the default direct
+Hugging Face/PEFT runtime. Ollama must never silently replace the fine-tuned
+local SLM in the normal launch.
+
+- [ ] Confirm the exact Ollama version and supported Qwen3 model format on the
+  target ARM64 machine.
+- [ ] Export the pinned Qwen3 base model to a compatible GGUF representation,
+  or document the supported Ollama base model tag if conversion is unnecessary.
+- [ ] Merge the LoRA adapter into the pinned base model, or convert the PEFT
+  adapter into an Ollama-compatible adapter format without changing tokenizer,
+  prompt, or model revisions.
+- [ ] Create a versioned `ollama/Modelfile` with the base model, adapter or
+  merged model, system prompt, stop tokens, context length, and temperature.
+- [ ] Build a versioned model tag such as `compass-qwen3-1.7b:v1` and record
+  its digest in `model/slm_runtime_manifest.json`.
+- [ ] Add a conversion script under `scripts/ollama/` that fails closed when
+  the base revision, adapter revision, tokenizer, or conversion tool version
+  does not match the manifest.
+- [ ] Compare direct PEFT output and Ollama output on the same locked prompts.
+  Require matching tool decisions, abstentions, evidence behavior, and
+  non-numeric narration policy.
+- [ ] Verify Ollama never receives raw transaction rows or unrestricted tools.
+- [ ] Keep Ollama disabled by default; require
+  `COMPASS_ENABLE_OLLAMA=1 streamlit run app.py` for the alternate mode.
+- [ ] Show the Ollama model tag and digest in the UI when that mode is active.
+- [ ] Add tests for missing Ollama, wrong model tag, digest mismatch, cloud
+  endpoint configuration, invalid tool calls, and conversion reproducibility.
+- [ ] Document that Ollama compatibility is an alternate local runtime, not a
+  substitute for the verified direct PEFT runtime, until parity evidence passes.
 
 ## Definition of done
 

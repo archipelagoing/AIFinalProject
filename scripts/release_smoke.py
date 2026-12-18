@@ -197,7 +197,7 @@ async def run(record: bool, output: Path):
                         await asyncio.sleep(max(0, started + number * 9 - time.monotonic()))
 
                 await page.goto(server.url)
-                await expect(page.get_by_text("No transactions imported yet.", exact=False)).to_be_visible()
+                await expect(page.get_by_role("button", name="Load fictional checking statement", exact=True)).to_be_visible()
                 await page.get_by_role("button", name="Load fictional checking statement").scroll_into_view_if_needed()
                 await checkpoint(1, "Start with an empty local workspace")
 

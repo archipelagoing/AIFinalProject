@@ -1,9 +1,10 @@
 # Compass
 
 Compass is a local-first financial companion for turning fictional bank
-statements into understandable, evidence-backed stories. Deterministic tools
-calculate every financial fact; the local SLM handles conversational routing,
-explanations, Wrapped narration, and follow-up questions.
+statements into understandable, evidence-backed stories. The current Streamlit
+app provides Home, Import, Transactions, Wrapped, and Confessional workspaces.
+Deterministic tools calculate every financial fact; the local SLM handles
+conversation and narration when its pinned runtime is available.
 
 ![Compass Financial X-Ray](docs/demo/cmp-1114-d4-03-xray.png)
 
@@ -15,9 +16,9 @@ explanations, Wrapped narration, and follow-up questions.
 ![What If? scenario](docs/assets/screenshots/05-checkpoint.png)
 
 Captured from the current app with:
-`python scripts/release_smoke.py --output docs/assets/screenshots`
-using fictional data, a temporary database, desktop/mobile checks, and reduced
-motion.
+`COMPASS_DISABLE_SLM=1 python scripts/release_smoke.py --output docs/assets/screenshots`
+using fictional data, a temporary database, desktop/mobile checks, reduced
+motion, restart persistence, deletion, evidence, Wrapped, and What If? flows.
 
 Compass makes the source behind a result visible: inspect the rows, understand
 the calculation, then explore a story or scenario from the same local data.
@@ -34,7 +35,7 @@ the calculation, then explore a story or scenario from the same local data.
 
 ## Run locally
 
-Requirements: Python 3.11+ and, on Apple Silicon, the ARM64 Python environment.
+Requirements: Python 3.11+ and, on Apple Silicon, an ARM64 Python environment.
 
 ```sh
 python3 -m venv .venv-arm64
@@ -47,11 +48,11 @@ Open the local URL printed by Streamlit, normally
 `http://127.0.0.1:8501`. Load one of the fictional fixtures or import a CSV
 with columns `date, description, amount, account, transaction_id`.
 
-The normal conversational experience requires the pinned local SLM and adapter
+The normal conversational experience uses the pinned local SLM and adapter
 described in [`model/slm_runtime_manifest.json`](model/slm_runtime_manifest.json).
-Compass never sends financial data to a cloud model. The SLM may choose an
-approved tool and explain its result; deterministic tools remain authoritative
-for amounts and evidence.
+If that runtime cannot load, Compass shows an explicit degraded state and keeps
+deterministic answers clearly labeled. Compass never sends financial data to a
+cloud model. Deterministic tools remain authoritative for amounts and evidence.
 
 ### Optional Ollama developer mode
 
@@ -65,7 +66,7 @@ COMPASS_ENABLE_OLLAMA=1 streamlit run app.py
 The Ollama controls then become available. Use only a local adapter and disable
 cloud features in the Ollama server.
 
-## Verify
+## Verify the current app
 
 ```sh
 source .venv-arm64/bin/activate
@@ -73,10 +74,12 @@ python -m pytest -q
 npm test
 python scripts/audit_fixtures.py
 python scripts/audit_privacy.py
+COMPASS_DISABLE_SLM=1 python scripts/release_smoke.py --output docs/assets/screenshots
 ```
 
-Run the verification commands above after setup; the repository records detailed
-release evidence under `model/` and `docs/`.
+The smoke report records the verified current journey in
+`docs/assets/screenshots/smoke-report.json`. It uses fictional data and a
+temporary database only.
 
 ## Privacy and limitations
 

@@ -1,35 +1,34 @@
 {
   "ticket": "CMP-1126-D3-03",
-  "status": "source-audit-complete-runtime-network-test-pending",
+  "status": "verified-source-audit-and-runtime-smoke",
   "runtime": {
     "browser_storage": "localStorage only",
     "remote_api_calls_in_app_code": false,
     "third_party_scripts_fonts_cdns": false,
     "same_origin_demo_fetch": true,
     "raw_statement_upload": false,
-    "telemetry_or_analytics": false
+    "telemetry_or_analytics": false,
+    "browser_external_hosts_attempted": [],
+    "backend_external_attempts": false,
+    "browser_errors": []
   },
-  "model_download_exception": "The Qwen base model may be downloaded from Hugging Face during setup. After the model and adapter are cached, runtime should be tested with HF_HUB_OFFLINE=1 and network disabled.",
-  "known_local_storage_keys": [
-    "compass:alpha:1",
-    "compass:chat-tone:1",
-    "compass:confessional-context:1",
-    "compass:wrapped-context:1"
-  ],
+  "verification_command": "PLAYWRIGHT_BROWSERS_PATH=$PWD/.local/playwright .venv-arm64/bin/python scripts/release_smoke.py",
   "verified_artifacts": [
+    "artifacts/release/smoke-report.json",
+    "artifacts/release/01-checkpoint.png",
+    "artifacts/release/09-checkpoint.png",
+    "artifacts/release/deleted-empty-state.png",
+    "artifacts/release/mobile-snapshot.png",
+    "artifacts/release/wrapped-story-end-to-end.png",
     "docs/README.md",
     "docs/app.js",
     "docs/storage.js",
     "training/artifacts/g3d3_qwen3_1_7b_qlora"
   ],
-  "pending_runtime_checks": [
-    "Run cached model inference with network disabled.",
-    "Capture outbound connection attempts during model inference and browser use.",
-    "Inspect logs, caches, exports, and temporary files after the offline run."
-  ],
+  "model_download_exception": "The Qwen base model may be downloaded during setup. Runtime smoke blocks external connections and does not exercise model download.",
   "limitations": [
     "Browser localStorage is not encrypted.",
     "The hosting provider can observe normal web-request metadata.",
-    "This source audit is not a security audit."
+    "This source and runtime smoke is not a security certification."
   ]
 }

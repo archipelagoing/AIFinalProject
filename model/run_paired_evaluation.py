@@ -86,6 +86,8 @@ def main():
     parser.add_argument("--base", default="Qwen/Qwen3-1.7B")
     parser.add_argument("--adapter", type=Path)
     parser.add_argument("--include-prompt-only", action="store_true")
+    parser.add_argument("--max-new-tokens", type=int, default=160,
+                        help="Deterministic generation cap; use a smaller cap for CPU smoke/evaluation runs.")
     parser.add_argument("--out", type=Path, default=ROOT / "model/gate4")
     args = parser.parse_args()
     rows = load_rows(); verify_lock(rows)
@@ -117,7 +119,7 @@ def main():
             except TypeError:
                 prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
             inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
-            start = time.perf_counter(); output = model.generate(**inputs, max_new_tokens=160, do_sample=False); elapsed = time.perf_counter() - start
+            start = time.perf_counter(); output = model.generate(**inputs, max_new_tokens=args.max_new_tokens, do_sample=False); elapsed = time.perf_counter() - start
             raw = tokenizer.decode(output[0][inputs.input_ids.shape[1]:], skip_special_tokens=True)
             parsed = parse_json(raw); selected = parsed.get("tool") if parsed else None
             results.append({"model": label, "question": row["question"], "scenario": row["scenario"], "expected_tool": row["expected_tool"], "selected_tool": selected, "parse_success": parsed is not None, "tool_match": selected == row["expected_tool"], "valid_arguments": check_args(row, parsed), "grounded": not bool(re.search(r"[$€£]\s?\d|\b\d+[.]\d{2}\b", raw)), "appropriate_clarification": bool(parsed and parsed.get("needs_clarification")) == (row["expected_tool"] is None), "possible_numeric_invention": bool(re.search(r"[$€£]\s?\d|\b\d+[.]\d{2}\b", raw)), "latency_seconds": round(elapsed, 4), "raw_response": raw})

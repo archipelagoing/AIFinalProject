@@ -13,8 +13,13 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[1]
 FICTIONAL_CSV_NAMES = (
     "synthetic_checking_2026_Jan-Jun.csv", "synthetic_savings_2026_Jan-Jun.csv",
+    "synthetic_debit_credit_2026_Jan-Jun.csv",
     "synthetic_ground_truth.csv",
 )
+APPROVED_NON_FINANCIAL_CSVS = {
+    "dev-dependencies.csv",
+    "scripts/robustness/raw/bootstrap_counts.csv",  # ticket 22: resample counts, no transactions
+}
 APPROVED_SYNTHETIC_PREFIXES = (
     "scripts/synthetic_data/",
     "scripts/synthetic_data_dev2/",
@@ -42,13 +47,17 @@ def is_planning_matrix(path: Path, plan: Path) -> bool:
     fields = ["requirement_id", "requirement_description", "ticket_id", "mapping_status",
               "verification_status", "automated_test_id", "evidence_url"]
     try:
-        # The repository keeps planning documents under planning/, while older
-        # callers may still pass the historical repository-root path.
+        # The submission keeps planning documents in the dated archive, while
+        # older callers may still pass the historical repository-root path.
         if not plan.is_file():
-            candidate = plan.parent / "planning" / plan.name
-            if candidate.is_file():
-                plan = candidate
-        tickets = set(re.findall(r"^- \[[ xX]\] \*\*(CMP-\d{4}-D[1-4]-\d{2})\b", plan.read_text(), re.M))
+            for candidate in (
+                plan.parent / "planning" / plan.name,
+                plan.parent / "archive" / "submission-2026-12-17" / plan.name,
+            ):
+                if candidate.is_file():
+                    plan = candidate
+                    break
+        tickets = set(re.findall(r"^- \[[ xX]\] \*\*(CMP-\d{4}-D[1-4]-\d{2})\b", plan.read_text(encoding="utf-8"), re.M))
         with path.open(encoding="utf-8-sig", newline="") as source:
             reader = csv.DictReader(source, strict=True)
             if reader.fieldnames != fields:
@@ -67,8 +76,8 @@ def is_planning_matrix(path: Path, plan: Path) -> bool:
 
 def context_privacy_contract(root: Path = ROOT) -> bool:
     """Check the local memory path's consent, separation, deletion, and model boundaries."""
-    database = (root / "compass" / "db.py").read_text()
-    application = (root / "app.py").read_text()
+    database = (root / "compass" / "db.py").read_text(encoding="utf-8")
+    application = (root / "app.py").read_text(encoding="utf-8")
     tree = ast.parse(application)
     save_start = database.find("def save_user_context(")
     save_end = database.find("\ndef list_user_context(", save_start)
@@ -96,6 +105,18 @@ def context_privacy_contract(root: Path = ROOT) -> bool:
     return consent_is_explicit and separate_and_deletable and ui_is_opt_in and model_calls_exclude_context
 
 
+def model_release_contract(root: Path = ROOT) -> bool:
+    adapter = (root / "compass" / "ollama.py").read_text()
+    application = (root / "app.py").read_text()
+    return (
+        'FROZEN_ADAPTER_REVISION = "compass-adapter:v3"' in adapter
+        and "release_adapter_is_frozen" in adapter
+        and "FROZEN_ADAPTER_REVISION" in application
+        and "release_enabled = enabled and ollama.release_adapter_is_frozen(model)" in application
+        and 'routing_model = model if ollama.release_adapter_is_frozen(model) else ""' in application
+    )
+
+
 def audit(root: Path = ROOT) -> dict:
     tracked = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True).stdout.decode().split("\0")
     findings = []
@@ -107,7 +128,10 @@ def audit(root: Path = ROOT) -> dict:
         if not path.is_file():  # Unrelated local deletions are not part of this release.
             continue
         if path.suffix == ".csv":
-            if Path(name).name == "COMPASS_COVERAGE_MATRIX.csv":
+            if name in APPROVED_NON_FINANCIAL_CSVS:
+                # Planning metadata only; this is not statement or transaction data.
+                pass
+            elif Path(name).name == "COMPASS_COVERAGE_MATRIX.csv":
                 planning_csv_count += 1
                 if not is_planning_matrix(path, root / "COMPASS_ENGINEERING_PLAN.md"):
                     findings.append({"path": name, "reason": "Planning CSV has invalid schema or unknown ticket references"})
@@ -121,17 +145,17 @@ def audit(root: Path = ROOT) -> dict:
             else:
                 findings.append({"path": name, "reason": "CSV is not a matching approved fictional fixture"})
         if (path.suffix in {".db", ".sqlite", ".sqlite3"} or path.name.startswith(".env")
-                or name.startswith(("private-uploads/", ".local/", ".venv/"))
+                or name.startswith(("private-uploads/", ".local/", ".venv/", ".venv-arm64/"))
                 or name == ".streamlit/secrets.toml"):
             findings.append({"path": name, "reason": "Private/generated artifact is tracked"})
         try:
-            text = path.read_text()
+            text = path.read_text(encoding="utf-8")
         except (UnicodeError, OSError):
             continue
         scanned += 1
         for number in secret_lines(text):
             findings.append({"path": name, "line": number, "reason": "Possible secret; value redacted"})
-    config = tomllib.loads((root / ".streamlit/config.toml").read_text())
+    config = tomllib.loads((root / ".streamlit/config.toml").read_text(encoding="utf-8"))
     expected = [("browser", "gatherUsageStats", False), ("server", "address", "127.0.0.1"),
                 ("server", "enableCORS", True), ("server", "enableXsrfProtection", True),
                 ("client", "showErrorDetails", "none")]
@@ -139,7 +163,7 @@ def audit(root: Path = ROOT) -> dict:
         if config.get(section, {}).get(key) != value:
             findings.append({"path": ".streamlit/config.toml", "reason": f"Check {section}.{key}"})
     for path in [root / "app.py", *(root / "compass").glob("*.py")]:
-        for node in ast.walk(ast.parse(path.read_text())):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             names = ([alias.name for alias in node.names] if isinstance(node, ast.Import)
                      else [node.module or ""] if isinstance(node, ast.ImportFrom) else [])
             if path.name != "ollama.py" and any(name.split(".")[0] in {"socket", "requests", "http", "urllib", "httpx", "boto3", "openai"} for name in names):

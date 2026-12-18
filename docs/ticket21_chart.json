@@ -1,0 +1,13 @@
+--- CHART-READY DATA ---
+{
+  "labels": [
+    "Type accuracy",
+    "Category accuracy",
+    "Coverage"
+  ],
+  "values": [
+    100.0,
+    100.0,
+    100.0
+  ]
+}

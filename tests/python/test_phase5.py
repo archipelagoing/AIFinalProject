@@ -74,10 +74,10 @@ def test_local_security_config_and_generated_artifact_ignores():
     assert config["server"]["enableCORS"] is True
     assert config["client"]["showErrorDetails"] == "none"
     assert ":http" not in config["theme"]["font"]
-    private_paths = [".venv/example", "example.db", "example.db-wal", "example.db-shm", "example.sqlite3",
+    private_paths = [".venv/example", ".venv-arm64/example", "example.db", "example.db-wal", "example.db-shm", "example.sqlite3",
                      ".env", ".env.production", "private-uploads/bank.csv", "__pycache__/x.pyc", ".pytest_cache/x", ".local/compass.db", ".streamlit/secrets.toml"]
-    result = subprocess.run(["git", "check-ignore", "--stdin"], cwd=ROOT, input="\n".join(private_paths) + "\n", text=True, capture_output=True, check=True)
-    assert set(result.stdout.splitlines()) == set(private_paths)
+    result = subprocess.run(["git", "check-ignore", "--stdin"], cwd=ROOT, input=("\n".join(private_paths) + "\n").encode(), capture_output=True, check=True)
+    assert set(result.stdout.decode().splitlines()) == set(private_paths)
     assert subprocess.run(["git", "check-ignore", "fixtures/synthetic_checking_2026_Jan-Jun.csv"], cwd=ROOT, capture_output=True).returncode == 1
 
 
@@ -92,8 +92,8 @@ def test_offline_secret_inspection_reports_lines_without_values():
 def test_ticket_matrix_is_validated_separately_from_financial_csv(tmp_path):
     from scripts.audit_privacy import is_planning_matrix
 
-    plan = ROOT / "COMPASS_ENGINEERING_PLAN.md"
-    matrix = ROOT / "COMPASS_COVERAGE_MATRIX.csv"
+    plan = ROOT / "archive/submission-2026-12-17/COMPASS_ENGINEERING_PLAN.md"
+    matrix = ROOT / "archive/submission-2026-12-17/COMPASS_COVERAGE_MATRIX.csv"
     assert is_planning_matrix(matrix, plan)
     invalid = tmp_path / matrix.name
     invalid.write_text("date,description,amount,account,transaction_id\n2026-05-01,Private,-1,Checking,a\n")

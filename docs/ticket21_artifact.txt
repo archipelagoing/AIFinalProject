@@ -1,0 +1,27 @@
+--- TICKET 21: DATA QUALITY BENCHMARK ---
+{
+  "imported_rows": 164,
+  "ground_truth_rows": 164,
+  "type_accuracy": 1.0,
+  "category_accuracy": 1.0,
+  "months_expected": 6,
+  "months_present": 6,
+  "months_matched_expected_totals": 6,
+  "coverage": 1.0,
+  "correction_success": true,
+  "correction_original_category": "Housing"
+}
+
+--- CHART-READY DATA ---
+{
+  "labels": [
+    "Type accuracy",
+    "Category accuracy",
+    "Coverage"
+  ],
+  "values": [
+    100.0,
+    100.0,
+    100.0
+  ]
+}

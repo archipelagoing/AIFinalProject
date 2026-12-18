@@ -410,17 +410,18 @@ def test_new_question_clears_previous_model_text(tmp_path, monkeypatch):
     assert not any("couldn't verify" in w.value for w in app.warning)
 
 
-def test_app_routes_all_ask_compass_prose_through_display_text():
-    """Static guard: show_questions() uses questions.display_text and never prints the tone
+def test_app_routes_all_ask_compass_prose_through_grounding():
+    """Static guard: show_questions() uses grounding.ground_answer (ticket 17, which runs the
+    claim verifier) and never prints the tone
     copy or a model answer directly."""
     tree = ast.parse((ROOT / "app.py").read_text(encoding="utf-8"))
     fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "show_questions")
     source = ast.get_source_segment((ROOT / "app.py").read_text(encoding="utf-8"), fn)
-    assert "questions.display_text(" in source
-    assert "verified.display_text" in source
+    assert "grounding.ground_answer(" in source
+    assert "grounded.text" in source
     for call in ast.walk(fn):
         if isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute) \
                 and isinstance(call.func.value, ast.Name) and call.func.value.id == "st":
             for arg in call.args:
                 names = {n.id for n in ast.walk(arg) if isinstance(n, ast.Name)}
-                assert not names & {"tone_copy", "model_text"}, ast.unparse(call)
+                assert not names & {"tone_copy", "model_text", "answer_text"}, ast.unparse(call)

@@ -421,6 +421,7 @@ def test_streamlit_stopped_router_and_unsupported_question(tmp_path, monkeypatch
     from streamlit.testing.v1 import AppTest
 
     monkeypatch.setenv("COMPASS_DB_PATH", str(tmp_path / "fallback.db"))
+    monkeypatch.setenv("COMPASS_ENABLE_OLLAMA", "1")
     def refused(*args):
         raise ConnectionRefusedError()
     monkeypatch.setattr(ollama, "_post", refused)

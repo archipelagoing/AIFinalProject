@@ -22,6 +22,11 @@ def test_bar_chart_sorts_exact_cent_values_and_keeps_refund_negative():
     assert [row.label for row in chart.rows] == ["Food", "Refunds"]
     assert chart.minimum_cents == -125 and chart.maximum_cents == 12000
     assert "zero" in chart.description
+    assert chart.accessible_label.startswith("Spending by category.")
+    assert chart.accessible_rows == (
+        {"Label": "Food", "Value": "$120.00", "Detail": "Amount (cents)"},
+        {"Label": "Refunds", "Value": "−$1.25", "Detail": "Amount (cents)"},
+    )
 
 
 def test_daily_heatmap_and_slope_are_source_backed():

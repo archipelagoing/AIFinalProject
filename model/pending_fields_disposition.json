@@ -1,0 +1,23 @@
+{
+  "reviewed_on": "2026-12-17",
+  "status": "all pending fields reviewed",
+  "completed_fields": [
+    "model/gate4_benchmark_lock.json: comparison.base_results",
+    "model/gate4_benchmark_lock.json: comparison.tuned_results",
+    "model/gate4/failure_regression_matrix.json: automated_cases.context_overflow"
+  ],
+  "deferred_scope": [
+    {"file": "model/gate4_benchmark_lock.json", "field": "comparison.independent_review", "reason": "Requires an independent reviewer; no reviewer authority is available in this session."},
+    {"file": "model/gate4/independent_review_packet.json", "field": "status", "reason": "Independent review is outside the available self-audit scope."},
+    {"file": "model/gate4/p0_p1_review_checklist.json", "field": "reviewer_status/decision", "reason": "Automated checks pass; independent confirmation is unavailable."},
+    {"file": "model/gate4/paired_report.json", "field": "limitations", "reason": "Tone, memory, and independent split review are not measured by this benchmark."},
+    {"file": "model/gate4/tone_memory_evaluation.json", "field": "status", "reason": "Automated contract checks are complete; human tone/memory evaluation is deferred."},
+    {"file": "model/gate5_usability_pilot_evidence.json", "field": "status", "reason": "Automated rehearsal exists; human sessions require participants and consent."},
+    {"file": "model/gate5_failure_regression_evidence.json", "field": "known_limitations", "reason": "Independent reviewer sign-off is unavailable; production context capacity is not measured."},
+    {"file": "model/gate5_explanation_ui_evidence.json", "field": "pending sign-off", "reason": "Final reviewer sign-off is outside the available self-audit scope."},
+    {"file": "model/gate5_privacy_offline_evidence.json", "field": "pending review", "reason": "Cross-owner review is unavailable; observed privacy/offline evidence is retained."},
+    {"file": "model/gate6_followup_suggestions_evidence.json", "field": "pending", "reason": "PR/reviewer fields are administrative and deferred; implementation and tests are complete."},
+    {"file": "model/gate6_story_transitions_evidence.json", "field": "pending", "reason": "PR/reviewer fields are administrative and deferred; implementation and tests are complete."},
+    {"file": "model/gate6_release_self_audit.json", "field": "known_limitations", "reason": "Production context-window capacity and independent approval remain explicitly unmeasured/deferred."}
+  ]
+}

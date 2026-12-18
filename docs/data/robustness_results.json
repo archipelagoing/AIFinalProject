@@ -1,0 +1,402 @@
+{
+  "ticket": "CMP-1128-D2-01 Benchmark robustness",
+  "meta": {
+    "git_commit": "9ae0b620558d6ca090d8f9ede648c500a9862094",
+    "uncommitted_changes": false,
+    "data_sha256": "8276c565e5f83cc78492a91400355c3af7a37a5210afb7170ce6c2e66d472981",
+    "python": "3.14.8",
+    "os": "Windows",
+    "machine": "AMD64",
+    "generated_at": "2026-12-17T07:46:24+00:00"
+  },
+  "method": {
+    "confidence": 95,
+    "seed": 42,
+    "resamples": 10000,
+    "bootstrap": "percentile method, resampling cases with replacement",
+    "wilson": "Wilson score interval",
+    "raw_counts": "scripts/robustness/raw/bootstrap_counts.csv"
+  },
+  "finance": {
+    "overall": {
+      "passed": 100,
+      "total": 100,
+      "accuracy": "100.0",
+      "wilson": {
+        "low": "96.3",
+        "high": "100.0"
+      },
+      "bootstrap": {
+        "low": "100.0",
+        "high": "100.0"
+      },
+      "small_sample": false
+    },
+    "by_category": {
+      "monthly_totals": {
+        "passed": 15,
+        "total": 15,
+        "accuracy": "100.0",
+        "wilson": {
+          "low": "79.6",
+          "high": "100.0"
+        },
+        "bootstrap": {
+          "low": "100.0",
+          "high": "100.0"
+        },
+        "small_sample": true
+      },
+      "merchant_totals": {
+        "passed": 10,
+        "total": 10,
+        "accuracy": "100.0",
+        "wilson": {
+          "low": "72.2",
+          "high": "100.0"
+        },
+        "bootstrap": {
+          "low": "100.0",
+          "high": "100.0"
+        },
+        "small_sample": true
+      },
+      "category_totals": {
+        "passed": 10,
+        "total": 10,
+        "accuracy": "100.0",
+        "wilson": {
+          "low": "72.2",
+          "high": "100.0"
+        },
+        "bootstrap": {
+          "low": "100.0",
+          "high": "100.0"
+        },
+        "small_sample": true
+      },
+      "refunds": {
+        "passed": 10,
+        "total": 10,
+        "accuracy": "100.0",
+        "wilson": {
+          "low": "72.2",
+          "high": "100.0"
+        },
+        "bootstrap": {
+          "low": "100.0",
+          "high": "100.0"
+        },
+        "small_sample": true
+      },
+      "transfers": {
+        "passed": 10,
+        "total": 10,
+        "accuracy": "100.0",
+        "wilson": {
+          "low": "72.2",
+          "high": "100.0"
+        },
+        "bootstrap": {
+          "low": "100.0",
+          "high": "100.0"
+        },
+        "small_sample": true
+      },
+      "unknown_rows": {
+        "passed": 8,
+        "total": 8,
+        "accuracy": "100.0",
+        "wilson": {
+          "low": "67.6",
+          "high": "100.0"
+        },
+        "bootstrap": {
+          "low": "100.0",
+          "high": "100.0"
+        },
+        "small_sample": true
+      },
+      "rounding": {
+        "passed": 10,
+        "total": 10,
+        "accuracy": "100.0",
+        "wilson": {
+          "low": "72.2",
+          "high": "100.0"
+        },
+        "bootstrap": {
+          "low": "100.0",
+          "high": "100.0"
+        },
+        "small_sample": true
+      },
+      "boundaries": {
+        "passed": 7,
+        "total": 7,
+        "accuracy": "100.0",
+        "wilson": {
+          "low": "64.6",
+          "high": "100.0"
+        },
+        "bootstrap": {
+          "low": "100.0",
+          "high": "100.0"
+        },
+        "small_sample": true
+      },
+      "missing_partial": {
+        "passed": 10,
+        "total": 10,
+        "accuracy": "100.0",
+        "wilson": {
+          "low": "72.2",
+          "high": "100.0"
+        },
+        "bootstrap": {
+          "low": "100.0",
+          "high": "100.0"
+        },
+        "small_sample": true
+      },
+      "corrections": {
+        "passed": 5,
+        "total": 5,
+        "accuracy": "100.0",
+        "wilson": {
+          "low": "56.6",
+          "high": "100.0"
+        },
+        "bootstrap": {
+          "low": "100.0",
+          "high": "100.0"
+        },
+        "small_sample": true
+      },
+      "what_if_guess": {
+        "passed": 5,
+        "total": 5,
+        "accuracy": "100.0",
+        "wilson": {
+          "low": "56.6",
+          "high": "100.0"
+        },
+        "bootstrap": {
+          "low": "100.0",
+          "high": "100.0"
+        },
+        "small_sample": true
+      }
+    }
+  },
+  "routing": {
+    "passed": 44,
+    "total": 56,
+    "accuracy": "78.6",
+    "wilson": {
+      "low": "66.2",
+      "high": "87.3"
+    },
+    "labels": [
+      "get_income",
+      "get_expenses",
+      "get_category_spending",
+      "get_largest_expenses",
+      "get_surplus",
+      "unsupported",
+      "missing_month"
+    ],
+    "matrix": {
+      "get_income": {
+        "get_income": 5,
+        "get_expenses": 0,
+        "get_category_spending": 0,
+        "get_largest_expenses": 0,
+        "get_surplus": 0,
+        "unsupported": 3,
+        "missing_month": 0
+      },
+      "get_expenses": {
+        "get_income": 0,
+        "get_expenses": 6,
+        "get_category_spending": 0,
+        "get_largest_expenses": 0,
+        "get_surplus": 0,
+        "unsupported": 2,
+        "missing_month": 0
+      },
+      "get_category_spending": {
+        "get_income": 0,
+        "get_expenses": 0,
+        "get_category_spending": 5,
+        "get_largest_expenses": 0,
+        "get_surplus": 0,
+        "unsupported": 3,
+        "missing_month": 0
+      },
+      "get_largest_expenses": {
+        "get_income": 0,
+        "get_expenses": 0,
+        "get_category_spending": 0,
+        "get_largest_expenses": 6,
+        "get_surplus": 0,
+        "unsupported": 2,
+        "missing_month": 0
+      },
+      "get_surplus": {
+        "get_income": 0,
+        "get_expenses": 0,
+        "get_category_spending": 0,
+        "get_largest_expenses": 0,
+        "get_surplus": 6,
+        "unsupported": 2,
+        "missing_month": 0
+      },
+      "unsupported": {
+        "get_income": 0,
+        "get_expenses": 0,
+        "get_category_spending": 0,
+        "get_largest_expenses": 0,
+        "get_surplus": 0,
+        "unsupported": 10,
+        "missing_month": 0
+      },
+      "missing_month": {
+        "get_income": 0,
+        "get_expenses": 0,
+        "get_category_spending": 0,
+        "get_largest_expenses": 0,
+        "get_surplus": 0,
+        "unsupported": 0,
+        "missing_month": 6
+      }
+    },
+    "wrong_tool_used": 0,
+    "wrong_details": 1,
+    "turned_away": 12,
+    "errors": [
+      {
+        "id": "Q05",
+        "question": "What were my earnings in March 2026?",
+        "expected_tool": "get_income",
+        "actual_tool": "unsupported"
+      },
+      {
+        "id": "Q06",
+        "question": "How much money came in during June 2026?",
+        "expected_tool": "get_income",
+        "actual_tool": "unsupported"
+      },
+      {
+        "id": "Q07",
+        "question": "How much was I paid in April 2026?",
+        "expected_tool": "get_income",
+        "actual_tool": "unsupported"
+      },
+      {
+        "id": "Q13",
+        "question": "What did I spend in July 2026?",
+        "expected_tool": "get_expenses",
+        "actual_tool": "unsupported"
+      },
+      {
+        "id": "Q14",
+        "question": "How much money went out in August 2026?",
+        "expected_tool": "get_expenses",
+        "actual_tool": "unsupported"
+      },
+      {
+        "id": "Q22",
+        "question": "What did I spend on Groceries in May 2026?",
+        "expected_tool": "get_category_spending",
+        "actual_tool": "unsupported"
+      },
+      {
+        "id": "Q23",
+        "question": "How much went to restaurants in September 2026?",
+        "expected_tool": "get_category_spending",
+        "actual_tool": "unsupported"
+      },
+      {
+        "id": "Q24",
+        "question": "Grocery spending in May 2026",
+        "expected_tool": "get_category_spending",
+        "actual_tool": "unsupported"
+      },
+      {
+        "id": "Q29",
+        "question": "What was my largest expense in June 2026?",
+        "expected_tool": "get_largest_expenses",
+        "actual_tool": "get_largest_expenses"
+      },
+      {
+        "id": "Q30",
+        "question": "Show me my 5 biggest expenses in July 2026",
+        "expected_tool": "get_largest_expenses",
+        "actual_tool": "unsupported"
+      },
+      {
+        "id": "Q31",
+        "question": "What did I spend the most on in May 2026?",
+        "expected_tool": "get_largest_expenses",
+        "actual_tool": "unsupported"
+      },
+      {
+        "id": "Q37",
+        "question": "How much did I have left over in May 2026?",
+        "expected_tool": "get_surplus",
+        "actual_tool": "unsupported"
+      },
+      {
+        "id": "Q38",
+        "question": "What did I save in April 2026?",
+        "expected_tool": "get_surplus",
+        "actual_tool": "unsupported"
+      }
+    ]
+  },
+  "grounding": {
+    "passed": 95,
+    "total": 107,
+    "labels": [
+      "source_backed",
+      "insufficient_evidence",
+      "unsupported_question",
+      "missing_coverage"
+    ],
+    "matrix": {
+      "source_backed": {
+        "source_backed": 50,
+        "insufficient_evidence": 0,
+        "unsupported_question": 12,
+        "missing_coverage": 0
+      },
+      "insufficient_evidence": {
+        "source_backed": 0,
+        "insufficient_evidence": 21,
+        "unsupported_question": 0,
+        "missing_coverage": 0
+      },
+      "unsupported_question": {
+        "source_backed": 0,
+        "insufficient_evidence": 0,
+        "unsupported_question": 14,
+        "missing_coverage": 0
+      },
+      "missing_coverage": {
+        "source_backed": 0,
+        "insufficient_evidence": 0,
+        "unsupported_question": 0,
+        "missing_coverage": 10
+      }
+    },
+    "wrongly_shown_as_backed": 0,
+    "held_back": 12
+  },
+  "limitations": [
+    "The benchmark is not a fresh test: import rules were corrected after its first run, using the same cases.",
+    "The intervals describe a different set of similar questions, not errors in bank data or other kinds of questions.",
+    "When every case passes, the bootstrap can only return 100%. The Wilson interval is the one to use.",
+    "The router questions were written by one developer, so their score is not an estimate for real users."
+  ]
+}

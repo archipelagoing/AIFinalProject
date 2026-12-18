@@ -1,0 +1,49 @@
+{
+  "ticket": "CMP-1126-D3-02",
+  "study": "Compass fictional-data usability pilot",
+  "status": "automated-rehearsal-complete-human-sessions-pending",
+  "protocol": "model/gate4/usability_pilot_protocol.md",
+  "source": "artifacts/release/smoke-report.json",
+  "data_policy": {
+    "fictional_data_only": true,
+    "participant_data_collected": false,
+    "telemetry_added": false,
+    "training_data_added": false,
+    "real_financial_data_used": false
+  },
+  "automated_rehearsal": {
+    "runs": 1,
+    "task_count": 7,
+    "tasks_covered": [
+      "load fictional demo and identify month",
+      "ask Compass for restaurant/category spending",
+      "inspect evidence rows",
+      "complete two Wrapped rounds",
+      "Wrapped-to-chat handoff and return",
+      "open What If?",
+      "explain coverage warning"
+    ],
+    "task_completion_rate": 1.0,
+    "assistance_needed": 0,
+    "interpretation": "Functional browser evidence only; this does not measure comprehension, comfort, uncertainty understanding, or perceived judgment."
+  },
+  "human_sessions": {
+    "target": 3,
+    "completed": 0,
+    "required_measures": [
+      "task completion",
+      "comprehension",
+      "comfort",
+      "uncertainty understanding",
+      "evidence inspection",
+      "recovery behavior",
+      "assistance needed",
+      "observed issue"
+    ]
+  },
+  "limitations": [
+    "No human usability conclusions are drawn until 3–5 consented fictional-data sessions are completed.",
+    "The automated rehearsal cannot establish comfort, comprehension, perceived judgment, retention, product-market fit, or financial behavior change.",
+    "No claim is made about deletion from backups, snapshots, or participant devices outside the application workspace."
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "ok": true,
+  "fictional_only": true,
+  "temporary_database": true,
+  "actual_server_restart": true,
+  "mobile_viewport": "390x844",
+  "confirmed_deletion_survived_reload": true,
+  "external_browser_hosts_attempted": [],
+  "external_backend_attempts": false,
+  "browser_errors": [],
+  "checkpoints": [
+    "Start with an empty local workspace",
+    "Import one checking fixture \u00b7 May surplus $747.06",
+    "Correct ALDI to Food at home \u00b7 source fields stay intact",
+    "Ask Compass \u00b7 $94.52 with corrected source row in X-Ray",
+    "Wrapped reveal for the uploaded May statement",
+    "Confessional accepted session-only synthetic context",
+    "Replace $1,275 rent with $1,500 \u00b7 surplus $522.06",
+    "Additional $1,500 rent \u00b7 surplus \u2212$752.94",
+    "Restart the actual server \u00b7 imported records persist",
+    "Saved correction survives restart \u00b7 fictional-data demo complete",
+    "Browser Wrapped estimate \u2192 reveal \u2192 income \u2192 award \u2192 expense \u2192 heatmap \u2192 coverage/narration",
+    "Mascot ceramic visual \u2192 neutral text fallback \u2192 deterministic chat answer",
+    "Cross-dev Wrapped story renders with coverage and source evidence"
+  ],
+  "recorded": false,
+  "gate2_flows": {
+    "import": true,
+    "correct": true,
+    "chat": true,
+    "xray": true
+  },
+  "wrapped_story": {
+    "browser_seven_card_flow": true,
+    "streamlit_wrapped_route": true,
+    "local_guess_reveal": true,
+    "daily_heatmap": true,
+    "coverage_and_narration": true
+  },
+  "mascot": {
+    "ceramic_visual": true,
+    "neutral_text_fallback": true,
+    "fallback_keeps_chat_available": true,
+    "reduced_motion_context": true
+  },
+  "defects": []
+}

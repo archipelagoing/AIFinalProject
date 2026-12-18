@@ -1,0 +1,29 @@
+{
+  "manifest_version": "1.0",
+  "base_model": "Qwen/Qwen3-1.7B",
+  "base_model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "adapter_path": "training/artifacts/g3d3_qwen3_1_7b_qlora",
+  "adapter_revision": "g3d3-01-qwen3-1.7b-qlora-v1",
+  "tokenizer_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "quantization": "none; LoRA adapter",
+  "python": ">=3.11,<3.15",
+  "pytorch": ">=2.15,<3",
+  "transformers": ">=4.50,<5",
+  "supported_devices": ["mps", "cpu"],
+  "default_device": "mps",
+  "ollama": {
+    "status": "optional-tag-built; parity-pending",
+    "client_version_observed": "0.40.22",
+    "model_tag": "compass-qwen3-17b-v1:latest",
+    "digest": "873edaec4c9919cdb0db81d67234f04bcccc0a959f250348b757c1b99cc16143",
+    "modelfile": "ollama/Modelfile",
+    "base_tag": "qwen3:1.7b",
+    "base_digest": null,
+    "merged_model": "model/ollama/qwen3-1.7b-compass-merged",
+    "gguf_f16": "model/ollama/qwen3-1.7b-compass-f16.gguf",
+    "gguf_quantized": "model/ollama/qwen3-1.7b-compass-q4_k_m.gguf",
+    "quantization": "Q4_K_M"
+    ,"conversion_tool": "llama.cpp"
+    ,"conversion_tool_revision": "3c7ab9acc22eb04a9bed6729c39138600eed5818"
+  }
+}

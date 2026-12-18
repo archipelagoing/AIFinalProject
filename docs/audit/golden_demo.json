@@ -1,0 +1,2488 @@
+{
+ "ticket": "CMP-1128-D2-03 Golden values for the demo statements",
+ "sources": [
+  "fixtures/synthetic_checking_2026_Jan-Jun.csv",
+  "fixtures/synthetic_savings_2026_Jan-Jun.csv",
+  "fixtures/synthetic_ground_truth.csv"
+ ],
+ "money": "integer cents",
+ "correction": {
+  "transaction_id": "T0164",
+  "type": "expense",
+  "category": "Cash"
+ },
+ "before_correction": {
+  "2026-01": {
+   "rows": 26,
+   "first_day": "2026-01-01",
+   "last_day": "2026-01-24",
+   "income": 370000,
+   "gross_expenses": 227384,
+   "refunds": 0,
+   "net_spending": 227384,
+   "surplus": 142616,
+   "average_purchase": 10336,
+   "counts": {
+    "income": 2,
+    "expense": 22,
+    "refund": 0,
+    "transfer": 2,
+    "unknown": 0
+   },
+   "transfers_absolute": 60000,
+   "unknown_absolute": 0,
+   "categories": {
+    "Housing": {
+     "net": 127500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 127500,
+     "working": "1275.00"
+    },
+    "Groceries": {
+     "net": 24994,
+     "purchases": 5,
+     "refunds": 0,
+     "average": 4999,
+     "working": "28.02 + 54.51 + 66.18 + 43.49 + 57.74"
+    },
+    "Insurance": {
+     "net": 13200,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 13200,
+     "working": "132.00"
+    },
+    "Utilities": {
+     "net": 12100,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 12100,
+     "working": "121.00"
+    },
+    "Restaurants": {
+     "net": 11268,
+     "purchases": 4,
+     "refunds": 0,
+     "average": 2817,
+     "working": "37.07 + 31.26 + 11.57 + 32.78"
+    },
+    "Transportation": {
+     "net": 11206,
+     "purchases": 3,
+     "refunds": 0,
+     "average": 3735,
+     "working": "45.41 + 26.84 + 39.81"
+    },
+    "Debt payment": {
+     "net": 11000,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 11000,
+     "working": "110.00"
+    },
+    "Phone": {
+     "net": 5800,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 5800,
+     "working": "58.00"
+    },
+    "Internet": {
+     "net": 4900,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4900,
+     "working": "49.00"
+    },
+    "Subscriptions": {
+     "net": 2748,
+     "purchases": 2,
+     "refunds": 0,
+     "average": 1374,
+     "working": "11.99 + 15.49"
+    },
+    "Fitness": {
+     "net": 1500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1500,
+     "working": "15.00"
+    },
+    "Health": {
+     "net": 1168,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1168,
+     "working": "11.68"
+    }
+   },
+   "merchants": {
+    "OAK TERRACE APARTMENTS RENT": {
+     "net": 127500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 127500,
+     "working": "1275.00"
+    },
+    "ALDI GROCERY": {
+     "net": 20645,
+     "purchases": 4,
+     "refunds": 0,
+     "average": 5161,
+     "working": "28.02 + 54.51 + 66.18 + 57.74"
+    },
+    "GEICO AUTO INSURANCE": {
+     "net": 13200,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 13200,
+     "working": "132.00"
+    },
+    "PSE&G UTILITIES": {
+     "net": 12100,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 12100,
+     "working": "121.00"
+    },
+    "STUDENT LOAN PAYMENT": {
+     "net": 11000,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 11000,
+     "working": "110.00"
+    },
+    "WAWA FUEL": {
+     "net": 8522,
+     "purchases": 2,
+     "refunds": 0,
+     "average": 4261,
+     "working": "45.41 + 39.81"
+    },
+    "VERIZON WIRELESS": {
+     "net": 5800,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 5800,
+     "working": "58.00"
+    },
+    "COMCAST INTERNET": {
+     "net": 4900,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4900,
+     "working": "49.00"
+    },
+    "TRADER JOES": {
+     "net": 4349,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4349,
+     "working": "43.49"
+    },
+    "THAI BASIL TAKEOUT": {
+     "net": 3707,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 3707,
+     "working": "37.07"
+    },
+    "CHIPOTLE": {
+     "net": 3278,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 3278,
+     "working": "32.78"
+    },
+    "SUSHI MARKET": {
+     "net": 3126,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 3126,
+     "working": "31.26"
+    },
+    "SHELL GAS": {
+     "net": 2684,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 2684,
+     "working": "26.84"
+    },
+    "NETFLIX.COM": {
+     "net": 1549,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1549,
+     "working": "15.49"
+    },
+    "PLANET FITNESS": {
+     "net": 1500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1500,
+     "working": "15.00"
+    },
+    "SPOTIFY PREMIUM": {
+     "net": 1199,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1199,
+     "working": "11.99"
+    },
+    "CVS PHARMACY": {
+     "net": 1168,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1168,
+     "working": "11.68"
+    },
+    "STARBUCKS": {
+     "net": 1157,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1157,
+     "working": "11.57"
+    }
+   },
+   "income_sources": {
+    "NORTHSTAR DESIGN PAYROLL": 370000
+   },
+   "most_active_category": {
+    "name": "Groceries",
+    "rows": 5
+   },
+   "largest": [
+    {
+     "id": "T0001",
+     "name": "OAK TERRACE APARTMENTS RENT",
+     "cents": 127500
+    },
+    {
+     "id": "T0010",
+     "name": "GEICO AUTO INSURANCE",
+     "cents": 13200
+    },
+    {
+     "id": "T0003",
+     "name": "PSE&G UTILITIES",
+     "cents": 12100
+    },
+    {
+     "id": "T0026",
+     "name": "STUDENT LOAN PAYMENT",
+     "cents": 11000
+    },
+    {
+     "id": "T0014",
+     "name": "ALDI GROCERY",
+     "cents": 6618
+    }
+   ],
+   "largest_five": 170418,
+   "daily": {
+    "2026-01-01": 127500,
+    "2026-01-03": 14902,
+    "2026-01-04": 14048,
+    "2026-01-07": 4900,
+    "2026-01-08": 5451,
+    "2026-01-09": 13200,
+    "2026-01-10": 3126,
+    "2026-01-11": 1199,
+    "2026-01-12": 2684,
+    "2026-01-13": 8167,
+    "2026-01-16": 2657,
+    "2026-01-18": 5517,
+    "2026-01-20": 3981,
+    "2026-01-22": 3278,
+    "2026-01-23": 5774,
+    "2026-01-24": 11000
+   },
+   "running": {
+    "2026-01-01": 127500,
+    "2026-01-03": 142402,
+    "2026-01-04": 156450,
+    "2026-01-07": 161350,
+    "2026-01-08": 166801,
+    "2026-01-09": 180001,
+    "2026-01-10": 183127,
+    "2026-01-11": 184326,
+    "2026-01-12": 187010,
+    "2026-01-13": 195177,
+    "2026-01-16": 197834,
+    "2026-01-18": 203351,
+    "2026-01-20": 207332,
+    "2026-01-22": 210610,
+    "2026-01-23": 216384,
+    "2026-01-24": 227384
+   },
+   "amounts": [
+    1157,
+    1168,
+    1199,
+    1500,
+    1549,
+    2684,
+    2802,
+    3126,
+    3278,
+    3707,
+    3981,
+    4349,
+    4541,
+    4900,
+    5451,
+    5774,
+    5800,
+    6618,
+    11000,
+    12100,
+    13200,
+    30000,
+    127500,
+    185000
+   ],
+   "fewer_purchases": {
+    "merchant": "ALDI GROCERY",
+    "average": 5161,
+    "saving": 41288
+   },
+   "rent": {
+    "existing": 127500,
+    "new": 147500,
+    "delta": 20000,
+    "projected": 122616,
+    "six_months": 735696
+   }
+  },
+  "2026-02": {
+   "rows": 27,
+   "first_day": "2026-02-01",
+   "last_day": "2026-02-26",
+   "income": 370000,
+   "gross_expenses": 237311,
+   "refunds": 0,
+   "net_spending": 237311,
+   "surplus": 132689,
+   "average_purchase": 10318,
+   "counts": {
+    "income": 2,
+    "expense": 23,
+    "refund": 0,
+    "transfer": 2,
+    "unknown": 0
+   },
+   "transfers_absolute": 60000,
+   "unknown_absolute": 0,
+   "categories": {
+    "Housing": {
+     "net": 127500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 127500,
+     "working": "1275.00"
+    },
+    "Groceries": {
+     "net": 34752,
+     "purchases": 5,
+     "refunds": 0,
+     "average": 6950,
+     "working": "79.57 + 59.16 + 71.37 + 44.67 + 92.75"
+    },
+    "Insurance": {
+     "net": 13200,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 13200,
+     "working": "132.00"
+    },
+    "Debt payment": {
+     "net": 11000,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 11000,
+     "working": "110.00"
+    },
+    "Utilities": {
+     "net": 11000,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 11000,
+     "working": "110.00"
+    },
+    "Transportation": {
+     "net": 10674,
+     "purchases": 3,
+     "refunds": 0,
+     "average": 3558,
+     "working": "43.15 + 29.57 + 34.02"
+    },
+    "Restaurants": {
+     "net": 7731,
+     "purchases": 4,
+     "refunds": 0,
+     "average": 1933,
+     "working": "14.77 + 21.74 + 29.46 + 11.34"
+    },
+    "Phone": {
+     "net": 5800,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 5800,
+     "working": "58.00"
+    },
+    "Internet": {
+     "net": 4900,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4900,
+     "working": "49.00"
+    },
+    "Shopping": {
+     "net": 4096,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4096,
+     "working": "40.96"
+    },
+    "Subscriptions": {
+     "net": 2748,
+     "purchases": 2,
+     "refunds": 0,
+     "average": 1374,
+     "working": "11.99 + 15.49"
+    },
+    "Health": {
+     "net": 2410,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 2410,
+     "working": "24.10"
+    },
+    "Fitness": {
+     "net": 1500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1500,
+     "working": "15.00"
+    }
+   },
+   "merchants": {
+    "OAK TERRACE APARTMENTS RENT": {
+     "net": 127500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 127500,
+     "working": "1275.00"
+    },
+    "TRADER JOES": {
+     "net": 13873,
+     "purchases": 2,
+     "refunds": 0,
+     "average": 6937,
+     "working": "79.57 + 59.16"
+    },
+    "ALDI GROCERY": {
+     "net": 13742,
+     "purchases": 2,
+     "refunds": 0,
+     "average": 6871,
+     "working": "44.67 + 92.75"
+    },
+    "GEICO AUTO INSURANCE": {
+     "net": 13200,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 13200,
+     "working": "132.00"
+    },
+    "PSE&G UTILITIES": {
+     "net": 11000,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 11000,
+     "working": "110.00"
+    },
+    "STUDENT LOAN PAYMENT": {
+     "net": 11000,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 11000,
+     "working": "110.00"
+    },
+    "SHOPRITE #105": {
+     "net": 7137,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 7137,
+     "working": "71.37"
+    },
+    "THAI BASIL TAKEOUT": {
+     "net": 6597,
+     "purchases": 3,
+     "refunds": 0,
+     "average": 2199,
+     "working": "14.77 + 21.74 + 29.46"
+    },
+    "WAWA FUEL": {
+     "net": 6359,
+     "purchases": 2,
+     "refunds": 0,
+     "average": 3180,
+     "working": "29.57 + 34.02"
+    },
+    "VERIZON WIRELESS": {
+     "net": 5800,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 5800,
+     "working": "58.00"
+    },
+    "COMCAST INTERNET": {
+     "net": 4900,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4900,
+     "working": "49.00"
+    },
+    "SHELL GAS": {
+     "net": 4315,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4315,
+     "working": "43.15"
+    },
+    "AMAZON MARKETPLACE": {
+     "net": 4096,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4096,
+     "working": "40.96"
+    },
+    "CVS PHARMACY": {
+     "net": 2410,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 2410,
+     "working": "24.10"
+    },
+    "NETFLIX.COM": {
+     "net": 1549,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1549,
+     "working": "15.49"
+    },
+    "PLANET FITNESS": {
+     "net": 1500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1500,
+     "working": "15.00"
+    },
+    "SPOTIFY PREMIUM": {
+     "net": 1199,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1199,
+     "working": "11.99"
+    },
+    "SUSHI MARKET": {
+     "net": 1134,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1134,
+     "working": "11.34"
+    }
+   },
+   "income_sources": {
+    "NORTHSTAR DESIGN PAYROLL": 370000
+   },
+   "most_active_category": {
+    "name": "Groceries",
+    "rows": 5
+   },
+   "largest": [
+    {
+     "id": "T0027",
+     "name": "OAK TERRACE APARTMENTS RENT",
+     "cents": 127500
+    },
+    {
+     "id": "T0035",
+     "name": "GEICO AUTO INSURANCE",
+     "cents": 13200
+    },
+    {
+     "id": "T0028",
+     "name": "PSE&G UTILITIES",
+     "cents": 11000
+    },
+    {
+     "id": "T0052",
+     "name": "STUDENT LOAN PAYMENT",
+     "cents": 11000
+    },
+    {
+     "id": "T0051",
+     "name": "ALDI GROCERY",
+     "cents": 9275
+    }
+   ],
+   "largest_five": 171975,
+   "daily": {
+    "2026-02-01": 127500,
+    "2026-02-03": 12477,
+    "2026-02-04": 18072,
+    "2026-02-07": 4900,
+    "2026-02-09": 21290,
+    "2026-02-11": 1199,
+    "2026-02-12": 2957,
+    "2026-02-13": 1549,
+    "2026-02-14": 7137,
+    "2026-02-15": 2946,
+    "2026-02-16": 1500,
+    "2026-02-18": 2410,
+    "2026-02-19": 4467,
+    "2026-02-20": 3402,
+    "2026-02-21": 1134,
+    "2026-02-24": 20275,
+    "2026-02-26": 4096
+   },
+   "running": {
+    "2026-02-01": 127500,
+    "2026-02-03": 139977,
+    "2026-02-04": 158049,
+    "2026-02-07": 162949,
+    "2026-02-09": 184239,
+    "2026-02-11": 185438,
+    "2026-02-12": 188395,
+    "2026-02-13": 189944,
+    "2026-02-14": 197081,
+    "2026-02-15": 200027,
+    "2026-02-16": 201527,
+    "2026-02-18": 203937,
+    "2026-02-19": 208404,
+    "2026-02-20": 211806,
+    "2026-02-21": 212940,
+    "2026-02-24": 233215,
+    "2026-02-26": 237311
+   },
+   "amounts": [
+    1134,
+    1199,
+    1477,
+    1500,
+    1549,
+    2174,
+    2410,
+    2946,
+    2957,
+    3402,
+    4096,
+    4315,
+    4467,
+    4900,
+    5800,
+    5916,
+    7137,
+    7957,
+    9275,
+    11000,
+    13200,
+    30000,
+    127500,
+    185000
+   ],
+   "fewer_purchases": {
+    "merchant": "ALDI GROCERY",
+    "average": 6871,
+    "saving": 54968
+   },
+   "rent": {
+    "existing": 127500,
+    "new": 147500,
+    "delta": 20000,
+    "projected": 112689,
+    "six_months": 676134
+   },
+   "change": 9927,
+   "change_tenths_pct": 44
+  },
+  "2026-03": {
+   "rows": 28,
+   "first_day": "2026-03-01",
+   "last_day": "2026-03-24",
+   "income": 370000,
+   "gross_expenses": 225909,
+   "refunds": 0,
+   "net_spending": 225909,
+   "surplus": 144091,
+   "average_purchase": 10269,
+   "counts": {
+    "income": 2,
+    "expense": 22,
+    "refund": 0,
+    "transfer": 4,
+    "unknown": 0
+   },
+   "transfers_absolute": 68000,
+   "unknown_absolute": 0,
+   "categories": {
+    "Housing": {
+     "net": 127500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 127500,
+     "working": "1275.00"
+    },
+    "Groceries": {
+     "net": 23234,
+     "purchases": 5,
+     "refunds": 0,
+     "average": 4647,
+     "working": "42.74 + 25.89 + 90.82 + 42.17 + 30.72"
+    },
+    "Insurance": {
+     "net": 13200,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 13200,
+     "working": "132.00"
+    },
+    "Transportation": {
+     "net": 12617,
+     "purchases": 3,
+     "refunds": 0,
+     "average": 4206,
+     "working": "51.32 + 36.29 + 38.56"
+    },
+    "Debt payment": {
+     "net": 11000,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 11000,
+     "working": "110.00"
+    },
+    "Restaurants": {
+     "net": 10987,
+     "purchases": 4,
+     "refunds": 0,
+     "average": 2747,
+     "working": "19.45 + 22.23 + 33.41 + 34.78"
+    },
+    "Utilities": {
+     "net": 10700,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 10700,
+     "working": "107.00"
+    },
+    "Phone": {
+     "net": 5800,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 5800,
+     "working": "58.00"
+    },
+    "Internet": {
+     "net": 4900,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4900,
+     "working": "49.00"
+    },
+    "Subscriptions": {
+     "net": 2748,
+     "purchases": 2,
+     "refunds": 0,
+     "average": 1374,
+     "working": "11.99 + 15.49"
+    },
+    "Health": {
+     "net": 1723,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1723,
+     "working": "17.23"
+    },
+    "Fitness": {
+     "net": 1500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1500,
+     "working": "15.00"
+    }
+   },
+   "merchants": {
+    "OAK TERRACE APARTMENTS RENT": {
+     "net": 127500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 127500,
+     "working": "1275.00"
+    },
+    "ALDI GROCERY": {
+     "net": 14743,
+     "purchases": 3,
+     "refunds": 0,
+     "average": 4914,
+     "working": "25.89 + 90.82 + 30.72"
+    },
+    "GEICO AUTO INSURANCE": {
+     "net": 13200,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 13200,
+     "working": "132.00"
+    },
+    "WAWA FUEL": {
+     "net": 12617,
+     "purchases": 3,
+     "refunds": 0,
+     "average": 4206,
+     "working": "51.32 + 36.29 + 38.56"
+    },
+    "STUDENT LOAN PAYMENT": {
+     "net": 11000,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 11000,
+     "working": "110.00"
+    },
+    "PSE&G UTILITIES": {
+     "net": 10700,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 10700,
+     "working": "107.00"
+    },
+    "VERIZON WIRELESS": {
+     "net": 5800,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 5800,
+     "working": "58.00"
+    },
+    "SUSHI MARKET": {
+     "net": 5286,
+     "purchases": 2,
+     "refunds": 0,
+     "average": 2643,
+     "working": "19.45 + 33.41"
+    },
+    "COMCAST INTERNET": {
+     "net": 4900,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4900,
+     "working": "49.00"
+    },
+    "SHOPRITE #105": {
+     "net": 4274,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4274,
+     "working": "42.74"
+    },
+    "TRADER JOES": {
+     "net": 4217,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4217,
+     "working": "42.17"
+    },
+    "STARBUCKS": {
+     "net": 3478,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 3478,
+     "working": "34.78"
+    },
+    "THAI BASIL TAKEOUT": {
+     "net": 2223,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 2223,
+     "working": "22.23"
+    },
+    "CVS PHARMACY": {
+     "net": 1723,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1723,
+     "working": "17.23"
+    },
+    "NETFLIX.COM": {
+     "net": 1549,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1549,
+     "working": "15.49"
+    },
+    "PLANET FITNESS": {
+     "net": 1500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1500,
+     "working": "15.00"
+    },
+    "SPOTIFY PREMIUM": {
+     "net": 1199,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1199,
+     "working": "11.99"
+    }
+   },
+   "income_sources": {
+    "NORTHSTAR DESIGN PAYROLL": 370000
+   },
+   "most_active_category": {
+    "name": "Groceries",
+    "rows": 5
+   },
+   "largest": [
+    {
+     "id": "T0054",
+     "name": "OAK TERRACE APARTMENTS RENT",
+     "cents": 127500
+    },
+    {
+     "id": "T0063",
+     "name": "GEICO AUTO INSURANCE",
+     "cents": 13200
+    },
+    {
+     "id": "T0081",
+     "name": "STUDENT LOAN PAYMENT",
+     "cents": 11000
+    },
+    {
+     "id": "T0056",
+     "name": "PSE&G UTILITIES",
+     "cents": 10700
+    },
+    {
+     "id": "T0067",
+     "name": "ALDI GROCERY",
+     "cents": 9082
+    }
+   ],
+   "largest_five": 171482,
+   "daily": {
+    "2026-03-01": 127500,
+    "2026-03-02": 4274,
+    "2026-03-03": 10700,
+    "2026-03-04": 12877,
+    "2026-03-07": 7489,
+    "2026-03-09": 13200,
+    "2026-03-10": 2223,
+    "2026-03-11": 1199,
+    "2026-03-12": 12711,
+    "2026-03-13": 1549,
+    "2026-03-16": 4841,
+    "2026-03-17": 4217,
+    "2026-03-18": 1723,
+    "2026-03-20": 3856,
+    "2026-03-22": 6550,
+    "2026-03-24": 11000
+   },
+   "running": {
+    "2026-03-01": 127500,
+    "2026-03-02": 131774,
+    "2026-03-03": 142474,
+    "2026-03-04": 155351,
+    "2026-03-07": 162840,
+    "2026-03-09": 176040,
+    "2026-03-10": 178263,
+    "2026-03-11": 179462,
+    "2026-03-12": 192173,
+    "2026-03-13": 193722,
+    "2026-03-16": 198563,
+    "2026-03-17": 202780,
+    "2026-03-18": 204503,
+    "2026-03-20": 208359,
+    "2026-03-22": 214909,
+    "2026-03-24": 225909
+   },
+   "amounts": [
+    1199,
+    1500,
+    1549,
+    1723,
+    1945,
+    2223,
+    2589,
+    3072,
+    3341,
+    3478,
+    3629,
+    3856,
+    4000,
+    4217,
+    4274,
+    4900,
+    5132,
+    5800,
+    9082,
+    10700,
+    11000,
+    13200,
+    30000,
+    127500,
+    185000
+   ],
+   "fewer_purchases": {
+    "merchant": "ALDI GROCERY",
+    "average": 4914,
+    "saving": 39312
+   },
+   "rent": {
+    "existing": 127500,
+    "new": 147500,
+    "delta": 20000,
+    "projected": 124091,
+    "six_months": 744546
+   },
+   "change": -11402,
+   "change_tenths_pct": -48
+  },
+  "2026-04": {
+   "rows": 27,
+   "first_day": "2026-04-01",
+   "last_day": "2026-04-24",
+   "income": 370000,
+   "gross_expenses": 226411,
+   "refunds": 2499,
+   "net_spending": 223912,
+   "surplus": 146088,
+   "average_purchase": 10291,
+   "counts": {
+    "income": 2,
+    "expense": 22,
+    "refund": 1,
+    "transfer": 2,
+    "unknown": 0
+   },
+   "transfers_absolute": 60000,
+   "unknown_absolute": 0,
+   "categories": {
+    "Housing": {
+     "net": 127500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 127500,
+     "working": "1275.00"
+    },
+    "Groceries": {
+     "net": 26087,
+     "purchases": 5,
+     "refunds": 1,
+     "average": 5717,
+     "working": "51.32 + 82.93 + 45.19 - 24.99 + 70.21 + 36.21"
+    },
+    "Insurance": {
+     "net": 13200,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 13200,
+     "working": "132.00"
+    },
+    "Utilities": {
+     "net": 12500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 12500,
+     "working": "125.00"
+    },
+    "Debt payment": {
+     "net": 11000,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 11000,
+     "working": "110.00"
+    },
+    "Transportation": {
+     "net": 10626,
+     "purchases": 3,
+     "refunds": 0,
+     "average": 3542,
+     "working": "29.32 + 50.62 + 26.32"
+    },
+    "Restaurants": {
+     "net": 7083,
+     "purchases": 4,
+     "refunds": 0,
+     "average": 1771,
+     "working": "26.86 + 19.87 + 13.78 + 10.32"
+    },
+    "Phone": {
+     "net": 5800,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 5800,
+     "working": "58.00"
+    },
+    "Internet": {
+     "net": 4900,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4900,
+     "working": "49.00"
+    },
+    "Subscriptions": {
+     "net": 2748,
+     "purchases": 2,
+     "refunds": 0,
+     "average": 1374,
+     "working": "11.99 + 15.49"
+    },
+    "Fitness": {
+     "net": 1500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1500,
+     "working": "15.00"
+    },
+    "Health": {
+     "net": 968,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 968,
+     "working": "9.68"
+    }
+   },
+   "merchants": {
+    "OAK TERRACE APARTMENTS RENT": {
+     "net": 127500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 127500,
+     "working": "1275.00"
+    },
+    "SHOPRITE #105": {
+     "net": 19833,
+     "purchases": 3,
+     "refunds": 0,
+     "average": 6611,
+     "working": "82.93 + 45.19 + 70.21"
+    },
+    "GEICO AUTO INSURANCE": {
+     "net": 13200,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 13200,
+     "working": "132.00"
+    },
+    "PSE&G UTILITIES": {
+     "net": 12500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 12500,
+     "working": "125.00"
+    },
+    "STUDENT LOAN PAYMENT": {
+     "net": 11000,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 11000,
+     "working": "110.00"
+    },
+    "WAWA FUEL": {
+     "net": 7694,
+     "purchases": 2,
+     "refunds": 0,
+     "average": 3847,
+     "working": "50.62 + 26.32"
+    },
+    "VERIZON WIRELESS": {
+     "net": 5800,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 5800,
+     "working": "58.00"
+    },
+    "TRADER JOES": {
+     "net": 5132,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 5132,
+     "working": "51.32"
+    },
+    "COMCAST INTERNET": {
+     "net": 4900,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4900,
+     "working": "49.00"
+    },
+    "ALDI GROCERY": {
+     "net": 3621,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 3621,
+     "working": "36.21"
+    },
+    "STARBUCKS": {
+     "net": 3365,
+     "purchases": 2,
+     "refunds": 0,
+     "average": 1683,
+     "working": "19.87 + 13.78"
+    },
+    "SHELL GAS": {
+     "net": 2932,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 2932,
+     "working": "29.32"
+    },
+    "THAI BASIL TAKEOUT": {
+     "net": 2686,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 2686,
+     "working": "26.86"
+    },
+    "NETFLIX.COM": {
+     "net": 1549,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1549,
+     "working": "15.49"
+    },
+    "PLANET FITNESS": {
+     "net": 1500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1500,
+     "working": "15.00"
+    },
+    "SPOTIFY PREMIUM": {
+     "net": 1199,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1199,
+     "working": "11.99"
+    },
+    "CHIPOTLE": {
+     "net": 1032,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1032,
+     "working": "10.32"
+    },
+    "CVS PHARMACY": {
+     "net": 968,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 968,
+     "working": "9.68"
+    },
+    "SHOPRITE RETURN": {
+     "net": -2499,
+     "purchases": 0,
+     "refunds": 1,
+     "average": null,
+     "working": "- 24.99"
+    }
+   },
+   "income_sources": {
+    "NORTHSTAR DESIGN PAYROLL": 370000
+   },
+   "most_active_category": {
+    "name": "Groceries",
+    "rows": 6
+   },
+   "largest": [
+    {
+     "id": "T0082",
+     "name": "OAK TERRACE APARTMENTS RENT",
+     "cents": 127500
+    },
+    {
+     "id": "T0091",
+     "name": "GEICO AUTO INSURANCE",
+     "cents": 13200
+    },
+    {
+     "id": "T0083",
+     "name": "PSE&G UTILITIES",
+     "cents": 12500
+    },
+    {
+     "id": "T0108",
+     "name": "STUDENT LOAN PAYMENT",
+     "cents": 11000
+    },
+    {
+     "id": "T0090",
+     "name": "SHOPRITE #105",
+     "cents": 8293
+    }
+   ],
+   "largest_five": 172493,
+   "daily": {
+    "2026-04-01": 127500,
+    "2026-04-03": 20318,
+    "2026-04-04": 8732,
+    "2026-04-07": 4900,
+    "2026-04-08": 8293,
+    "2026-04-09": 15187,
+    "2026-04-11": 1199,
+    "2026-04-12": 5062,
+    "2026-04-13": 6068,
+    "2026-04-15": -1121,
+    "2026-04-16": 1500,
+    "2026-04-18": 7989,
+    "2026-04-20": 2632,
+    "2026-04-21": 1032,
+    "2026-04-23": 3621,
+    "2026-04-24": 11000
+   },
+   "running": {
+    "2026-04-01": 127500,
+    "2026-04-03": 147818,
+    "2026-04-04": 156550,
+    "2026-04-07": 161450,
+    "2026-04-08": 169743,
+    "2026-04-09": 184930,
+    "2026-04-11": 186129,
+    "2026-04-12": 191191,
+    "2026-04-13": 197259,
+    "2026-04-15": 196138,
+    "2026-04-16": 197638,
+    "2026-04-18": 205627,
+    "2026-04-20": 208259,
+    "2026-04-21": 209291,
+    "2026-04-23": 212912,
+    "2026-04-24": 223912
+   },
+   "amounts": [
+    968,
+    1032,
+    1199,
+    1378,
+    1500,
+    1549,
+    1987,
+    2499,
+    2632,
+    2686,
+    2932,
+    3621,
+    4519,
+    4900,
+    5062,
+    5132,
+    5800,
+    7021,
+    8293,
+    11000,
+    12500,
+    13200,
+    30000,
+    127500,
+    185000
+   ],
+   "fewer_purchases": {
+    "merchant": "ALDI GROCERY",
+    "average": 3621,
+    "saving": 28968
+   },
+   "rent": {
+    "existing": 127500,
+    "new": 147500,
+    "delta": 20000,
+    "projected": 126088,
+    "six_months": 756528
+   },
+   "change": -1997,
+   "change_tenths_pct": -9
+  },
+  "2026-05": {
+   "rows": 28,
+   "first_day": "2026-05-01",
+   "last_day": "2026-05-28",
+   "income": 370000,
+   "gross_expenses": 295294,
+   "refunds": 0,
+   "net_spending": 295294,
+   "surplus": 74706,
+   "average_purchase": 12304,
+   "counts": {
+    "income": 2,
+    "expense": 24,
+    "refund": 0,
+    "transfer": 2,
+    "unknown": 0
+   },
+   "transfers_absolute": 60000,
+   "unknown_absolute": 0,
+   "categories": {
+    "Housing": {
+     "net": 127500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 127500,
+     "working": "1275.00"
+    },
+    "Auto maintenance": {
+     "net": 62000,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 62000,
+     "working": "620.00"
+    },
+    "Groceries": {
+     "net": 29978,
+     "purchases": 5,
+     "refunds": 0,
+     "average": 5996,
+     "working": "94.52 + 38.37 + 56.83 + 28.67 + 81.39"
+    },
+    "Insurance": {
+     "net": 13200,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 13200,
+     "working": "132.00"
+    },
+    "Transportation": {
+     "net": 12094,
+     "purchases": 3,
+     "refunds": 0,
+     "average": 4031,
+     "working": "46.18 + 42.71 + 32.05"
+    },
+    "Debt payment": {
+     "net": 11000,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 11000,
+     "working": "110.00"
+    },
+    "Utilities": {
+     "net": 10000,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 10000,
+     "working": "100.00"
+    },
+    "Restaurants": {
+     "net": 8186,
+     "purchases": 4,
+     "refunds": 0,
+     "average": 2047,
+     "working": "12.79 + 27.38 + 9.60 + 32.09"
+    },
+    "Phone": {
+     "net": 5800,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 5800,
+     "working": "58.00"
+    },
+    "Internet": {
+     "net": 4900,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4900,
+     "working": "49.00"
+    },
+    "Shopping": {
+     "net": 4778,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4778,
+     "working": "47.78"
+    },
+    "Subscriptions": {
+     "net": 2748,
+     "purchases": 2,
+     "refunds": 0,
+     "average": 1374,
+     "working": "11.99 + 15.49"
+    },
+    "Health": {
+     "net": 1610,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1610,
+     "working": "16.10"
+    },
+    "Fitness": {
+     "net": 1500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1500,
+     "working": "15.00"
+    }
+   },
+   "merchants": {
+    "OAK TERRACE APARTMENTS RENT": {
+     "net": 127500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 127500,
+     "working": "1275.00"
+    },
+    "CAR REPAIR SHOP": {
+     "net": 62000,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 62000,
+     "working": "620.00"
+    },
+    "ALDI GROCERY": {
+     "net": 17591,
+     "purchases": 2,
+     "refunds": 0,
+     "average": 8796,
+     "working": "94.52 + 81.39"
+    },
+    "GEICO AUTO INSURANCE": {
+     "net": 13200,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 13200,
+     "working": "132.00"
+    },
+    "STUDENT LOAN PAYMENT": {
+     "net": 11000,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 11000,
+     "working": "110.00"
+    },
+    "PSE&G UTILITIES": {
+     "net": 10000,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 10000,
+     "working": "100.00"
+    },
+    "SHOPRITE #105": {
+     "net": 8550,
+     "purchases": 2,
+     "refunds": 0,
+     "average": 4275,
+     "working": "56.83 + 28.67"
+    },
+    "WAWA FUEL": {
+     "net": 7476,
+     "purchases": 2,
+     "refunds": 0,
+     "average": 3738,
+     "working": "42.71 + 32.05"
+    },
+    "VERIZON WIRELESS": {
+     "net": 5800,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 5800,
+     "working": "58.00"
+    },
+    "COMCAST INTERNET": {
+     "net": 4900,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4900,
+     "working": "49.00"
+    },
+    "AMAZON MARKETPLACE": {
+     "net": 4778,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4778,
+     "working": "47.78"
+    },
+    "SHELL GAS": {
+     "net": 4618,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4618,
+     "working": "46.18"
+    },
+    "TRADER JOES": {
+     "net": 3837,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 3837,
+     "working": "38.37"
+    },
+    "STARBUCKS": {
+     "net": 3209,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 3209,
+     "working": "32.09"
+    },
+    "THAI BASIL TAKEOUT": {
+     "net": 2738,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 2738,
+     "working": "27.38"
+    },
+    "CHIPOTLE": {
+     "net": 2239,
+     "purchases": 2,
+     "refunds": 0,
+     "average": 1120,
+     "working": "12.79 + 9.60"
+    },
+    "CVS PHARMACY": {
+     "net": 1610,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1610,
+     "working": "16.10"
+    },
+    "NETFLIX.COM": {
+     "net": 1549,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1549,
+     "working": "15.49"
+    },
+    "PLANET FITNESS": {
+     "net": 1500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1500,
+     "working": "15.00"
+    },
+    "SPOTIFY PREMIUM": {
+     "net": 1199,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1199,
+     "working": "11.99"
+    }
+   },
+   "income_sources": {
+    "NORTHSTAR DESIGN PAYROLL": 370000
+   },
+   "most_active_category": {
+    "name": "Groceries",
+    "rows": 5
+   },
+   "largest": [
+    {
+     "id": "T0109",
+     "name": "OAK TERRACE APARTMENTS RENT",
+     "cents": 127500
+    },
+    {
+     "id": "T0136",
+     "name": "CAR REPAIR SHOP",
+     "cents": 62000
+    },
+    {
+     "id": "T0117",
+     "name": "GEICO AUTO INSURANCE",
+     "cents": 13200
+    },
+    {
+     "id": "T0134",
+     "name": "STUDENT LOAN PAYMENT",
+     "cents": 11000
+    },
+    {
+     "id": "T0110",
+     "name": "PSE&G UTILITIES",
+     "cents": 10000
+    }
+   ],
+   "largest_five": 223700,
+   "daily": {
+    "2026-05-01": 127500,
+    "2026-05-03": 10000,
+    "2026-05-04": 21149,
+    "2026-05-07": 4900,
+    "2026-05-09": 17037,
+    "2026-05-10": 2738,
+    "2026-05-11": 1199,
+    "2026-05-12": 4271,
+    "2026-05-13": 1549,
+    "2026-05-14": 5683,
+    "2026-05-16": 2460,
+    "2026-05-18": 1610,
+    "2026-05-19": 2867,
+    "2026-05-20": 3205,
+    "2026-05-22": 3209,
+    "2026-05-24": 19139,
+    "2026-05-26": 4778,
+    "2026-05-28": 62000
+   },
+   "running": {
+    "2026-05-01": 127500,
+    "2026-05-03": 137500,
+    "2026-05-04": 158649,
+    "2026-05-07": 163549,
+    "2026-05-09": 180586,
+    "2026-05-10": 183324,
+    "2026-05-11": 184523,
+    "2026-05-12": 188794,
+    "2026-05-13": 190343,
+    "2026-05-14": 196026,
+    "2026-05-16": 198486,
+    "2026-05-18": 200096,
+    "2026-05-19": 202963,
+    "2026-05-20": 206168,
+    "2026-05-22": 209377,
+    "2026-05-24": 228516,
+    "2026-05-26": 233294,
+    "2026-05-28": 295294
+   },
+   "amounts": [
+    960,
+    1199,
+    1279,
+    1500,
+    1549,
+    1610,
+    2738,
+    2867,
+    3205,
+    3209,
+    3837,
+    4271,
+    4618,
+    4778,
+    4900,
+    5683,
+    5800,
+    8139,
+    9452,
+    10000,
+    11000,
+    13200,
+    30000,
+    62000,
+    127500,
+    185000
+   ],
+   "fewer_purchases": {
+    "merchant": "ALDI GROCERY",
+    "average": 8796,
+    "saving": 70368
+   },
+   "rent": {
+    "existing": 127500,
+    "new": 147500,
+    "delta": 20000,
+    "projected": 54706,
+    "six_months": 328236
+   },
+   "change": 71382,
+   "change_tenths_pct": 319
+  },
+  "2026-06": {
+   "rows": 28,
+   "first_day": "2026-06-01",
+   "last_day": "2026-06-27",
+   "income": 392500,
+   "gross_expenses": 221355,
+   "refunds": 0,
+   "net_spending": 221355,
+   "surplus": 171145,
+   "average_purchase": 10062,
+   "counts": {
+    "income": 3,
+    "expense": 22,
+    "refund": 0,
+    "transfer": 2,
+    "unknown": 1
+   },
+   "transfers_absolute": 60000,
+   "unknown_absolute": 8000,
+   "categories": {
+    "Housing": {
+     "net": 127500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 127500,
+     "working": "1275.00"
+    },
+    "Groceries": {
+     "net": 23389,
+     "purchases": 5,
+     "refunds": 0,
+     "average": 4678,
+     "working": "47.04 + 26.71 + 76.95 + 47.23 + 35.96"
+    },
+    "Insurance": {
+     "net": 13200,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 13200,
+     "working": "132.00"
+    },
+    "Debt payment": {
+     "net": 11000,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 11000,
+     "working": "110.00"
+    },
+    "Utilities": {
+     "net": 10900,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 10900,
+     "working": "109.00"
+    },
+    "Transportation": {
+     "net": 9806,
+     "purchases": 3,
+     "refunds": 0,
+     "average": 3269,
+     "working": "37.18 + 29.00 + 31.88"
+    },
+    "Restaurants": {
+     "net": 9163,
+     "purchases": 4,
+     "refunds": 0,
+     "average": 2291,
+     "working": "18.79 + 31.61 + 9.77 + 31.46"
+    },
+    "Phone": {
+     "net": 5800,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 5800,
+     "working": "58.00"
+    },
+    "Internet": {
+     "net": 4900,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4900,
+     "working": "49.00"
+    },
+    "Subscriptions": {
+     "net": 2748,
+     "purchases": 2,
+     "refunds": 0,
+     "average": 1374,
+     "working": "11.99 + 15.49"
+    },
+    "Fitness": {
+     "net": 1500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1500,
+     "working": "15.00"
+    },
+    "Health": {
+     "net": 1449,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1449,
+     "working": "14.49"
+    }
+   },
+   "merchants": {
+    "OAK TERRACE APARTMENTS RENT": {
+     "net": 127500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 127500,
+     "working": "1275.00"
+    },
+    "GEICO AUTO INSURANCE": {
+     "net": 13200,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 13200,
+     "working": "132.00"
+    },
+    "STUDENT LOAN PAYMENT": {
+     "net": 11000,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 11000,
+     "working": "110.00"
+    },
+    "TRADER JOES": {
+     "net": 10990,
+     "purchases": 3,
+     "refunds": 0,
+     "average": 3663,
+     "working": "26.71 + 47.23 + 35.96"
+    },
+    "PSE&G UTILITIES": {
+     "net": 10900,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 10900,
+     "working": "109.00"
+    },
+    "SHOPRITE #105": {
+     "net": 7695,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 7695,
+     "working": "76.95"
+    },
+    "SUSHI MARKET": {
+     "net": 6307,
+     "purchases": 2,
+     "refunds": 0,
+     "average": 3154,
+     "working": "31.61 + 31.46"
+    },
+    "SHELL GAS": {
+     "net": 6088,
+     "purchases": 2,
+     "refunds": 0,
+     "average": 3044,
+     "working": "29.00 + 31.88"
+    },
+    "VERIZON WIRELESS": {
+     "net": 5800,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 5800,
+     "working": "58.00"
+    },
+    "COMCAST INTERNET": {
+     "net": 4900,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4900,
+     "working": "49.00"
+    },
+    "ALDI GROCERY": {
+     "net": 4704,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4704,
+     "working": "47.04"
+    },
+    "WAWA FUEL": {
+     "net": 3718,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 3718,
+     "working": "37.18"
+    },
+    "THAI BASIL TAKEOUT": {
+     "net": 2856,
+     "purchases": 2,
+     "refunds": 0,
+     "average": 1428,
+     "working": "18.79 + 9.77"
+    },
+    "NETFLIX.COM": {
+     "net": 1549,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1549,
+     "working": "15.49"
+    },
+    "PLANET FITNESS": {
+     "net": 1500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1500,
+     "working": "15.00"
+    },
+    "CVS PHARMACY": {
+     "net": 1449,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1449,
+     "working": "14.49"
+    },
+    "SPOTIFY PREMIUM": {
+     "net": 1199,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1199,
+     "working": "11.99"
+    }
+   },
+   "income_sources": {
+    "NORTHSTAR DESIGN PAYROLL": 370000,
+    "FREELANCE LOGO PROJECT": 22500
+   },
+   "most_active_category": {
+    "name": "Groceries",
+    "rows": 5
+   },
+   "largest": [
+    {
+     "id": "T0137",
+     "name": "OAK TERRACE APARTMENTS RENT",
+     "cents": 127500
+    },
+    {
+     "id": "T0146",
+     "name": "GEICO AUTO INSURANCE",
+     "cents": 13200
+    },
+    {
+     "id": "T0163",
+     "name": "STUDENT LOAN PAYMENT",
+     "cents": 11000
+    },
+    {
+     "id": "T0139",
+     "name": "PSE&G UTILITIES",
+     "cents": 10900
+    },
+    {
+     "id": "T0150",
+     "name": "SHOPRITE #105",
+     "cents": 7695
+    }
+   ],
+   "largest_five": 170295,
+   "daily": {
+    "2026-06-01": 127500,
+    "2026-06-02": 4704,
+    "2026-06-03": 12779,
+    "2026-06-04": 9518,
+    "2026-06-07": 7571,
+    "2026-06-09": 16361,
+    "2026-06-11": 1199,
+    "2026-06-12": 10595,
+    "2026-06-13": 1549,
+    "2026-06-15": 977,
+    "2026-06-16": 1500,
+    "2026-06-17": 4723,
+    "2026-06-18": 1449,
+    "2026-06-20": 3188,
+    "2026-06-21": 3146,
+    "2026-06-22": 3596,
+    "2026-06-24": 11000
+   },
+   "running": {
+    "2026-06-01": 127500,
+    "2026-06-02": 132204,
+    "2026-06-03": 144983,
+    "2026-06-04": 154501,
+    "2026-06-07": 162072,
+    "2026-06-09": 178433,
+    "2026-06-11": 179632,
+    "2026-06-12": 190227,
+    "2026-06-13": 191776,
+    "2026-06-15": 192753,
+    "2026-06-16": 194253,
+    "2026-06-17": 198976,
+    "2026-06-18": 200425,
+    "2026-06-20": 203613,
+    "2026-06-21": 206759,
+    "2026-06-22": 210355,
+    "2026-06-24": 221355
+   },
+   "amounts": [
+    977,
+    1199,
+    1449,
+    1500,
+    1549,
+    1879,
+    2671,
+    2900,
+    3146,
+    3161,
+    3188,
+    3596,
+    3718,
+    4704,
+    4723,
+    4900,
+    5800,
+    7695,
+    8000,
+    10900,
+    11000,
+    13200,
+    22500,
+    30000,
+    127500,
+    185000
+   ],
+   "fewer_purchases": {
+    "merchant": "ALDI GROCERY",
+    "average": 4704,
+    "saving": 37632
+   },
+   "rent": {
+    "existing": 127500,
+    "new": 147500,
+    "delta": 20000,
+    "projected": 151145,
+    "six_months": 906870
+   },
+   "change": -73939,
+   "change_tenths_pct": -250
+  }
+ },
+ "after_correction": {
+  "2026-06": {
+   "rows": 28,
+   "first_day": "2026-06-01",
+   "last_day": "2026-06-27",
+   "income": 392500,
+   "gross_expenses": 229355,
+   "refunds": 0,
+   "net_spending": 229355,
+   "surplus": 163145,
+   "average_purchase": 9972,
+   "counts": {
+    "income": 3,
+    "expense": 23,
+    "refund": 0,
+    "transfer": 2,
+    "unknown": 0
+   },
+   "transfers_absolute": 60000,
+   "unknown_absolute": 0,
+   "categories": {
+    "Housing": {
+     "net": 127500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 127500,
+     "working": "1275.00"
+    },
+    "Groceries": {
+     "net": 23389,
+     "purchases": 5,
+     "refunds": 0,
+     "average": 4678,
+     "working": "47.04 + 26.71 + 76.95 + 47.23 + 35.96"
+    },
+    "Insurance": {
+     "net": 13200,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 13200,
+     "working": "132.00"
+    },
+    "Debt payment": {
+     "net": 11000,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 11000,
+     "working": "110.00"
+    },
+    "Utilities": {
+     "net": 10900,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 10900,
+     "working": "109.00"
+    },
+    "Transportation": {
+     "net": 9806,
+     "purchases": 3,
+     "refunds": 0,
+     "average": 3269,
+     "working": "37.18 + 29.00 + 31.88"
+    },
+    "Restaurants": {
+     "net": 9163,
+     "purchases": 4,
+     "refunds": 0,
+     "average": 2291,
+     "working": "18.79 + 31.61 + 9.77 + 31.46"
+    },
+    "Cash": {
+     "net": 8000,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 8000,
+     "working": "80.00"
+    },
+    "Phone": {
+     "net": 5800,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 5800,
+     "working": "58.00"
+    },
+    "Internet": {
+     "net": 4900,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4900,
+     "working": "49.00"
+    },
+    "Subscriptions": {
+     "net": 2748,
+     "purchases": 2,
+     "refunds": 0,
+     "average": 1374,
+     "working": "11.99 + 15.49"
+    },
+    "Fitness": {
+     "net": 1500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1500,
+     "working": "15.00"
+    },
+    "Health": {
+     "net": 1449,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1449,
+     "working": "14.49"
+    }
+   },
+   "merchants": {
+    "OAK TERRACE APARTMENTS RENT": {
+     "net": 127500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 127500,
+     "working": "1275.00"
+    },
+    "GEICO AUTO INSURANCE": {
+     "net": 13200,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 13200,
+     "working": "132.00"
+    },
+    "STUDENT LOAN PAYMENT": {
+     "net": 11000,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 11000,
+     "working": "110.00"
+    },
+    "TRADER JOES": {
+     "net": 10990,
+     "purchases": 3,
+     "refunds": 0,
+     "average": 3663,
+     "working": "26.71 + 47.23 + 35.96"
+    },
+    "PSE&G UTILITIES": {
+     "net": 10900,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 10900,
+     "working": "109.00"
+    },
+    "ATM CASH WITHDRAWAL": {
+     "net": 8000,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 8000,
+     "working": "80.00"
+    },
+    "SHOPRITE #105": {
+     "net": 7695,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 7695,
+     "working": "76.95"
+    },
+    "SUSHI MARKET": {
+     "net": 6307,
+     "purchases": 2,
+     "refunds": 0,
+     "average": 3154,
+     "working": "31.61 + 31.46"
+    },
+    "SHELL GAS": {
+     "net": 6088,
+     "purchases": 2,
+     "refunds": 0,
+     "average": 3044,
+     "working": "29.00 + 31.88"
+    },
+    "VERIZON WIRELESS": {
+     "net": 5800,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 5800,
+     "working": "58.00"
+    },
+    "COMCAST INTERNET": {
+     "net": 4900,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4900,
+     "working": "49.00"
+    },
+    "ALDI GROCERY": {
+     "net": 4704,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 4704,
+     "working": "47.04"
+    },
+    "WAWA FUEL": {
+     "net": 3718,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 3718,
+     "working": "37.18"
+    },
+    "THAI BASIL TAKEOUT": {
+     "net": 2856,
+     "purchases": 2,
+     "refunds": 0,
+     "average": 1428,
+     "working": "18.79 + 9.77"
+    },
+    "NETFLIX.COM": {
+     "net": 1549,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1549,
+     "working": "15.49"
+    },
+    "PLANET FITNESS": {
+     "net": 1500,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1500,
+     "working": "15.00"
+    },
+    "CVS PHARMACY": {
+     "net": 1449,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1449,
+     "working": "14.49"
+    },
+    "SPOTIFY PREMIUM": {
+     "net": 1199,
+     "purchases": 1,
+     "refunds": 0,
+     "average": 1199,
+     "working": "11.99"
+    }
+   },
+   "income_sources": {
+    "NORTHSTAR DESIGN PAYROLL": 370000,
+    "FREELANCE LOGO PROJECT": 22500
+   },
+   "most_active_category": {
+    "name": "Groceries",
+    "rows": 5
+   },
+   "largest": [
+    {
+     "id": "T0137",
+     "name": "OAK TERRACE APARTMENTS RENT",
+     "cents": 127500
+    },
+    {
+     "id": "T0146",
+     "name": "GEICO AUTO INSURANCE",
+     "cents": 13200
+    },
+    {
+     "id": "T0163",
+     "name": "STUDENT LOAN PAYMENT",
+     "cents": 11000
+    },
+    {
+     "id": "T0139",
+     "name": "PSE&G UTILITIES",
+     "cents": 10900
+    },
+    {
+     "id": "T0164",
+     "name": "ATM CASH WITHDRAWAL",
+     "cents": 8000
+    }
+   ],
+   "largest_five": 170600,
+   "daily": {
+    "2026-06-01": 127500,
+    "2026-06-02": 4704,
+    "2026-06-03": 12779,
+    "2026-06-04": 9518,
+    "2026-06-07": 7571,
+    "2026-06-09": 16361,
+    "2026-06-11": 1199,
+    "2026-06-12": 10595,
+    "2026-06-13": 1549,
+    "2026-06-15": 977,
+    "2026-06-16": 1500,
+    "2026-06-17": 4723,
+    "2026-06-18": 1449,
+    "2026-06-20": 3188,
+    "2026-06-21": 3146,
+    "2026-06-22": 3596,
+    "2026-06-24": 11000,
+    "2026-06-27": 8000
+   },
+   "running": {
+    "2026-06-01": 127500,
+    "2026-06-02": 132204,
+    "2026-06-03": 144983,
+    "2026-06-04": 154501,
+    "2026-06-07": 162072,
+    "2026-06-09": 178433,
+    "2026-06-11": 179632,
+    "2026-06-12": 190227,
+    "2026-06-13": 191776,
+    "2026-06-15": 192753,
+    "2026-06-16": 194253,
+    "2026-06-17": 198976,
+    "2026-06-18": 200425,
+    "2026-06-20": 203613,
+    "2026-06-21": 206759,
+    "2026-06-22": 210355,
+    "2026-06-24": 221355,
+    "2026-06-27": 229355
+   },
+   "amounts": [
+    977,
+    1199,
+    1449,
+    1500,
+    1549,
+    1879,
+    2671,
+    2900,
+    3146,
+    3161,
+    3188,
+    3596,
+    3718,
+    4704,
+    4723,
+    4900,
+    5800,
+    7695,
+    8000,
+    10900,
+    11000,
+    13200,
+    22500,
+    30000,
+    127500,
+    185000
+   ],
+   "fewer_purchases": {
+    "merchant": "ALDI GROCERY",
+    "average": 4704,
+    "saving": 37632
+   },
+   "rent": {
+    "existing": 127500,
+    "new": 147500,
+    "delta": 20000,
+    "projected": 143145,
+    "six_months": 858870
+   },
+   "change": -65939,
+   "change_tenths_pct": -223
+  }
+ }
+}

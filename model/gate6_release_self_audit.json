@@ -1,0 +1,46 @@
+{
+  "scope": "Dev 3 release follow-up self-audit",
+  "benchmark_validation": {
+    "clean_checkout_command": "git archive HEAD | tar -x -C <temporary-directory> && .venv-arm64/bin/python model/run_paired_evaluation.py --mode validate-only",
+    "result": "locked",
+    "cases": 80,
+    "synthetic_only": true,
+    "dataset_hash": "c7b8aae03185bde54bfd4c00112978c28bf5e3e4ec2346509980c790e9567986",
+    "full_generation_rerun": "completed",
+    "command": "PYTORCH_ENABLE_MPS_FALLBACK=1 python model/run_paired_evaluation.py --mode run --base /Users/archi/.cache/huggingface/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e --adapter training/artifacts/g3d3_qwen3_1_7b_qlora",
+    "runtime": "ARM64 Apple M5 with PyTorch MPS",
+    "results": {
+      "base": "model/gate4/base_report.json and model/gate4/base_results.jsonl",
+      "tuned": "model/gate4/tuned_report.json and model/gate4/tuned_results.jsonl",
+      "cases_per_condition": 80,
+      "groundedness_rate": 1.0,
+      "possible_numeric_invention_count": 0,
+      "base_mean_latency_seconds": 1.83920875,
+      "tuned_mean_latency_seconds": 1.92405
+    },
+    "last_frozen_outputs": [
+      "model/gate4/base_results.jsonl",
+      "model/gate4/tuned_results.jsonl",
+      "model/gate4/paired_report.json"
+    ]
+  },
+  "p0_p1_self_audit": {
+    "automated_defects_found": 0,
+    "checks": {
+      "fabricated_amounts_or_evidence_ids": "pass",
+      "malformed_tools_timeouts_unavailable_data_model_load_failure": "pass",
+      "unsafe_tone_or_sensitive_inference": "pass",
+      "context_overflow_recovery": "pass"
+    },
+    "evidence": [
+      "tests/python/test_gate4_failure_regression.py",
+      "artifacts/release/failure-regression-output.txt",
+      "artifacts/release/javascript-failure-regression-output.txt",
+      "artifacts/release/smoke-report.json"
+    ],
+    "known_limitations": [
+      "Production context-window capacity was not measured.",
+      "This is an automated self-audit, not independent reviewer approval."
+    ]
+  }
+}

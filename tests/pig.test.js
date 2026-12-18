@@ -30,8 +30,26 @@ test('chat markup exposes the companion accessibly and styles all states', async
   const css = await readFile(new URL('../docs/styles.css', import.meta.url), 'utf8');
   assert.match(html, /id="pig-companion" class="pig-companion" data-state="idle"/);
   assert.match(html, /id="pig-message"[^>]*role="status" aria-live="polite"/);
+  assert.match(html, /radialGradient id="pig-glaze"/);
+  assert.match(html, /id="pig-description"/);
+  assert.match(html, /class="pig-fallback"/);
   assert.match(js, /transitionPigState/);
+  assert.match(js, /dataset\.visual = visualReady \? 'ceramic' : 'fallback'/);
+  assert.match(js, /decorative companion must never prevent the deterministic chat path/);
   for (const state of PIG_STATES) assert.match(css, new RegExp(`#pig-companion\\[data-state="${state}"\\]`));
+  assert.match(css, /fill:url\(#pig-glaze\)/);
+  assert.match(css, /filter:drop-shadow/);
+  assert.match(css, /data-visual="fallback"/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.doesNotMatch(js, /eval\s*\(/);
+});
+
+test('release smoke rehearses desktop, mobile, reduced-motion, and mascot fallback paths', async () => {
+  const smoke = await readFile(new URL('../scripts/release_smoke.py', import.meta.url), 'utf8');
+  assert.match(smoke, /viewport\": \{\"width\": 1280/);
+  assert.match(smoke, /viewport=\{\"width\": 390, \"height\": 844\}/);
+  assert.match(smoke, /reduced_motion.*reduce/);
+  assert.match(smoke, /data-visual='ceramic'/);
+  assert.match(smoke, /data-visual='fallback'/);
+  assert.match(smoke, /fallback_keeps_chat_available/);
 });

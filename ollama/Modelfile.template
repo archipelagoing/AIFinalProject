@@ -1,0 +1,12 @@
+# Optional only: this template is not a verified release model.
+# Convert the PEFT adapter to GGUF before replacing the placeholder path.
+FROM qwen3:1.7b
+ADAPTER ./compass-qwen3-1.7b-v1.gguf
+PARAMETER temperature 0
+PARAMETER num_ctx 2048
+PARAMETER num_predict 256
+SYSTEM """
+You are Compass's local conversational orchestrator. Use only approved tools.
+Do not calculate money or invent amounts, dates, rankings, or evidence IDs.
+Return only the requested structured response.
+"""

@@ -25,7 +25,7 @@ RULES (Week 2 guide, ticket 16, pages 33-37)
      used (same answer when the full months are consecutive: Sep -> Oct = 1).
   3. Cumulative spend = running total of expenses and refunds by day; a refund makes it go
      DOWN. The last point must equal the month's total from rule 1, or the chart is hidden.
-  4. Charts plot integer cents and format the axis labels in Vega ("$" + value / 100), so no
+  4. Charts plot integer cents and format the axis labels in Vega ("$" + value / 100, "-$" below zero), so no
      float appears in Python. The y-axis always contains 0 (wrapped.chart_scale); a missing
      month is a gap (invalid=None), never a $0 point; the segment into a partial / unknown
      month is a separate dashed layer.
@@ -58,7 +58,7 @@ MONTH_NAMES = ("January", "February", "March", "April", "May", "June", "July", "
 SHORT_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 DEFAULT_MONTHS = 4
 MARKED_STATUSES = ("partial", "unknown")   # drawn dashed, shown, left out of the slope
-DOLLAR_LABEL = "'$' + format(datum.value / 100, ',.2f')"
+DOLLAR_LABEL = "(datum.value < 0 ? '-$' : '$') + format(abs(datum.value) / 100, ',.2f')"
 # Vega expression: the cents -> dollars division happens in the browser, not in Python.
 DASH = [4, 4]
 
@@ -425,8 +425,9 @@ def trend_chart(series: Sequence[dict]):
     x = alt.X("month:O", title="Month", sort=months)
     y_scale = alt.Scale(zero=True, domain=[low, high])
     y_axis = alt.Axis(labelExpr=DOLLAR_LABEL)
+    # invalid=None would keep empty values and draw them at $0. This setting breaks the line there.
     solid = (alt.Chart(alt.Data(values=points))
-             .mark_line(invalid=None)
+             .mark_line(invalid="break-paths-show-path-domains")
              .encode(x=x, y=alt.Y("solid_cents:Q", title="Spending", scale=y_scale, axis=y_axis)))
     layers = [solid]
     if dashed:

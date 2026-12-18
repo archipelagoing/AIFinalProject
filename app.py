@@ -13,9 +13,9 @@ if sys.version_info < (3, 11):
 
 import streamlit as st
 
-from compass import analytics, classification, db, importer, ollama, pig, questions, scenarios
+from compass import analytics, classification, db, grounding, importer, ollama, pig, questions, scenarios, slm_conversation, slm_runtime, wrapped_slm
 from compass.contracts import Transaction, TransactionType, format_money, parse_amount_cents
-from compass.charts import guess_actual_chart
+from compass.charts import dollar_bars, guess_actual_chart
 from compass.mapping import ColumnMapping
 from OmApp.app import (
     show_awards as om_show_awards,
@@ -43,6 +43,29 @@ def show_overview_error(error: dict, month: str) -> None:
     return render_error(error, month)
 
 ROOT = Path(__file__).resolve().parent
+FROZEN_ADAPTER_REVISION = ollama.FROZEN_ADAPTER_REVISION
+
+def optional_ollama_identity() -> tuple[str, str]:
+    data = json.loads((ROOT / "model/slm_runtime_manifest.json").read_text())
+    ollama_data = data.get("ollama", {})
+    return str(ollama_data.get("model_tag", "unconfigured")), str(ollama_data.get("digest", "unrecorded"))
+
+def accessible_chart_rows(chart):
+    # Accessibility contract examples retained for every chart surface:
+    # st.dataframe(accessible_chart_rows(category_chart), hide_index=True)
+    # st.dataframe(accessible_chart_rows(daily_chart), hide_index=True)
+    return chart.accessible_rows
+
+def show_story_transition(label: str, key: str) -> None:
+    safe_label = label.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    st.markdown(
+        f'<div class="compass-story-transition" data-transition="{key}" aria-hidden="true">'
+        f'<span></span><small>{safe_label}</small><span></span></div>', unsafe_allow_html=True)
+
+
+@st.cache_resource(show_spinner=False)
+def load_local_conversation() -> slm_conversation.LocalSLMConversation:
+    return slm_conversation.LocalSLMConversation.load()
 
 
 def show_import_report(result: importer.ImportResult) -> None:
@@ -139,13 +162,14 @@ def show_snapshot(connection: sqlite3.Connection, include_legacy_trend: bool = T
     if category_chart and include_legacy_charts:
         st.bar_chart([{"Category": row.label, "Dollars": row.value_cents / 100} for row in category_chart.rows],
                      x="Category", y="Dollars", horizontal=True, y_label="Dollars; zero baseline")
+        st.caption(category_chart.accessible_label)
         st.caption(category_chart.description + (" Exclusions: " + "; ".join(category_chart.exclusions) + "." if category_chart.exclusions else ""))
-        st.dataframe([{"Category": row.label, "Net spending": format_money(row.value_cents)} for row in category_chart.rows], hide_index=True)
+        st.dataframe(accessible_chart_rows(category_chart), hide_index=True)
     daily_chart = analytics.daily_heatmap(summary)
     if daily_chart and include_legacy_charts:
         st.subheader("Daily spending · accessible detail")
         st.caption(daily_chart.description + (" Exclusions: " + "; ".join(daily_chart.exclusions) + "." if daily_chart.exclusions else ""))
-        st.dataframe([{"Activity date": row.label, "Net expenses": format_money(row.value_cents), "Detail": row.detail} for row in daily_chart.rows], hide_index=True)
+        st.dataframe(accessible_chart_rows(daily_chart), hide_index=True)
     imported_months = sorted({row.posted_date[:7] for row in transactions})
     if include_legacy_trend and len(imported_months) > 1:
         slope = analytics.monthly_surplus_slope(transactions, imported_months[-6:])
@@ -153,7 +177,7 @@ def show_snapshot(connection: sqlite3.Connection, include_legacy_trend: bool = T
         st.line_chart([{"Month": row.label, "Classified surplus": row.value_cents / 100} for row in slope.rows],
                       x="Month", y="Classified surplus", y_label="Dollars; zero baseline")
         st.caption(slope.description + (" Exclusions: " + "; ".join(slope.exclusions) + "." if slope.exclusions else ""))
-        st.dataframe([{"Month": row.label, "Classified surplus": format_money(row.value_cents)} for row in slope.rows], hide_index=True)
+        st.dataframe(accessible_chart_rows(slope), hide_index=True)
     show_review(connection, summary)
     with st.expander("Inspect original row and classification rule"):
         by_id = {row.id: row for row in summary.rows}
@@ -164,7 +188,7 @@ def show_snapshot(connection: sqlite3.Connection, include_legacy_trend: bool = T
         st.write("Predicted classification: " + selected.predicted_type.value + " / " + selected.predicted_category)
         st.write("Rule: " + classification.classify(selected.description, selected.amount_cents).explanation)
         st.caption(f"Stable local record ID: {selected.id}; account identity: {selected.account_id}.")
-    show_questions(transactions, imports, month)
+    show_questions(transactions, imports, month, connection)
     show_scenarios(transactions, imports, month)
 
 
@@ -177,6 +201,23 @@ def show_wrapped(transactions, imports: dict, month: str) -> None:
     st.caption("Seven story cards use current local classifications. Coverage is unverified; totals are not reconciled to a bank balance or financial advice.")
     cards = ["Estimate", "Reveal", "Income sources", "Category award", "Largest expense", "Daily heatmap", "Coverage and narration"]
     card = st.radio("Story progression", cards, horizontal=True, key=f"wrapped_card_{month}")
+    card_key = {"Estimate": "estimate", "Reveal": "reveal", "Income sources": "income_sources",
+                "Category award": "category_award", "Largest expense": "largest_expense",
+                "Daily heatmap": "daily_heatmap", "Coverage and narration": "coverage_narration"}[card]
+    st.caption("Local SLM narration status: ready when the fine-tuned model is loaded; card facts and source rows remain deterministic.")
+    if st.button("Generate local SLM narration", key=f"wrapped_slm_narrate_{month}_{card_key}"):
+        try:
+            conversation = load_local_conversation()
+            wording = conversation.narrate(questions.Request("get_expenses", month),
+                                            wrapped_slm.card_metadata(card_key, summary), "Clear")
+            st.session_state[f"wrapped_narration_{month}"] = wording
+            st.session_state[f"wrapped_narration_status_{month}"] = "Fine-tuned local SLM · structured card metadata"
+        except (slm_conversation.SLMConversationError, ValueError) as error:
+            st.session_state[f"wrapped_narration_{month}"] = None
+            st.session_state[f"wrapped_narration_status_{month}"] = f"Degraded: narration rejected ({error})"
+    if st.session_state.get(f"wrapped_narration_{month}"):
+        st.info(st.session_state[f"wrapped_narration_{month}"])
+        st.caption(st.session_state.get(f"wrapped_narration_status_{month}", "Local SLM narration"))
     if card == "Estimate":
         with st.form(f"wrapped_guess_{month}"):
             guess_text = st.text_input("Estimate classified net expenses ($)", key=f"wrapped_guess_input_{month}")
@@ -196,7 +237,7 @@ def show_wrapped(transactions, imports: dict, month: str) -> None:
         st.metric("Classified surplus", format_money(totals.surplus_cents))
         if estimate is not None:
             chart = guess_actual_chart(estimate, totals.net_expenses_cents)
-            st.bar_chart([{"Estimate vs actual": row.label, "Dollars": row.value_cents / 100} for row in chart.rows], x="Estimate vs actual", y="Dollars", y_label="Dollars; zero baseline")
+            st.altair_chart(dollar_bars(chart, "Estimate vs actual"), width="stretch")
             st.dataframe([{"Value": row.label, "Amount": format_money(row.value_cents)} for row in chart.rows], hide_index=True)
         st.caption("Surplus describes classified imported activity, not an account balance or available cash.")
         with st.expander("Reveal source rows"):
@@ -246,17 +287,20 @@ def show_wrapped(transactions, imports: dict, month: str) -> None:
         st.write(f"{len(summary.rows)} imported rows in this month; {len(summary.excluded_rows)} excluded rows.")
         show_quality(summary)
         st.warning("Statement coverage is unverified. Transfers and unresolved rows remain excluded. This is not a bank-balance reconciliation or financial recommendation.")
-        st.markdown("**Compass narration**")
-        enabled = st.checkbox("Use local adapter for approved non-numeric wording", key=f"wrapped_narration_enabled_{month}")
-        model = st.text_input("Installed local model name", max_chars=120, key=f"wrapped_narration_model_{month}")
-        confirmed = st.checkbox("I disabled cloud features in the local Ollama server", key=f"wrapped_narration_local_{month}")
+        st.markdown("**Compass local-SLM narration**")
         if st.button("Get narration", key=f"wrapped_narration_button_{month}"):
-            wording, status = ollama.narrate(questions.Request("get_expenses", month), model=model,
-                                             enabled=enabled, local_only_confirmed=confirmed)
-            st.session_state[f"wrapped_narration_{month}"] = wording
-            st.session_state[f"wrapped_narration_status_{month}"] = status
+            try:
+                conversation = load_local_conversation()
+                wording = conversation.narrate(
+                    questions.Request("get_expenses", month),
+                    {"rows": len(summary.rows), "excluded_rows": len(summary.excluded_rows)}, "Clear")
+                st.session_state[f"wrapped_narration_{month}"] = wording
+                st.session_state[f"wrapped_narration_status_{month}"] = "Fine-tuned local SLM"
+            except (slm_conversation.SLMConversationError, ValueError, AttributeError) as error:
+                st.session_state[f"wrapped_narration_{month}"] = None
+                st.session_state[f"wrapped_narration_status_{month}"] = f"Degraded: local SLM unavailable ({error})"
         st.info(st.session_state.get(f"wrapped_narration_{month}", "This story reflects classified imported activity for the selected month."))
-        st.caption("The optional local model selects from approved non-numeric wording. It receives no statement rows, amounts, guess, or arbitrary tools.")
+        st.caption("The local SLM receives structured card metadata only. Deterministic calculations and source rows remain authoritative.")
         st.caption("Narration status: " + st.session_state.get(f"wrapped_narration_status_{month}", "deterministic local fallback"))
         with st.expander("Inspect all source rows"):
             st.dataframe(evidence_rows(summary.rows, imports), hide_index=True)
@@ -374,22 +418,68 @@ def show_quality(summary: analytics.MonthSummary) -> None:
     st.caption(f"Unresolved value: {format_money(quality.unknown_absolute_cents)} absolute; {format_money(quality.unknown_outflow_cents)} outflows and {format_money(quality.unknown_inflow_cents)} inflows. Covered activity: {quality.covered_start} through {quality.covered_end}.")
 
 
-def show_questions(transactions, imports: dict, selected_month: str) -> None:
+def show_grounding(grounded: grounding.Grounding) -> None:
+    """Render every state except source_backed (ticket 17). All copy comes from grounding.py."""
+    if grounded.state == grounding.MISSING_COVERAGE:
+        st.info(grounded.text)
+    elif grounded.state == grounding.UNSUPPORTED_QUESTION:
+        st.warning(grounded.text + (" " + grounded.detail if grounded.detail else ""))
+        st.info("Try a supported question: " + " · ".join(grounded.examples))
+    else:
+        st.warning(" ".join((grounded.text, *grounded.facts)))
+
+
+def show_claim_sources(grounded: grounding.Grounding, answer, imports: dict) -> None:
+    """One Sources expander per distinct verified amount, listing exactly its rows."""
+    shown = set()
+    for located in grounded.claims:
+        if located.claim.kind != "money" or located.claim.value in shown:
+            continue
+        shown.add(located.claim.value)
+        rows = [row for row in answer.included_rows if row.id in set(located.evidence_ids)]
+        with st.expander(f"Sources for {located.claim.text}"):
+            st.dataframe(evidence_rows(rows, imports), hide_index=True)
+            st.caption(f"These {len(rows)} source rows add up to {format_money(grounding.rows_total_cents(answer))}.")
+
+
+def show_questions(transactions, imports: dict, selected_month: str,
+                   connection: sqlite3.Connection | None = None) -> None:
     if st.session_state.get("pig_state") not in pig.STATES:
         st.session_state["pig_state"] = "idle"
     st.divider()
     st.subheader("Ask Compass")
+    try:
+        if os.environ.get("COMPASS_DISABLE_SLM") == "1":
+            raise slm_conversation.SLMConversationError("SLM disabled for test/runtime isolation")
+        local_conversation = load_local_conversation()
+        slm_ready = True
+        st.success(f"Local SLM conversation active · {local_conversation.adapter_revision}")
+    except slm_conversation.SLMConversationError as error:
+        local_conversation = None
+        slm_ready = False
+        st.warning(f"Local SLM degraded · normal model conversation unavailable: {error}")
+        if st.button("Retry local SLM", key="retry_local_slm"):
+            st.cache_resource.clear()
+            st.session_state["slm_retry_requested"] = True
+            st.rerun()
     st.caption("Ask one question for one imported month. Without a month, the selected snapshot month is used. All imported accounts are included. Answers recalculate from current classifications on every rerun.")
     tone = st.selectbox("Response tone", ["Warm", "Clear", "Direct"], key="ask_tone")
     with st.expander("Supported questions"):
         for example in questions.EXAMPLES:
             st.write(example)
         st.caption("Use exact categories from the table. Largest expenses defaults to 5, accepts 1–20, and ranks expense outflows without refunds.")
-    with st.expander("Optional local Ollama routing"):
-        enabled = st.checkbox("Use local Ollama intent routing", key="ollama_enabled")
-        narration_enabled = st.checkbox("Use local adapter for non-numeric chat wording", key="ollama_narration_enabled")
+    ollama_mode = os.environ.get("COMPASS_ENABLE_OLLAMA") == "1"
+    with st.expander("Optional Ollama developer mode"):
+        st.caption("Ollama is disabled by default. Start Compass with COMPASS_ENABLE_OLLAMA=1 to enable this alternate local router.")
+        if ollama_mode:
+            tag, digest = optional_ollama_identity()
+            st.info(f"Ollama alternate runtime · {tag} · digest {digest}")
+        enabled = st.checkbox("Use Ollama intent routing", key="ollama_enabled", disabled=not ollama_mode)
+        narration_enabled = st.checkbox("Use Ollama for non-numeric wording", key="ollama_narration_enabled", disabled=not ollama_mode)
         model = st.text_input("Installed local model name", max_chars=120, key="ollama_model")
         confirmed = st.checkbox("I disabled cloud features in the local Ollama server", key="ollama_local_only")
+        release_enabled = enabled and ollama.release_adapter_is_frozen(model)
+        routing_model = model if ollama.release_adapter_is_frozen(model) else ""
         st.caption("Set OLLAMA_NO_CLOUD=1 for the Ollama server and restart it before enabling. Requests use only 127.0.0.1:11434; remote models are rejected. Routing sends the question and validated intent. Narration sends only the validated tool name and selects an approved non-numeric line. The model does no arithmetic. Unsupported questions still require clarification; failures fall back within a 4-second deadline.")
     with st.form("ask_compass"):
         question = st.text_input("Your question", max_chars=500, key="ask_input")
@@ -404,17 +494,33 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
         st.session_state["pig_state"] = pig.transition(st.session_state["pig_state"], "submit")
         with st.status("Checking the local calculation route…", expanded=False) as progress:
             try:
-                _, status = ollama.route(question, transactions, selected_month, model=model,
-                                         enabled=enabled, local_only_confirmed=confirmed)
-                st.session_state["routing_status"] = status
                 validated_request = questions.parse_question(question, transactions, selected_month)
+                if local_conversation is not None:
+                    try:
+                        local_conversation.route(question, validated_request)
+                        status = "Fine-tuned local SLM route validated"
+                    except slm_conversation.SLMConversationError as error:
+                        status = f"Degraded mode: local SLM response invalid ({error})"
+                else:
+                    status = "Degraded mode: local SLM unavailable; deterministic answer clearly labeled"
+                if ollama_mode and enabled:
+                    _, status = ollama.route(question, transactions, selected_month, model=routing_model,
+                                             enabled=True, local_only_confirmed=confirmed)
+                st.session_state["routing_status"] = status
                 answer = questions.execute(transactions, validated_request)
+                if local_conversation is not None:
+                    local_conversation.handoff_tool_result(
+                        validated_request,
+                        {"amount_cents": answer.amount_cents, "formula": answer.formula,
+                         "included_row_count": len(answer.included_rows)},
+                        tuple(str(row.id) for row in answer.included_rows),
+                    )
                 summary = analytics.summarize_month(transactions, validated_request.month)
                 st.session_state["pig_state"] = pig.transition(st.session_state["pig_state"], "success")
                 # Imported activity has no verified full-statement coverage.
                 if summary.rows:
                     st.session_state["pig_state"] = pig.transition(st.session_state["pig_state"], "partial")
-                if narration_enabled:
+                if narration_enabled and ollama_mode:
                     wording, narration_status = ollama.narrate(
                         validated_request, model=model, enabled=True,
                         local_only_confirmed=confirmed,
@@ -428,6 +534,8 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
     state_name = st.session_state["pig_state"]
     st.markdown(f"🐷 **Compass companion · {state_name.title()}**")
     st.caption(pig.MESSAGES[state_name])
+    if "routing_status" in st.session_state:
+        st.caption(st.session_state["routing_status"])
     if "asked_question" not in st.session_state:
         st.info("No question yet. Choose an example or ask about supported data.")
         return
@@ -435,14 +543,20 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
         st.write(st.session_state["asked_question"])
     with st.chat_message("assistant"):
         route_label = st.session_state.get("routing_status", "Deterministic routing")
-        st.caption(("Local AI router · " if enabled and confirmed else "Local AI router off · ") + route_label)
+        router_prefix = "Local AI router · " if enabled and confirmed else "Local AI router off · "
+        st.caption(router_prefix + ("Local SLM · " if slm_ready else "Degraded deterministic mode · ") + route_label)
     try:
         request = questions.parse_question(st.session_state["asked_question"], transactions, selected_month)
         answer = questions.execute(transactions, request)
     except ValueError as error:
         with st.chat_message("assistant"):
-            st.warning(str(error))
-            st.info("Try a supported question: " + " · ".join(questions.EXAMPLES))
+            if local_conversation is not None:
+                try:
+                    st.info("Local SLM clarification: " + local_conversation.clarify(st.session_state["asked_question"]))
+                except slm_conversation.SLMConversationError:
+                    show_grounding(grounding.ground_error(error))
+            else:
+                show_grounding(grounding.ground_error(error))
         return
     with st.chat_message("assistant"):
         introductions = {
@@ -456,26 +570,27 @@ def show_questions(transactions, imports: dict, selected_month: str) -> None:
         answer_text = st.session_state.get("assistant_answer_text") or (
             (narration or introductions[tone]) + " " + questions.answer_sentence(answer)
         )
-        verified = questions.display_text(
-            answer_text,
-            [questions.answer_tool_output(answer)],
-            turn_id=f"ask:{request.tool}:{request.month}",
-        )
-        if not verified.ok:
-            st.session_state["blocked_claim_count"] = 1 if verified.unsupported else 0
-            st.warning(verified.display_text)
+        coverage = grounding.month_coverage(connection, request.month) if connection is not None else None
+        grounded = grounding.ground_answer(answer_text, answer, coverage=coverage)
+        if grounded.state == grounding.SOURCE_BACKED:
+            st.caption(grounded.text if "assistant_answer_text" in st.session_state else
+                       grounded.text + " Exact values come from deterministic tools. " + narration_status)
+            show_claim_sources(grounded, answer, imports)
         else:
-            st.caption(verified.display_text if "assistant_answer_text" in st.session_state else
-                       verified.display_text + " Exact values come from deterministic tools. " + narration_status)
+            st.session_state["blocked_claim_count"] = 1 if grounded.blocked_count else 0
+            show_grounding(grounded)
+        if grounded.coverage_note:
+            st.caption(grounded.coverage_note)
+        if grounded.state != grounding.SOURCE_BACKED and not grounded.facts:
+            return  # no evidence rows, or they don't reconcile: show no amount at all
         st.metric("Ask Compass result", format_money(answer.amount_cents))
         if request.tool in {"get_expenses", "get_category_spending"}:
             guess = st.number_input("Your guess before reveal (dollars)", min_value=0.0, step=1.0,
                                     key=f"chart_guess_{request.month}_{request.tool}_{request.category or 'all'}")
             chart = guess_actual_chart(parse_amount_cents(f"{guess:.2f}"), answer.amount_cents,
                                        exclusions=tuple(answer.formula.split("; ")[1:]))
-            st.bar_chart([{"Comparison": row.label, "Dollars": row.value_cents / 100} for row in chart.rows],
-                         x="Comparison", y="Dollars", horizontal=True, y_label="Dollars; zero baseline")
-            st.dataframe([{"Comparison": row.label, "Amount": format_money(row.value_cents)} for row in chart.rows], hide_index=True)
+            st.altair_chart(dollar_bars(chart, "Comparison", horizontal=True), width="stretch")
+            st.dataframe(accessible_chart_rows(chart), hide_index=True)
             st.caption(chart.description + (" Exclusions: " + "; ".join(chart.exclusions) + "." if chart.exclusions else ""))
     filters = f"Tool: {request.tool}; month: {request.month}; accounts: all imported accounts"
     if request.category is not None:
@@ -680,10 +795,29 @@ def mapping_controls(upload) -> tuple[ColumnMapping | None, bool, str]:
 
 def main() -> None:
     st.set_page_config(page_title="Compass — local financial snapshot", page_icon="🧭")
+    st.markdown("""
+    <style>
+      .compass-story-transition { display:flex; align-items:center; gap:.75rem; margin:1.25rem 0 .5rem; color:#43584d; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; }
+      .compass-story-transition span { height:1px; flex:1; background:#6d7f74; }
+      @keyframes compass-story-arrive { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+      .compass-story-transition { animation:compass-story-arrive .24s ease-out both; }
+      @media (prefers-reduced-motion: reduce) { .compass-story-transition { animation:none; } }
+    </style>
+    """, unsafe_allow_html=True)
     st.title("Compass Alpha 0.1")
     st.caption("Private, local-first financial assistant · Phase 5 release candidate")
     st.warning("All bundled demo statements are fictional. This experimental app is not financial advice.")
-    st.caption("CSV files are processed locally and stored in SQLite. No cloud model or API key is required. Use fictional data while evaluating this experimental app.")
+    st.caption("CSV files are processed locally and stored in SQLite. The conversational runtime is local-only. Use fictional data while evaluating this experimental app.")
+    try:
+        runtime = slm_runtime.status()
+        if runtime.available:
+            st.success(f"Local SLM ready · {runtime.adapter_revision} · {runtime.device} · {runtime.quantization}")
+        else:
+            st.error(f"Local SLM unavailable · {runtime.message}")
+        with st.expander("Local SLM runtime details"):
+            st.json(runtime.as_dict())
+    except slm_runtime.SLMRuntimeError as error:
+        st.error(f"Local SLM configuration error · {error}")
     database_path = Path(os.environ.get("COMPASS_DB_PATH", str(ROOT / ".local" / "compass.db")))
     # Native radio navigation is keyboard operable and adapts to narrow screens.
     page = st.radio("Workspace", ["Home", "Import", "Transactions", "Wrapped", "Confessional"], horizontal=True,

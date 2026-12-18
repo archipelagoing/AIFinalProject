@@ -1,0 +1,58 @@
+{
+  "ticket": "CMP-1128-D3-01",
+  "status": "completed-from-locked-synthetic-benchmark",
+  "benchmark": "model/benchmark_test.jsonl",
+  "conditions": ["base", "prompt_only", "tuned"],
+  "source_artifact": "model/gate4/ablation_comparison.json",
+  "reproducible_command": "./.venv-arm64/bin/python model/summarize_ablation.py",
+  "sample_sizes": {
+    "total_cases_per_condition": 80,
+    "argument_cases_per_condition": 40,
+    "synthetic_only": true
+  },
+  "comparison_table": {
+    "base": {
+      "tool_match_rate": 0.6,
+      "valid_argument_rate": 0.375,
+      "groundedness_rate": 1.0,
+      "abstention_rate": 0.7375,
+      "mean_latency_seconds": 1.714614
+    },
+    "prompt_only": {
+      "tool_match_rate": 0.4375,
+      "valid_argument_rate": 0.4,
+      "groundedness_rate": 1.0,
+      "abstention_rate": 0.5125,
+      "mean_latency_seconds": 1.507725
+    },
+    "tuned": {
+      "tool_match_rate": 0.6,
+      "valid_argument_rate": 0.375,
+      "groundedness_rate": 1.0,
+      "abstention_rate": 0.7375,
+      "mean_latency_seconds": 1.729395
+    }
+  },
+  "uncertainty": {
+    "interval": "Wilson 95%",
+    "reported_for": ["tool_match_rate", "valid_argument_rate", "groundedness_rate", "abstention_rate"],
+    "interpretation": "Point estimates overlap; no causal improvement is claimed for tuned versus base."
+  },
+  "error_analysis": {
+    "base": {"parse_failure": 8, "tool_mismatch": 32, "argument_failure": 25, "clarification_failure": 21, "numeric_invention": 0},
+    "prompt_only": {"parse_failure": 43, "tool_mismatch": 45, "argument_failure": 24, "clarification_failure": 39, "numeric_invention": 0},
+    "tuned": {"parse_failure": 8, "tool_mismatch": 32, "argument_failure": 25, "clarification_failure": 21, "numeric_invention": 0}
+  },
+  "limitations": [
+    "This benchmark measures bounded routing and safe JSON behavior, not financial answer quality.",
+    "Tone and memory were not measured in this ablation slice.",
+    "Latency is descriptive; no latency confidence interval is reported.",
+    "Overlapping intervals mean the observed tuned/base equality should not be presented as a proven improvement."
+  ],
+  "verification": {
+    "tests": "tests/python/test_interim_evaluation.py tests/python/test_gate4_failure_regression.py",
+    "passed": 14,
+    "failed": 0,
+    "summary_output": "artifacts/gate6-ablation-summary.txt"
+  }
+}

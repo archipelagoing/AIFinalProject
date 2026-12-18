@@ -4,6 +4,7 @@ from dataclasses import asdict
 import http.client
 import json
 import logging
+import os
 import re
 import time
 
@@ -25,6 +26,10 @@ VALIDATOR = Draft202012Validator(INTENT_SCHEMA)
 TIMEOUT_SECONDS = 4.0
 MAX_RESPONSE_BYTES = 65536
 MAX_MODEL_ATTEMPTS = 2
+# Release identity is intentionally a source-controlled constant. The app may
+# enable only this revision; tests can still inject other safe names directly
+# into route()/narrate() without changing the shipped release contract.
+FROZEN_ADAPTER_REVISION = "compass-adapter:v3"
 LOGGER = logging.getLogger(__name__)
 
 # These are deliberately non-numeric, non-factual response choices. The model
@@ -43,6 +48,11 @@ NARRATION_VALIDATOR = Draft202012Validator(NARRATION_SCHEMA)
 
 class InvalidModelOutput(ValueError):
     """The model response is ambiguous, malformed, or outside its allowlist."""
+
+
+def release_adapter_is_frozen(model: str) -> bool:
+    """Return whether *model* is the exact adapter identity shipped for release."""
+    return model == FROZEN_ADAPTER_REVISION
 
 
 def _unique_object(pairs: list[tuple[str, object]]) -> dict:
@@ -90,7 +100,15 @@ def _post(path: str, payload: dict, deadline: float) -> dict:
     remaining = deadline - time.monotonic()
     if remaining <= 0:
         raise TimeoutError("Local router timed out.")
-    connection = http.client.HTTPConnection("127.0.0.1", 11434, timeout=remaining)
+    host = os.environ.get("OLLAMA_HOST", "127.0.0.1:11434")
+    if "://" in host:
+        host = host.split("://", 1)[1]
+    hostname, separator, port_text = host.rpartition(":")
+    if not separator:
+        hostname, port_text = host, "11434"
+    if hostname not in {"127.0.0.1", "localhost", "::1"}:
+        raise ValueError("Ollama must use a loopback host.")
+    connection = http.client.HTTPConnection(hostname, int(port_text), timeout=remaining)
     try:
         connection.request("POST", path, json.dumps(payload), {"Content-Type": "application/json"})
         transport_socket = connection.sock

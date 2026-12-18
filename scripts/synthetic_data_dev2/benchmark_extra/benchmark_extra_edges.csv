@@ -1,0 +1,6 @@
+date,description,amount,account,transaction_id
+2027-12-31,SHOPRITE,-44.44,Checking,BE_001
+2028-01-01,SHOPRITE,-5.55,Checking,BE_002
+2028-02-01,SHOPRITE,-11.11,Checking,BE_003
+2028-02-29,SHOPRITE,-22.22,Checking,BE_004
+2028-03-01,SHOPRITE,-33.33,Checking,BE_005

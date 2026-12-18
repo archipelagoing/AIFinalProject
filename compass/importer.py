@@ -219,6 +219,8 @@ def import_statement(connection: sqlite3.Connection, data: bytes, filename: str,
         return ImportResult(count, len(transactions), invalid, issues=tuple(issues))
     if not isinstance(filename, str) or not filename.strip():
         return ImportResult(count, count, issues=(ImportIssue(None, None, "A source filename is required."),))
+    if "/" in filename or "\\" in filename or any(ord(ch) < 32 for ch in filename):
+        return ImportResult(count, count, issues=(ImportIssue(None, None, "A source filename cannot contain path separators or control characters."),))
     digest = hashlib.sha256(data).hexdigest()
     interpretation = (mapping or CANONICAL_MAPPING).to_json()
     notices = ()

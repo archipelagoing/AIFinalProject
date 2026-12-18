@@ -13,7 +13,7 @@ if sys.version_info < (3, 11):
 
 import streamlit as st
 
-from compass import analytics, classification, db, grounding, importer, ollama, pig, questions, scenarios, slm_conversation, slm_runtime, wrapped_slm
+from compass import analytics, classification, db, grounding, importer, ollama, pig, questions, scenarios, slm_conversation, slm_runtime, ui_theme, wrapped_slm
 from compass.contracts import Transaction, TransactionType, format_money, parse_amount_cents
 from compass.charts import dollar_bars, guess_actual_chart
 from compass.mapping import ColumnMapping
@@ -795,6 +795,7 @@ def mapping_controls(upload) -> tuple[ColumnMapping | None, bool, str]:
 
 def main() -> None:
     st.set_page_config(page_title="Compass — local financial snapshot", page_icon="🧭")
+    ui_theme.inject_theme()
     st.markdown("""
     <style>
       .compass-story-transition { display:flex; align-items:center; gap:.75rem; margin:1.25rem 0 .5rem; color:#43584d; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; }

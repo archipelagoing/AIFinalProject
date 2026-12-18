@@ -198,9 +198,19 @@ def show_wrapped(transactions, imports: dict, month: str) -> None:
     if not summary.rows:
         st.info("This month has no imported rows. No story totals are available.")
         return
+    st.markdown(
+        "<section class='wrapped-hero' aria-label='Money Wrapped story'>"
+        "<div class='eyebrow'>Compass · Money Wrapped</div>"
+        "<h2>Your month, in perspective</h2>"
+        "<p>Seven inspectable cards, one deterministic financial story.</p></section>",
+        unsafe_allow_html=True,
+    )
     st.caption("Seven story cards use current local classifications. Coverage is unverified; totals are not reconciled to a bank balance or financial advice.")
     cards = ["Estimate", "Reveal", "Income sources", "Category award", "Largest expense", "Daily heatmap", "Coverage and narration"]
     card = st.radio("Story progression", cards, horizontal=True, key=f"wrapped_card_{month}")
+    position = cards.index(card) + 1
+    progress = "".join(f"<span class='{'active' if index < position else ''}'></span>" for index in range(len(cards)))
+    st.markdown(f"<div class='wrapped-progress' role='progressbar' aria-label='Wrapped card {position} of 7'>{progress}</div><div class='wrapped-card-label'>Card {position} of 7 · {card}</div>", unsafe_allow_html=True)
     card_key = {"Estimate": "estimate", "Reveal": "reveal", "Income sources": "income_sources",
                 "Category award": "category_award", "Largest expense": "largest_expense",
                 "Daily heatmap": "daily_heatmap", "Coverage and narration": "coverage_narration"}[card]
@@ -216,7 +226,7 @@ def show_wrapped(transactions, imports: dict, month: str) -> None:
             st.session_state[f"wrapped_narration_{month}"] = None
             st.session_state[f"wrapped_narration_status_{month}"] = f"Degraded: narration rejected ({error})"
     if st.session_state.get(f"wrapped_narration_{month}"):
-        st.info(st.session_state[f"wrapped_narration_{month}"])
+        st.markdown(f"<div class='wrapped-narration'>{st.session_state[f'wrapped_narration_{month}']}</div>", unsafe_allow_html=True)
         st.caption(st.session_state.get(f"wrapped_narration_status_{month}", "Local SLM narration"))
     if card == "Estimate":
         with st.form(f"wrapped_guess_{month}"):

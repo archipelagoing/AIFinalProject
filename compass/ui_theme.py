@@ -22,6 +22,16 @@ def inject_theme() -> None:
         [data-testid="stCaptionContainer"] { color:var(--compass-muted); }
         [data-testid="stMetric"] { background:var(--compass-paper); border:1px solid var(--compass-line); border-radius:10px; padding:16px; box-shadow:0 2px 0 #31594218; }
         [data-testid="stMetricValue"] { color:var(--compass-green); }
+        .wrapped-hero { background:linear-gradient(135deg,#315942,#18231c); color:#fff9ed; border:1px solid #c79a35; border-radius:12px; padding:24px 26px; margin:8px 0 18px; box-shadow:0 4px 0 #18231c33; }
+        .wrapped-hero .eyebrow { color:#c9d9bf; font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; }
+        .wrapped-hero h2 { color:#fff9ed; margin:.3rem 0; font-family:"Iowan Old Style",Georgia,serif; font-size:1.8rem; }
+        .wrapped-hero p { color:#e7e6dc; margin:.35rem 0 0; line-height:1.5; }
+        .wrapped-progress { display:flex; gap:7px; align-items:center; margin:0 0 16px; }
+        .wrapped-progress span { flex:1; height:6px; border-radius:99px; background:#c9d9bf; border:1px solid #6d7f74; }
+        .wrapped-progress span.active { background:#c79a35; border-color:#c79a35; }
+        .wrapped-card-label { color:#627168; font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; margin:4px 0 10px; }
+        .wrapped-narration { background:#f4f0e6; border-left:4px solid #c79a35; border-radius:0 9px 9px 0; padding:13px 16px; color:#315942; line-height:1.55; }
+        @media(max-width:700px) { .wrapped-hero { padding:18px; } .wrapped-progress { gap:4px; } .wrapped-progress span { height:5px; } }
         [data-testid="stVerticalBlockBorderWrapper"] { border-color:var(--compass-line); border-radius:10px; }
         .stButton > button, .stFormSubmitButton > button { background:var(--compass-green); color:#fff9ed; border:1px solid #18231c; border-radius:7px; min-height:40px; font-weight:600; }
         .stButton > button:hover, .stFormSubmitButton > button:hover { background:#18231c; color:#fff9ed; border-color:var(--compass-gold); }
